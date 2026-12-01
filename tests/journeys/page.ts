@@ -1,7 +1,7 @@
 // What every journey shares: the sizes it plays at, and a watch for anything the page reports going wrong.
 import type { Page } from '@playwright/test'
 
-/** Small phone, tablet and computer (the device matrix in CLAUDE.md's Settings). */
+/** Small phone, tablet and computer (the device matrix). */
 export const SIZES = [
   { name: 'small phone', width: 390, height: 844 },
   { name: 'tablet', width: 820, height: 1180 },

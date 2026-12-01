@@ -9,5 +9,10 @@
     "mailer/src/index.ts"
   ],
   "project": ["scripts/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "functions/**/*.ts", "mailer/src/**/*.ts"],
-  "ignoreDependencies": ["@fontsource-variable/fraunces", "@fontsource-variable/onest", "cloudflare"]
+  "ignoreDependencies": [
+    "@fontsource-variable/fraunces",
+    "@fontsource-variable/onest",
+    "cloudflare",
+    "wrangler"
+  ]
 }

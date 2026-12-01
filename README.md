@@ -4,11 +4,11 @@ The website for Automata Framework, at https://automataframework.com. For now it
 is coming soon, and a page for a missing address.
 
 - **The site is static files**, built by Vite into `dist/` and hosted on Cloudflare Pages. Every merge to `main`
-  uploads it, and the `site` workflow checks that the live address then serves that exact build.
+  uploaded it until the old CI was cleared on 2026-11-29; until the new CI is set up, nothing deploys on a merge.
 - **The site has its own look**: palette No. 325 (deep green ground, yellow words, ocher for what can be pressed) and
   the fonts Fraunces and Onest. The colours and fonts are in `src/styles.css`. The fonts' licences are served at
   `/licences.txt`.
-- **Tests run in GitHub Actions.** `pnpm lint`, `pnpm typecheck`, `pnpm knip` and `pnpm test:node` are quick checks
+- **Tests run on your machine for now** (the old GitHub Actions CI was cleared on 2026-11-29). `pnpm lint`, `pnpm typecheck`, `pnpm knip` and `pnpm test:node` are quick checks
   you can run before you push. The journeys (`pnpm test:journeys`) drive the built site in Chromium, WebKit and
   Firefox.
 
