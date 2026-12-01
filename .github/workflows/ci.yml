@@ -186,9 +186,6 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
 
-  # The one aggregate check main requires beside `check` and `build`. It passes only when every job that applies ran
-  # and passed and every other was left out by `plan`, so a job skipped because something before it failed never counts
-  # as passed. A draft's is `quick gate`, which main never requires. A new job is added to both lists.
   # The kit's rule hooks and rules files: the hook tests, the rules-length test and no blank left
   # (`release`, The hooks). It runs on every run, docs-only ones too, because the rules are docs.
   rules:
@@ -205,6 +202,9 @@ jobs:
       - run: node .claude/hooks/rules.mjs --check
       - run: bun test ./.claude/hooks/
 
+  # The one aggregate check main requires beside `check` and `build`. It passes only when every job that applies ran
+  # and passed and every other was left out by `plan`, so a job skipped because something before it failed never counts
+  # as passed. A draft's is `quick gate`, which main never requires. A new job is added to both lists.
   gate:
     needs: [rules, plan, docs, check, build, journeys, commit-authors]
     if: always()
