@@ -5,5 +5,5 @@ The work list, in roadmap order. The coordinator reads it on every wake and star
 | Item | Lane | Waits on | Status |
 |---|---|---|---|
 | Kit v8 setup: rules, hooks, CI gate, previews | 2 | nothing | building |
-| Open flakes down to the cap (four in `flaky/`) | 1 | kit v8 setup | waiting |
+| Open flakes down to the cap (three in `flaky/`) | 1 | kit v8 setup | waiting |
 | Deploy `main` again after each merge (D1 migrations, mailer, site, live check), with one-command rollback and an uptime check | 3 | kit v8 setup | waiting |
