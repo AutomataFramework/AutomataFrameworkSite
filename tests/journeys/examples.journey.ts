@@ -25,7 +25,7 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
   }
   const frame = page.locator('#examples iframe')
   await expect(frame).toHaveAttribute('src', `${EXAMPLES_HOST}/${slug}/`)
-  await expect(frame).toHaveAttribute('title', `${example.name}, running`)
+  await expect(frame).toHaveAttribute('title', example.name)
   await expect(page.getByRole('heading', { level: heading, name: example.name })).toBeVisible()
   await expect(page.getByText(example.line, { exact: true })).toBeVisible()
   await expect(page.getByText(`automataframework.com/examples/${slug}/`, { exact: true })).toBeVisible()
