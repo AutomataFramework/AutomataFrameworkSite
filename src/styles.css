@@ -467,7 +467,8 @@ legend {
     flex: none;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    /* The names' own padding spaces them; on a small phone every pixel lets more of the next name show. */
+    gap: 0;
   }
 
   /* On a phone the row has room for names only: the group's name already sits above the example. */
@@ -477,6 +478,7 @@ legend {
 
   .examples .row {
     margin-left: 0;
+    font-size: 16px;
     white-space: nowrap;
   }
 
