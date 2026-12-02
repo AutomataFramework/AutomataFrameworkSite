@@ -14,7 +14,9 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
   const example = EXAMPLES.find((one) => one.slug === slug)
   if (!example) throw new Error(`No example ${slug} in the list.`)
   const list = page.getByRole('navigation', { name: 'Pick an example' })
-  for (const group of GROUPS) await expect(list.getByText(group.label, { exact: true })).toBeVisible()
+  // Narrow, the row holds names only; the group's name shows above the example instead.
+  if (!narrow(page))
+    for (const group of GROUPS) await expect(list.getByText(group.label, { exact: true })).toBeVisible()
   for (const one of EXAMPLES) {
     const row = list.getByRole('link', { name: one.name, exact: true })
     await expect(row).toHaveAttribute('href', `/examples/${one.slug}/`)
@@ -37,6 +39,25 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
   )
   // The frame loaded: the safety header let the examples' address through.
   await expect.poll(() => page.frames().some((one) => one.url() === `${EXAMPLES_HOST}/${slug}/`)).toBe(true)
+  if (narrow(page)) await rowShowsPickedAndMore(page)
+}
+
+const narrow = (page: Page): boolean => (page.viewportSize()?.width ?? 0) <= 700
+
+/** Narrow: the picked name sits wholly inside the row, and the start of another name shows, so a swipe is clear. */
+async function rowShowsPickedAndMore(page: Page): Promise<void> {
+  const nav = await page.locator('#examples nav').boundingBox()
+  if (!nav) throw new Error('No examples row.')
+  // The row's right edge fades out over its last 15 percent, so only what starts before that is seen.
+  const seenTo = nav.x + nav.width * 0.85
+  const picked = await page.locator('#examples nav a[aria-current]').boundingBox()
+  expect(picked?.x ?? -1, 'the picked name starts inside the row').toBeGreaterThanOrEqual(nav.x)
+  expect((picked?.x ?? 0) + (picked?.width ?? 0), 'the picked name ends inside the row').toBeLessThanOrEqual(
+    seenTo,
+  )
+  const others = await page.locator('#examples nav a:not([aria-current])').all()
+  const starts = await Promise.all(others.map(async (other) => (await other.boundingBox())?.x ?? Infinity))
+  expect(Math.min(...starts), 'another name starts where it can be seen').toBeLessThan(seenTo - 24)
 }
 
 for (const size of SIZES) {
@@ -74,7 +95,7 @@ for (const size of SIZES) {
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
       const words = [
-        'nav p',
+        ...(size.width > 700 ? ['nav p'] : []),
         'nav a[aria-current]',
         'nav a:not([aria-current])',
         'h2',

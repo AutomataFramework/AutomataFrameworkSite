@@ -470,14 +470,20 @@ legend {
     gap: 8px;
   }
 
+  /* On a phone the row has room for names only: the group's name already sits above the example. */
   .examples .group p {
-    margin: 0 4px 0 0;
-    white-space: nowrap;
+    display: none;
   }
 
   .examples .row {
     margin-left: 0;
     white-space: nowrap;
+  }
+
+  /* The picked one comes first, so it is never hidden past the row's edge. */
+  .examples .group:has(.row[aria-current]),
+  .examples .row[aria-current] {
+    order: -1;
   }
 
   .examples .picked {
