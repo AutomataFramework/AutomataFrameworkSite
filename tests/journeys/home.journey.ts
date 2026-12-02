@@ -49,8 +49,8 @@ for (const size of SIZES) {
       const wordmark = page.getByRole('link', { name: 'Automata Framework, home' })
       await expect(wordmark).toBeFocused()
       expect(await wordmark.evaluate((link) => getComputedStyle(link).outlineStyle)).toBe('solid')
-      // Then the waitlist's field, one stop for the choices, the button and the links, to the last link, each with a
-      // ring (a choice's ring is drawn on its card).
+      // Then the examples, the waitlist's field, one stop for the choices, the button and the links, to the last link,
+      // each with a ring (a choice's ring is drawn on its card).
       const licences = page.getByRole('link', { name: 'Font licences' })
       for (
         let stop = 0;
