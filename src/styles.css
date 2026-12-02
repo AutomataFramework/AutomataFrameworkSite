@@ -145,6 +145,8 @@ main .aside {
   margin-top: 96px;
   padding-top: 48px;
   border-top: 1px solid var(--raised);
+  /* A link to /#join lands with room above the heading, not flush against the top of the screen. */
+  scroll-margin-top: 48px;
 }
 
 /* Right under the examples, whose own line already closes them off: one line between the two, not two. */

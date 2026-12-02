@@ -1,0 +1,48 @@
+# Feature map
+
+Every journey a person takes through the site, one row each, with the journey test that proves it. A reviewer and a
+walk use this as their list of journeys (`review`). `tests/docs/feature-map.test.ts` fails when a row names a file or
+a test that is not there. A new journey gets a row in the pull request that adds its test.
+
+Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox; small phone, tablet and computer).
+
+## The home page
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The page says what Automata Framework is, and that it is coming soon | `tests/journeys/home.journey.ts` | the page says what Automata Framework is, and that it is coming soon |
+| The keyboard reaches every link and field, with a ring you can see | `tests/journeys/home.journey.ts` | the keyboard reaches every link and field, with a ring you can see |
+| The font licences link opens the licence notices | `tests/journeys/home.journey.ts` | the font licences link opens the licence notices |
+
+## The examples
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The home page shows the examples above the waitlist, the first one running | `tests/journeys/examples.journey.ts` | the home page shows the examples above the waitlist, the first one running |
+| Picking an example opens its own page with it picked; "Put your name on the waitlist" goes back to the form, with room above it | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
+| Every example has its page and its share picture | `tests/journeys/examples.journey.ts` | every example page is there, and its share picture |
+| The keyboard reaches every example, with a ring you can see | `tests/journeys/examples.journey.ts` | the keyboard reaches every example with a ring you can see |
+
+## The waitlist
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The form asks for an email and the first editor, plainly, nothing too small or too faint | `tests/journeys/waitlist.journey.ts` | the form asks for an email and the first editor, plainly, with nothing too small or too faint |
+| Join, confirm from the email, and leave again | `tests/journeys/waitlist.journey.ts` | join, confirm from the email, and leave again |
+| Join with the keyboard alone, with a ring on every stop | `tests/journeys/waitlist.journey.ts` | join with the keyboard alone, with a ring you can see on every stop |
+| No pick, or "Not sure yet", joins with no editor | `tests/journeys/waitlist.journey.ts` | no pick, or "Not sure yet", joins with no editor |
+| An address the browser lets through but that cannot be one says what to fix | `tests/journeys/waitlist.journey.ts` | an address the browser lets through but that cannot be one says what to fix |
+| A mail app's one-click unsubscribe takes the address off the list | `tests/journeys/waitlist.journey.ts` | a mail app's one-click unsubscribe takes the address off the list, even from the first of two emails |
+| A bot that fills the hidden field stores nothing and is sent nothing | `tests/journeys/waitlist.journey.ts` | a filled hidden field stores nothing and sends nothing, and says the same as any other post |
+| The waitlist's pages carry the safety headers and keep their tokens to themselves | `tests/journeys/waitlist.journey.ts` | the waitlist's pages and answers carry the safety headers, and keep their tokens to themselves |
+| The privacy page says who keeps the email, what, why, where, for how long, and how to leave | `tests/journeys/waitlist.journey.ts` | the privacy page says who keeps the email, what, why, where, for how long, and how to leave |
+
+## Hosting
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| A missing page answers 404, says so, and offers the way home | `tests/journeys/not-found.journey.ts` | a missing page answers 404, says so, and offers the way home |
+| Every page is sent with its safety headers, each once | `tests/journeys/hosting.journey.ts` | every page is sent with its safety headers, each once |
+| The licence notices of both fonts are served as plain text | `tests/journeys/hosting.journey.ts` | the licence notices of both fonts are served as plain text |
+| The build says which commit it was made from | `tests/journeys/hosting.journey.ts` | the build says which commit it was made from |
+| The live address serves this build | `tests/journeys/live.journey.ts` | the live address serves this build |

@@ -1,4 +1,4 @@
-// The examples block (the owner's mockup, "Home: name, waitlist, examples"): under the waitlist, a list of examples
+// The examples block (the owner's mockup; the owner moved the waitlist below it): above the waitlist, a list of examples
 // grouped as the roadmap groups them, and the picked one running in a frame with its name, one line, its address,
 // "Play full screen" and "See its files". Each example has its own page, /examples/<name>/, that opens with it picked.
 // With scripts off: every pick is a link.
@@ -137,6 +137,10 @@ for (const size of SIZES) {
       // The way back: the waitlist on the home page.
       await page.getByRole('link', { name: 'Put your name on the waitlist' }).click()
       await expect(page).toHaveURL(/\/#join$/)
+      // It lands with room above "Be first in line.", not flush against the top of the screen.
+      await expect(page.getByRole('heading', { name: 'Be first in line.' })).toBeInViewport()
+      const landed = await page.getByRole('heading', { name: 'Be first in line.' }).boundingBox()
+      expect(landed?.y ?? 0, 'room above the waitlist heading').toBeGreaterThanOrEqual(32)
       expect(trouble()).toEqual([])
     })
   })
