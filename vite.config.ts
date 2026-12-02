@@ -1,6 +1,8 @@
 // Builds the pages into dist/, and writes dist/version.txt: the commit the site was built from (SITE_COMMIT, or
 // "local"), so a deploy can wait until the live address serves exactly this build.
 import { defineConfig, type UserConfig } from 'vite'
+import { exampleHead, examplesBlock, pickedOn } from './src/examples/block.ts'
+import { EXAMPLES } from './src/examples/list.ts'
 
 // The waitlist's pages: where each form post lands, and the two templates its functions fill with a link's token.
 const WAITLIST_PAGES = [
@@ -27,6 +29,18 @@ const config: UserConfig = defineConfig({
         })
       },
     },
+    {
+      // The examples block where a page says `<!-- examples -->`, with the page's own example picked, and an example
+      // page's title and share tags where it says `<!-- examples:head -->` (src/examples/block.ts).
+      name: 'examples',
+      transformIndexHtml(html, context) {
+        const picked = pickedOn(context.path)
+        if (!picked) return html
+        return html
+          .replace('<!-- examples:head -->', () => exampleHead(picked.slug))
+          .replace('<!-- examples -->', () => examplesBlock(picked.slug, picked.heading))
+      },
+    },
   ],
   build: {
     outDir: 'dist',
@@ -39,6 +53,9 @@ const config: UserConfig = defineConfig({
         'not-found': '404.html',
         privacy: 'privacy/index.html',
         ...Object.fromEntries(WAITLIST_PAGES.map((page) => [page, `waitlist/${page}/index.html`])),
+        ...Object.fromEntries(
+          EXAMPLES.map((example) => [`example-${example.slug}`, `examples/${example.slug}/index.html`]),
+        ),
       },
     },
   },

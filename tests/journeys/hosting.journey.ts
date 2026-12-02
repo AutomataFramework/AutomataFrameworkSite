@@ -1,16 +1,27 @@
 // What the host sends around the pages: the safety headers on every page, the licence notices as plain text, and the
 // build's commit, which a deploy waits for. `wrangler pages dev` serves dist/ the way Cloudflare Pages does.
 import { expect, test } from '@playwright/test'
+import { EXAMPLES, EXAMPLES_HOST } from '../../src/examples/list.ts'
 
 const POLICY =
   "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
+/** The pages that show an example running: the same policy, with frames from the examples' one address. */
+const EXAMPLES_POLICY = POLICY.replace("frame-src 'none'", `frame-src ${EXAMPLES_HOST}`)
+
 test('every page is sent with its safety headers', async ({ request }) => {
-  for (const address of ['/', '/no-such-page', '/licences.txt']) {
+  const pages: [string, string][] = [
+    ['/', EXAMPLES_POLICY],
+    ...EXAMPLES.map((example): [string, string] => [`/examples/${example.slug}/`, EXAMPLES_POLICY]),
+    ['/no-such-page', POLICY],
+    ['/privacy/', POLICY],
+    ['/licences.txt', POLICY],
+  ]
+  for (const [address, policy] of pages) {
     const headers = (await request.get(address)).headers()
     expect(headers['x-content-type-options'], address).toBe('nosniff')
     expect(headers['referrer-policy'], address).toBe('strict-origin-when-cross-origin')
-    expect(headers['content-security-policy'], address).toBe(POLICY)
+    expect(headers['content-security-policy'], address).toBe(policy)
   }
 })
 

@@ -1,5 +1,26 @@
-// What every journey shares: the sizes it plays at, and a watch for anything the page reports going wrong.
-import type { Page } from '@playwright/test'
+// What every journey shares: the sizes it plays at, a stand-in for the examples, and a watch for anything the page
+// reports going wrong.
+import { test as base, type Page } from '@playwright/test'
+import { EXAMPLES_HOST } from '../../src/examples/list.ts'
+
+/**
+ * Playwright's `test`, with the framed examples answered by a still stand-in page: the journeys check the site, not the
+ * examples (each is checked in its own repo), and a game running in a frame would make every look different.
+ */
+export const test: typeof base = base.extend<{ examplesStandIn: undefined }>({
+  examplesStandIn: [
+    async ({ page }, use) => {
+      await page.route(`${EXAMPLES_HOST}/**`, (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><title>An example</title><body style="margin:0;background:#1d2b53"></body>',
+        }),
+      )
+      await use(undefined)
+    },
+    { auto: true },
+  ],
+})
 
 /** Small phone, tablet and computer (the device matrix). */
 export const SIZES = [

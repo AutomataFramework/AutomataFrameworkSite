@@ -1,0 +1,142 @@
+// The examples block (the owner's mockup, "Home: name, waitlist, examples"): under the waitlist, a list of examples
+// grouped as the roadmap groups them, and the picked one running in a frame with its name, one line, its address,
+// "Play full screen" and "See its files". Each example has its own page, /examples/<name>/, that opens with it picked.
+// With scripts off: every pick is a link.
+import { expect, type Page } from '@playwright/test'
+import { EXAMPLES, EXAMPLES_HOST, GROUPS } from '../../src/examples/list.ts'
+import { contrast } from '../fixtures/contrast.ts'
+import { colours, SIZES, test, watchForTrouble } from './page.ts'
+
+const FILES = 'https://github.com/AutomataFramework/AutomataFrameworkExamples/tree/main/examples'
+
+/** Checks the block shows `slug` picked, everything about it right, and nothing the safety header blocked. */
+async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<void> {
+  const example = EXAMPLES.find((one) => one.slug === slug)
+  if (!example) throw new Error(`No example ${slug} in the list.`)
+  const list = page.getByRole('navigation', { name: 'Pick an example' })
+  for (const group of GROUPS) await expect(list.getByText(group.label, { exact: true })).toBeVisible()
+  for (const one of EXAMPLES) {
+    const row = list.getByRole('link', { name: one.name, exact: true })
+    await expect(row).toHaveAttribute('href', `/examples/${one.slug}/`)
+    if (one.slug === slug) await expect(row).toHaveAttribute('aria-current', 'page')
+    else await expect(row).not.toHaveAttribute('aria-current')
+  }
+  const frame = page.locator('#examples iframe')
+  await expect(frame).toHaveAttribute('src', `${EXAMPLES_HOST}/${slug}/`)
+  await expect(frame).toHaveAttribute('title', `${example.name}, running`)
+  await expect(page.getByRole('heading', { level: heading, name: example.name })).toBeVisible()
+  await expect(page.getByText(example.line, { exact: true })).toBeVisible()
+  await expect(page.getByText(`automataframework.com/examples/${slug}/`, { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Play full screen' })).toHaveAttribute(
+    'href',
+    `${EXAMPLES_HOST}/${slug}/`,
+  )
+  await expect(page.getByRole('link', { name: 'See its files' })).toHaveAttribute(
+    'href',
+    `${FILES}/${example.folder}`,
+  )
+  // The frame loaded: the safety header let the examples' address through.
+  await expect.poll(() => page.frames().some((one) => one.url() === `${EXAMPLES_HOST}/${slug}/`)).toBe(true)
+}
+
+for (const size of SIZES) {
+  test.describe(size.name, () => {
+    test.use({ viewport: { width: size.width, height: size.height } })
+
+    test('the home page shows the examples under the waitlist, the first one running', async ({ page }) => {
+      const trouble = watchForTrouble(page)
+      await page.goto('/')
+      await showsPicked(page, EXAMPLES[0]?.slug ?? '', 2)
+      const join = await page.locator('#join').boundingBox()
+      const block = await page.locator('#examples').boundingBox()
+      expect(block?.y ?? 0).toBeGreaterThanOrEqual((join?.y ?? 0) + (join?.height ?? 0))
+      await expect(page.getByRole('link', { name: 'Put your name on the waitlist' })).toHaveAttribute(
+        'href',
+        '/#join',
+      )
+
+      // Wide: the list on the left of the example. Narrow: the names in one row right above it.
+      const list = await page.getByRole('navigation', { name: 'Pick an example' }).boundingBox()
+      const frame = await page.locator('#examples iframe').boundingBox()
+      if (size.width > 700) expect((list?.x ?? 0) + (list?.width ?? 0)).toBeLessThanOrEqual(frame?.x ?? 0)
+      else {
+        expect((list?.y ?? 0) + (list?.height ?? 0)).toBeLessThanOrEqual(frame?.y ?? 0)
+        const rows = await page
+          .locator('#examples nav a')
+          .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)))
+        expect(new Set(rows).size).toBe(1)
+      }
+      // The example is 16 by 9, as wide as its column.
+      expect(Math.abs((frame?.width ?? 0) / (frame?.height ?? 1) - 16 / 9)).toBeLessThan(0.02)
+      // Every row and button is big enough for a thumb.
+      for (const target of await page.locator('#examples nav a, #examples .actions a').all())
+        expect(Math.round((await target.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
+      const words = [
+        'nav p',
+        'nav a[aria-current]',
+        'nav a:not([aria-current])',
+        'h2',
+        '.line',
+        '.address',
+        '.more',
+      ]
+      for (const selector of words) {
+        const seen = await colours(page, `#examples ${selector}`)
+        expect(contrast(seen.words, seen.ground), selector).toBeGreaterThanOrEqual(4.5)
+      }
+      expect(trouble()).toEqual([])
+    })
+
+    test('picking an example opens its own page, with it picked', async ({ page }) => {
+      const trouble = watchForTrouble(page)
+      const last = EXAMPLES.at(-1)
+      if (!last) throw new Error('The list is empty.')
+      await page.goto('/')
+      await page
+        .getByRole('navigation', { name: 'Pick an example' })
+        .getByRole('link', { name: last.name })
+        .click()
+      await expect(page).toHaveURL(new RegExp(`/examples/${last.slug}/$`))
+      await expect(page).toHaveTitle(`${last.name}: an Automata example`)
+      await showsPicked(page, last.slug, 1)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+        'content',
+        `${last.name}: an Automata example`,
+      )
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        `https://automataframework.com/examples/${last.slug}.png`,
+      )
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
+      // The way back: the waitlist on the home page.
+      await page.getByRole('link', { name: 'Put your name on the waitlist' }).click()
+      await expect(page).toHaveURL(/\/#join$/)
+      expect(trouble()).toEqual([])
+    })
+  })
+}
+
+test('every example page is there, and its share picture', async ({ request }) => {
+  for (const example of EXAMPLES) {
+    expect((await request.get(`/examples/${example.slug}/`)).status(), example.slug).toBe(200)
+    const picture = await request.get(`/examples/${example.slug}.png`)
+    expect(picture.status(), example.slug).toBe(200)
+    expect(picture.headers()['content-type'], example.slug).toBe('image/png')
+  }
+})
+
+test('the keyboard reaches every example with a ring you can see', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari moves Tab to links only with Option held')
+  await page.goto('/')
+  const first = page.getByRole('navigation', { name: 'Pick an example' }).getByRole('link').first()
+  await first.focus()
+  for (const example of EXAMPLES) {
+    const row = page.getByRole('link', { name: example.name, exact: true })
+    await expect(row).toBeFocused()
+    expect(await row.evaluate((link) => getComputedStyle(link).outlineStyle)).toBe('solid')
+    await page.keyboard.press('Tab')
+  }
+})
