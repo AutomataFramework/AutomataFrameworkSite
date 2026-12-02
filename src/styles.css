@@ -267,3 +267,228 @@ legend {
 .prose p {
   margin-top: 12px;
 }
+
+/* The examples block (the owner's mockup): the list of examples on the left, the picked one running on the right with
+   its name, one line, its address and two buttons. On a phone the names become one row you swipe, right above the
+   running example. Every pick is a link, so it works with scripts off. */
+.examples {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  margin-top: 96px;
+  border-top: 1px solid var(--raised);
+  border-bottom: 1px solid var(--raised);
+}
+
+.example-page {
+  padding-block: 0 96px;
+}
+
+.example-page .examples {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.examples p {
+  max-width: none;
+  margin: 0;
+  font-size: 16px;
+}
+
+.examples nav {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px 24px 32px 0;
+  border-right: 1px solid var(--raised);
+}
+
+.examples .group {
+  display: flex;
+  flex-direction: column;
+}
+
+.examples .group p,
+.examples .above p {
+  color: var(--quiet);
+  font: 600 13px / 1.4 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.examples .group p {
+  margin-bottom: 4px;
+}
+
+.examples .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: -12px;
+  padding: 0 12px;
+  border-radius: 2px;
+  color: var(--quiet);
+  font-size: 17px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.examples .row:hover {
+  color: var(--words);
+}
+
+.examples .row[aria-current="page"] {
+  background: var(--raised);
+  color: var(--words);
+  font-weight: 500;
+}
+
+.examples .row span {
+  color: var(--touch);
+  font-size: 12px;
+}
+
+.examples .picked {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 28px 0 40px 28px;
+}
+
+.examples .above {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.examples .above .running {
+  color: var(--touch);
+}
+
+.examples .frame {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--raised);
+  background: #000;
+}
+
+.examples iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.examples .about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+
+.examples .about > div:first-child {
+  flex: 1 1 300px;
+  max-width: 52ch;
+}
+
+.examples .title {
+  margin: 0;
+  font: 500 30px / 1.15 var(--title);
+}
+
+.examples .line {
+  margin-top: 10px;
+  color: var(--quiet);
+  font-size: 18px;
+}
+
+.examples .address {
+  margin-top: 10px;
+  color: var(--quiet);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.examples .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.examples .actions .btn {
+  margin-top: 0;
+}
+
+.btn.quiet {
+  border: 1px solid var(--quiet);
+  background: transparent;
+  color: var(--words);
+}
+
+.examples .more {
+  padding-top: 16px;
+  border-top: 1px solid var(--raised);
+  color: var(--quiet);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .examples .running span {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes blink {
+  60% {
+    opacity: 0.2;
+  }
+}
+
+/* A phone: the names in one row you swipe sideways, right above the running example. */
+@media (max-width: 700px) {
+  .examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .examples nav {
+    flex-direction: row;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 16px 0 8px;
+    /* The right edge fades, so the row shows there is more to swipe to. */
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+    border-right: 0;
+    border-bottom: 1px solid var(--raised);
+  }
+
+  .examples .group {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    /* The names' own padding spaces them; on a small phone every pixel lets more of the next name show. */
+    gap: 0;
+  }
+
+  /* On a phone the row has room for names only: the group's name already sits above the example. */
+  .examples .group p {
+    display: none;
+  }
+
+  .examples .row {
+    margin-left: 0;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  /* The picked one comes first, so it is never hidden past the row's edge. */
+  .examples .group:has(.row[aria-current]),
+  .examples .row[aria-current] {
+    order: -1;
+  }
+
+  .examples .picked {
+    padding: 20px 0 40px;
+  }
+}

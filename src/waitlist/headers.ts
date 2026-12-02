@@ -5,7 +5,7 @@ export const SAFETY: Readonly<Record<string, string>> = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src https://automata-examples-preview.ruken-beta.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 }
 
 /** For the waitlist's pages and answers: their addresses can carry a token, so nothing keeps, passes on or lists them. */

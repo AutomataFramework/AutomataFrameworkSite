@@ -1,16 +1,32 @@
 // What the host sends around the pages: the safety headers on every page, the licence notices as plain text, and the
 // build's commit, which a deploy waits for. `wrangler pages dev` serves dist/ the way Cloudflare Pages does.
 import { expect, test } from '@playwright/test'
+import { EXAMPLES, EXAMPLES_HOST } from '../../src/examples/list.ts'
 
-const POLICY =
-  "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+// One policy on every page, so no host has to take one off to put another on (Cloudflare's edge sent both on `/` when
+// a rule tried). Frames come only from the examples' one address, the only thing any page frames.
+const POLICY = `default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src ${EXAMPLES_HOST}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
 
-test('every page is sent with its safety headers', async ({ request }) => {
-  for (const address of ['/', '/no-such-page', '/licences.txt']) {
-    const headers = (await request.get(address)).headers()
+test('every page is sent with its safety headers, each once', async ({ request }) => {
+  const pages = [
+    '/',
+    ...EXAMPLES.map((example) => `/examples/${example.slug}/`),
+    '/no-such-page',
+    '/privacy/',
+    '/licences.txt',
+  ]
+  for (const address of pages) {
+    const response = await request.get(address)
+    const headers = response.headers()
     expect(headers['x-content-type-options'], address).toBe('nosniff')
     expect(headers['referrer-policy'], address).toBe('strict-origin-when-cross-origin')
-    expect(headers['content-security-policy'], address).toBe(POLICY)
+    const policies = response
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === 'content-security-policy')
+    expect(
+      policies.map((header) => header.value),
+      address,
+    ).toEqual([POLICY])
   }
 })
 

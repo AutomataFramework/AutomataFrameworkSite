@@ -1,8 +1,8 @@
 // The coming-soon page, at every size, in every engine: a person arrives, reads what it is, and can reach the font
 // licences. Nothing on it is broken, blocked by the safety header, too faint to read or wider than the screen.
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { contrast } from '../fixtures/contrast.ts'
-import { colours, SIZES, watchForTrouble } from './page.ts'
+import { colours, SIZES, test, watchForTrouble } from './page.ts'
 
 for (const size of SIZES) {
   test.describe(size.name, () => {
@@ -54,15 +54,18 @@ for (const size of SIZES) {
       const licences = page.getByRole('link', { name: 'Font licences' })
       for (
         let stop = 0;
-        stop < 8 && !(await licences.evaluate((link) => link === document.activeElement));
+        stop < 16 && !(await licences.evaluate((link) => link === document.activeElement));
         stop++
       ) {
         await page.keyboard.press('Tab')
-        const ring = await page.evaluate(() => {
+        const { ring, what } = await page.evaluate(() => {
           const focused = document.activeElement as HTMLElement
-          return getComputedStyle(focused.closest('.editor') ?? focused).outlineStyle
+          // Focus inside the running example is the example's own, drawn by its page (checked in its repo).
+          if (focused.tagName === 'IFRAME') return { ring: 'solid', what: 'the running example' }
+          const ringed = focused.closest('.editor') ?? focused
+          return { ring: getComputedStyle(ringed).outlineStyle, what: ringed.outerHTML.slice(0, 80) }
         })
-        expect(ring).toBe('solid')
+        expect(ring, what).toBe('solid')
       }
       await expect(licences).toBeFocused()
     })

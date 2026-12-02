@@ -9,10 +9,9 @@ import {
   type PlaywrightWorkerArgs,
   type PlaywrightWorkerOptions,
   type TestInfo,
-  test,
 } from '@playwright/test'
 import { contrast } from '../fixtures/contrast.ts'
-import { colours, SIZES, watchForTrouble } from './page.ts'
+import { colours, SIZES, test, watchForTrouble } from './page.ts'
 import { emailsTo, linksIn, rowOf } from './waitlist-stand-ins.ts'
 
 const LIVE = process.env.BASE_URL !== undefined
@@ -57,7 +56,7 @@ for (const size of SIZES) {
     }) => {
       const trouble = watchForTrouble(page)
       await page.goto('/')
-      await expect(page.getByRole('heading', { level: 2 })).toHaveText('Be first in line.')
+      await expect(page.getByRole('heading', { level: 2, name: 'Be first in line.' })).toBeVisible()
       const email = page.getByLabel('Your email')
       await expect(email).toHaveAttribute('type', 'email')
       await expect(email).toHaveAttribute('autocomplete', 'email')
@@ -255,7 +254,7 @@ posting(
 )
 
 const POLICY =
-  "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+  "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src https://automata-examples-preview.ruken-beta.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 posting(
   "the waitlist's pages and answers carry the safety headers, and keep their tokens to themselves",
