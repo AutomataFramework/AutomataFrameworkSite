@@ -254,7 +254,7 @@ posting(
 )
 
 const POLICY =
-  "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+  "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src https://automata-examples-preview.ruken-beta.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 posting(
   "the waitlist's pages and answers carry the safety headers, and keep their tokens to themselves",

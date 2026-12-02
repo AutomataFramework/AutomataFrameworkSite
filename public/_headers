@@ -1,16 +1,6 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
-
-# The pages that show an example running frame it from the examples' one address (src/examples/list.ts); every other
-# page still frames nothing.
-/
-  ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src https://automata-examples-preview.ruken-beta.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
-
-/examples/*
-  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src https://automata-examples-preview.ruken-beta.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
 
 /waitlist/*
