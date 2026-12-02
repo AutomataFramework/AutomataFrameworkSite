@@ -147,6 +147,12 @@ main .aside {
   border-top: 1px solid var(--raised);
 }
 
+/* Right under the examples, whose own line already closes them off: one line between the two, not two. */
+.examples + .join {
+  border-top: 0;
+  padding-top: 0;
+}
+
 .join form {
   display: grid;
   gap: 12px;

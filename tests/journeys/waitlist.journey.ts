@@ -166,8 +166,8 @@ for (const size of SIZES) {
         // WebKit's Tab skips links unless the person has turned that on, as Safari does.
         test.skip(browserName === 'webkit', 'Safari moves Tab to links only with Option held')
         const address = newAddress('keys')
-        await page.goto('/')
-        await page.keyboard.press('Tab')
+        // In by the waitlist's own address, as its links send people: the next Tab is the email field.
+        await page.goto('/#join')
         await page.keyboard.press('Tab')
         await expect(page.getByLabel('Your email')).toBeFocused()
         await page.keyboard.type(address)
