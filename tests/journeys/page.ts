@@ -37,11 +37,21 @@ export const SIZES = [
 export function watchForTrouble(page: Page, expected: RegExp | null = null): () => string[] {
   const trouble: string[] = []
   page.on('console', (message) => {
-    if (message.type() === 'error' && !(expected?.test(message.text()) ?? false)) trouble.push(message.text())
+    const text = message.text()
+    if (message.type() !== 'error' || (expected?.test(text) ?? false) || leftMidDownload(text)) return
+    trouble.push(text)
   })
   page.on('pageerror', (error) => trouble.push(error.message))
   return () => trouble
 }
+
+/**
+ * Firefox logs a font it was still fetching when the page was left as a failed download, with status 2152398850
+ * (NS_BINDING_ABORTED: the person went on before it arrived). That is the journey moving fast, not a broken page. A font
+ * that is missing, or that the safety header blocks, fails with another status and is still caught.
+ */
+const leftMidDownload = (text: string): boolean =>
+  text.includes('downloadable font: download failed') && text.includes('status=2152398850')
 
 /** The colour of a thing's words and of the ground behind it, as the browser drew them. */
 export async function colours(page: Page, selector: string): Promise<{ words: string; ground: string }> {
