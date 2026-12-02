@@ -43,6 +43,12 @@ export const GROUPS: Group[] = [
         name: 'Open a window',
         line: 'The smallest game: a window that plays by itself. Three balls bounce and the seconds count up.',
       },
+      {
+        slug: 'move-with-anything',
+        folder: 'core/move-with-anything',
+        name: 'Move with anything',
+        line: 'Move a square with a finger, a gamepad, the keys, the mouse or a trackpad. Change any button in Controls.',
+      },
     ],
   },
 ]
