@@ -227,6 +227,8 @@ posting(
     const { leave, confirm } = linksIn(await emailFor(address))
     await page.goto(confirm)
     await page.getByRole('button', { name: 'Yes, add me' }).click()
+    // The row is written before the joined page answers: wait for that page, or the read can race the post.
+    await expect(page).toHaveURL(/\/waitlist\/joined\/$/)
     expect(rowOf(address)?.status).toBe('joined')
     const token = new URL(leave).searchParams.get('t')
     const response = await request.post(`/api/waitlist/leave?t=${token}`, {
