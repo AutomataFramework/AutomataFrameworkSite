@@ -64,13 +64,15 @@ for (const size of SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } })
 
-    test('the home page shows the examples under the waitlist, the first one running', async ({ page }) => {
+    test('the home page shows the examples above the waitlist, the first one running', async ({ page }) => {
       const trouble = watchForTrouble(page)
       await page.goto('/')
       await showsPicked(page, EXAMPLES[0]?.slug ?? '', 2)
       const join = await page.locator('#join').boundingBox()
       const block = await page.locator('#examples').boundingBox()
-      expect(block?.y ?? 0).toBeGreaterThanOrEqual((join?.y ?? 0) + (join?.height ?? 0))
+      expect(join?.y ?? 0, 'the waitlist starts below the examples').toBeGreaterThanOrEqual(
+        (block?.y ?? 0) + (block?.height ?? 0),
+      )
       await expect(page.getByRole('link', { name: 'Put your name on the waitlist' })).toHaveAttribute(
         'href',
         '/#join',
