@@ -276,9 +276,9 @@ legend {
   margin-top: 12px;
 }
 
-/* The examples block (the owner's mockup): the list of examples on the left, the picked one running on the right with
+/* The examples block (the owner's mockup): the list of examples on the left, the picked one on the right with
    its name, one line, its address and two buttons. On a phone the names become one row you swipe, right above the
-   running example. Every pick is a link, so it works with scripts off. */
+   picked example. Every pick is a link, so it works with scripts off. */
 .examples {
   display: grid;
   grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
@@ -372,10 +372,6 @@ legend {
   gap: 8px 16px;
 }
 
-.examples .above .running {
-  color: var(--touch);
-}
-
 .examples .frame {
   aspect-ratio: 16 / 9;
   border: 1px solid var(--raised);
@@ -442,19 +438,7 @@ legend {
   color: var(--quiet);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .examples .running span {
-    animation: blink 1s steps(1) infinite;
-  }
-}
-
-@keyframes blink {
-  60% {
-    opacity: 0.2;
-  }
-}
-
-/* A phone: the names in one row you swipe sideways, right above the running example. */
+/* A phone: the names in one row you swipe sideways, right above the picked example. */
 @media (max-width: 700px) {
   .examples {
     grid-template-columns: minmax(0, 1fr);

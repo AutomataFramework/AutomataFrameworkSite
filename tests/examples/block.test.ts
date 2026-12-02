@@ -12,9 +12,16 @@ describe('the examples block', () => {
     expect(html.match(/aria-current="page"/g)).toHaveLength(1)
     expect(html).toContain(`<a class="row" href="/examples/${second.slug}/" aria-current="page">`)
     expect(html).toContain(`<a class="row" href="/examples/${first.slug}/">`)
-    expect(html).toContain(`<iframe src="${EXAMPLES_HOST}/${second.slug}/" title="${second.name}, running"`)
+    expect(html).toContain(`<iframe src="${EXAMPLES_HOST}/${second.slug}/" title="${second.name}"`)
     expect(html).toContain(`<h2 class="title">${second.name}</h2>`)
     expect(examplesBlock(second.slug, 1)).toContain(`<h1 class="title">${second.name}</h1>`)
+  })
+
+  test('never says the example is running: it waits, dimmed, under its own "Click to try"', () => {
+    if (!second) throw new Error('The tests need two examples.')
+    const html = examplesBlock(second.slug, 2)
+    expect(html).not.toMatch(/running/i)
+    expect(html).not.toContain('class="running"')
   })
 
   test('refuses an example that is not in the list', () => {

@@ -39,8 +39,8 @@ export function examplesBlock(slug: string, heading: 1 | 2): string {
   return `<section class="examples" id="examples" aria-label="Examples">
   <nav aria-label="Pick an example" tabindex="-1">${rows.join('')}</nav>
   <div class="picked">
-    <div class="above"><p>${asText(group)}</p><p class="running"><span aria-hidden="true">●</span> Running. Try it.</p></div>
-    <div class="frame"><iframe src="${playAddress(picked)}" title="${name}, running" allow="fullscreen; gamepad; autoplay"></iframe></div>
+    <div class="above"><p>${asText(group)}</p></div>
+    <div class="frame"><iframe src="${playAddress(picked)}" title="${name}" allow="fullscreen; gamepad; autoplay"></iframe></div>
     <div class="about">
       <div>
         <h${heading} class="title">${name}</h${heading}>
