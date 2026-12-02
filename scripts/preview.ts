@@ -8,6 +8,7 @@
 //
 //   node scripts/preview.ts link <log>       prints the link from wrangler's upload output, or fails
 //   node scripts/preview.ts comment          writes or updates the comment (GH_TOKEN, GITHUB_REPOSITORY, PR, SHA, LINK)
+//   node scripts/preview.ts body             puts the link atop the pull request's text (GH_TOKEN, GITHUB_REPOSITORY, PR, LINK)
 import { readFileSync } from 'node:fs'
 
 /** The first line of the comment this job keeps, so the next push finds it. */
@@ -21,10 +22,43 @@ export function previewLink(log: string): string | null {
   return find('Version Preview Alias URL') ?? find('Version Preview URL')
 }
 
+/** The big link, the same words in the comment and at the top of the pull request. */
+export function headline(link: string): string {
+  return `**[Open the site for this pull request](${link})**`
+}
+
+/** Ends the line this job keeps at the top of the pull request's text. At the end, so the link still shows. */
+export const bodyMarker = '<!-- automata-preview-link -->'
+
+/**
+ * The pull request's text with the link on its first line, below the two attribution lines a session puts first.
+ * Gives null when nothing needs to change: the line is already there, or a person already put the link in the text.
+ */
+export function bodyWithLink(body: string | null | undefined, link: string): string | null {
+  const text = body ?? ''
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  const lines = text === '' ? [] : text.split(/\r?\n/)
+  const ours = `${headline(link)} ${bodyMarker}`
+  const at = lines.findIndex((line) => line.includes(bodyMarker))
+  if (at >= 0) {
+    if (lines[at] === ours) return null
+    lines[at] = ours
+    return lines.join(eol)
+  }
+  if (text.includes(link)) return null
+  let top = 0
+  if (lines[0]?.startsWith('<!-- claude-projects-attribution'))
+    top = lines[1]?.startsWith('_Requested by') ? 2 : 1
+  const head = lines.slice(0, top)
+  const rest = lines.slice(top)
+  while (rest[0]?.trim() === '') rest.shift()
+  return [...head, ...(head.length ? [''] : []), ours, ...(rest.length ? ['', ...rest] : [])].join(eol)
+}
+
 export function commentBody(link: string, sha: string): string {
   return [
     marker,
-    `**[Open the site for this pull request](${link})**`,
+    headline(link),
     '',
     `Built from \`${sha.slice(0, 7)}\`. The link stays the same and shows the newest push. The waitlist form does not send anything here.`,
   ].join('\n')
@@ -71,6 +105,19 @@ async function comment(): Promise<void> {
   console.log(`${id === null ? 'Added' : 'Updated'} the preview comment: ${link}`)
 }
 
+async function putLinkInBody(): Promise<void> {
+  const { GITHUB_REPOSITORY: repo, PR: pr, LINK: link } = process.env
+  if (!repo || !pr || !link) throw new Error('body needs GITHUB_REPOSITORY, PR and LINK')
+  const pull = (await github(`repos/${repo}/pulls/${pr}`)) as { body?: string | null }
+  const next = bodyWithLink(pull.body, link)
+  if (next === null) {
+    console.log(`The pull request's text already has the link: ${link}`)
+    return
+  }
+  await github(`repos/${repo}/pulls/${pr}`, { method: 'PATCH', body: JSON.stringify({ body: next }) })
+  console.log(`Put the link at the top of the pull request: ${link}`)
+}
+
 if (import.meta.main) {
   const [command, arg] = process.argv.slice(2)
   if (command === 'link' && arg) {
@@ -78,5 +125,6 @@ if (import.meta.main) {
     if (!link) throw new Error('wrangler printed no preview link')
     console.log(link)
   } else if (command === 'comment') await comment()
-  else throw new Error('use: link <log> | comment')
+  else if (command === 'body') await putLinkInBody()
+  else throw new Error('use: link <log> | comment | body')
 }
