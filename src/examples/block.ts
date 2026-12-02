@@ -34,8 +34,10 @@ export function examplesBlock(slug: string, heading: 1 | 2): string {
     return `<div class="group"><p>${asText(one.label)}</p>${links.join('')}</div>`
   })
   const name = asText(picked.name)
+  // On a phone the names scroll sideways, and Firefox would make that row a Tab stop of its own, with no ring the
+  // fade could show. tabindex -1 keeps it out of the Tab order; Tab still reaches each name, which scrolls into view.
   return `<section class="examples" id="examples" aria-label="Examples">
-  <nav aria-label="Pick an example">${rows.join('')}</nav>
+  <nav aria-label="Pick an example" tabindex="-1">${rows.join('')}</nav>
   <div class="picked">
     <div class="above"><p>${asText(group)}</p><p class="running"><span aria-hidden="true">●</span> Running. Try it.</p></div>
     <div class="frame"><iframe src="${playAddress(picked)}" title="${name}, running" allow="fullscreen; gamepad; autoplay"></iframe></div>

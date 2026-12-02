@@ -149,6 +149,11 @@ for (const size of SIZES) {
       await expect(page).toHaveURL(/\/waitlist\/link-expired\/$/)
       await page.getByRole('link', { name: 'Add my email again' }).click()
       await expect(page.getByLabel('Your email')).toBeVisible()
+      // The home page has finished loading its fonts before the journey leaves it, as a person reading it would wait;
+      // leaving sooner makes Firefox log each font it was still fetching as failed.
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
 
       await page.goto(leave)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Leave the list?')
