@@ -1,0 +1,11 @@
+// The Worker that serves each pull request's built pages (`scripts/preview.ts`). Static files only: no functions, no
+// database, no mailer, so a preview never touches real sign-ups. Each pull request gets its own link,
+// https://pr-<number>-automata-site-preview.ruken-beta.workers.dev, and `main` is at
+// https://automata-site-preview.ruken-beta.workers.dev.
+{
+  "name": "automata-site-preview",
+  "compatibility_date": "2026-09-30",
+  "assets": { "directory": "../dist", "not_found_handling": "404-page" },
+  "workers_dev": true,
+  "preview_urls": true
+}
