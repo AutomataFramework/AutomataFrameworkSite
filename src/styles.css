@@ -372,8 +372,15 @@ legend {
   gap: 8px 16px;
 }
 
+/* The example draws its top bar (52 px), the game at 16 by 9, and its controls strip under the game: 96 px high when
+   the example is under 720 px wide, 64 px from there. The frame is as tall as those three, so the game meets no black
+   band. The picked column is the container the width is read from; less the frame's two 1 px sides it is the
+   example's own width, the one the shell measures. */
+.examples .picked {
+  container-type: inline-size;
+}
+
 .examples .frame {
-  aspect-ratio: 16 / 9;
   border: 1px solid var(--raised);
   background: #000;
 }
@@ -381,8 +388,14 @@ legend {
 .examples iframe {
   display: block;
   width: 100%;
-  height: 100%;
+  height: calc((100cqi - 2px) * 9 / 16 + 52px + 96px);
   border: 0;
+}
+
+@container (min-width: 722px) {
+  .examples iframe {
+    height: calc((100cqi - 2px) * 9 / 16 + 52px + 64px);
+  }
 }
 
 .examples .about {
