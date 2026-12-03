@@ -42,6 +42,35 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
   if (narrow(page)) await rowShowsPickedAndMore(page)
 }
 
+/** The example's top bar, as tall as the shell draws it. */
+const exampleBar = 52
+/** The controls strip under the game: 64 px when the example is 720 px wide or more, else 96 (the shell's rule). */
+const stripFor = (width: number): number => (width >= 720 ? 64 : 96)
+/** The shell hides the strip when the game's box would be shorter than this with it. */
+const smallestGame = 120
+
+/**
+ * The example fills its column and its frame holds the bar, a 16 by 9 game and the strip under it, so the game meets
+ * no black band above or below (2 px slack) and the strip has room to show, even on the small phone.
+ */
+async function fitsBarGameAndStrip(page: Page): Promise<void> {
+  const inside = await page
+    .locator('#examples iframe')
+    .evaluate((frame) => ({ width: frame.clientWidth, height: frame.clientHeight }))
+  const column = await page.locator('#examples .picked .above').boundingBox()
+  expect(
+    Math.abs(inside.width + 2 - (column?.width ?? 0)),
+    'the example is as wide as its column',
+  ).toBeLessThanOrEqual(1)
+  const strip = stripFor(inside.width)
+  const game = inside.height - exampleBar - strip
+  expect(
+    Math.abs(game - (inside.width * 9) / 16),
+    `the game is 16 by 9 at ${inside.width} wide`,
+  ).toBeLessThanOrEqual(2)
+  expect(game, 'room for the strip').toBeGreaterThanOrEqual(smallestGame)
+}
+
 const narrow = (page: Page): boolean => (page.viewportSize()?.width ?? 0) <= 700
 
 /** Narrow: the picked name sits wholly inside the row, and the start of another name shows, so a swipe is clear. */
@@ -89,8 +118,7 @@ for (const size of SIZES) {
           .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)))
         expect(new Set(rows).size).toBe(1)
       }
-      // The example is 16 by 9, as wide as its column.
-      expect(Math.abs((frame?.width ?? 0) / (frame?.height ?? 1) - 16 / 9)).toBeLessThan(0.02)
+      await fitsBarGameAndStrip(page)
       // Every row and button is big enough for a thumb.
       for (const target of await page.locator('#examples nav a, #examples .actions a').all())
         expect(Math.round((await target.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
