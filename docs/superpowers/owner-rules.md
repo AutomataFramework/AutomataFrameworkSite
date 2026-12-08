@@ -56,3 +56,5 @@ Every instruction the owner gives, one dated line each, written in the turn it i
 - 2026-12-08 15:17 UTC: "Skip the slice end, we start the right way on step 5". Step 4 gets no slice-end steps; slices close the kit's way from step 5.
 - 2026-12-08 15:33 UTC, card "Cut pulse cost while pulses wrongly run on Opus?": "One pulse an hour". The pulse runs every hour (Settings in CLAUDE.md); the second, half-hour pulse is off.
 - 2026-12-08 15:35 UTC, card D2: "Let the four through, then block". The check against going around the rules lets four plain pull request steps through over `gh api` (back to draft, mark a review note done, ask for a review, answer a review note) and blocks everything else; closing or retargeting a pull request stays refused.
+- 2026-12-08 20:53 UTC, card "Site check that every journey test has a feature-map row: drop or fold?": "Fold into step 6's Site row". The feature-map check both ways is built with step 6's Site row.
+- 2026-12-08 20:53 UTC, card "Site examples frame too short on a small phone: drop or fold?": "Fold into step 10 (go live)". The small-phone examples frame is fixed in step 10, before the core examples go live.
