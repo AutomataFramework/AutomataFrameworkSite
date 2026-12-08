@@ -1,0 +1,4 @@
+- Task: K-S, kit v18 alignment in Site (Framework spec docs/superpowers/specs/2026-12-08-kit-v18-alignment-design.md, copied from Framework 0022990).
+- Last commit: 70e07be (main), 2026-12-08 16:44 UTC.
+- Next step: X1 the kit-match test red; then X2 text and hooks, X3 verify, X4 owner rules.
+- Open decisions: none.
