@@ -13,3 +13,5 @@ nowhere: nothing gets focus, the page stays scrolled to the waitlist, and the em
   1201 px in 16 of 25 tries, the same state as the failure. With two drawn frames waited for first, the email field
   had focus in 200 of 200 tries (commit and domcontentloaded, CPU at normal speed and 6 times slower).
 - Fix: wait for two drawn frames (`requestAnimationFrame` twice) after opening `/#join`, before the first Tab.
+
+Closed: 2026-12-08, by PR #168 (the two-frame wait before the first Tab).
