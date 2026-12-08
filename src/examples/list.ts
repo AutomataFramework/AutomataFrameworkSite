@@ -51,6 +51,17 @@ export const GROUPS: Group[] = [
       },
     ],
   },
+  {
+    label: 'Menus and screens',
+    examples: [
+      {
+        slug: 'settings-for-everyone',
+        folder: 'core/settings-for-everyone',
+        name: 'Settings for everyone',
+        line: 'Walk, jump and run, then make it yours: change any key, pick easier controls, colours for eyes that mix them up, and letters that are easier to read.',
+      },
+    ],
+  },
 ]
 
 /** Every example, in the order the list shows them. */
