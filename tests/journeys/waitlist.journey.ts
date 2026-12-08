@@ -168,6 +168,12 @@ for (const size of SIZES) {
         const address = newAddress('keys')
         // In by the waitlist's own address, as its links send people: the next Tab is the email field.
         await page.goto('/#join')
+        // The browser moves the keyboard's starting place to #join on a frame it draws after the page has loaded, as a
+        // person sees it land; a Tab before that frame starts from nowhere. So wait for two drawn frames first.
+        await page.evaluate(
+          () =>
+            new Promise<void>((drawn) => requestAnimationFrame(() => requestAnimationFrame(() => drawn()))),
+        )
         await page.keyboard.press('Tab')
         await expect(page.getByLabel('Your email')).toBeFocused()
         await page.keyboard.type(address)
