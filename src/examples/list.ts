@@ -60,6 +60,12 @@ export const GROUPS: Group[] = [
         name: 'Settings for everyone',
         line: 'Walk, jump and run, then make it yours: change any key, pick easier controls, colours for eyes that mix them up, and letters that are easier to read.',
       },
+      {
+        slug: 'save-and-come-back',
+        folder: 'core/save-and-come-back',
+        name: 'Save and come back',
+        line: 'Collect stars, then close the page and come back: the game kept your play. Keep a few saves of your own from pause.',
+      },
     ],
   },
 ]
