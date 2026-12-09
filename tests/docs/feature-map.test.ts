@@ -24,13 +24,23 @@ function rowsOf(text: string): Row[] {
 /**
  * The titles of the tests a journey file defines: the string a call such as `test('…', async …)`, a parked one
  * (`test.fixme`, `test.skip`, `test.only`, `test.fail`, `test.slow`) or a helper that wraps it (`posting('…', …)`)
- * takes first, its body (async or not, an arrow or a `function`) next. Other methods (`test.step`, `test.describe`)
- * and calls whose next argument is not a body are not tests.
+ * takes first, then a details object if it has one (`{ tag: … }`), then its body (async or not, an arrow or a
+ * `function`). A parked test may have no body at all. Other methods (`test.step`, `test.describe`) and calls whose
+ * next argument is not a body are not tests.
  */
 function titlesIn(source: string): string[] {
-  const call =
-    /(?<![.\w])\w+(?:\.(?:fixme|skip|only|fail|slow))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1\s*,\s*(?:async\b|function\b|\([^()]*\)\s*=>|\w+\s*=>)/g
-  return [...source.matchAll(call)].map((found) => (found[2] ?? '').replace(/\\(.)/g, '$1'))
+  const call = new RegExp(
+    [
+      String.raw`(?<![.\w])\w+(?<parked>\.(?:fixme|skip|only|fail|slow))?\(\s*`,
+      String.raw`(?<quote>['"\x60])(?<title>(?:\\.|(?!\k<quote>)[^\\])*)\k<quote>\s*`,
+      String.raw`(?:,\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}\s*,\s*)?(?<body>async\b|function\b|\([^()]*\)\s*=>|\w+\s*=>)`,
+      String.raw`|,?\s*\))`,
+    ].join(''),
+    'g',
+  )
+  return [...source.matchAll(call)]
+    .filter((found) => found.groups?.body !== undefined || found.groups?.parked !== undefined)
+    .map((found) => (found.groups?.title ?? '').replace(/\\(.)/g, '$1'))
 }
 
 /**
@@ -131,6 +141,17 @@ test('a test whose body is not async, and a parked test, are tests too', () => {
     "page.on('pageerror', (error) => {})",
   ].join('\n')
   expect(titlesIn(source)).toEqual(['not async', 'a plain function', 'parked to fix', 'parked to skip'])
+})
+
+test('a test with a details object, and a parked test with no body, are tests too', () => {
+  const source = [
+    "test('with details', { tag: '@slow' }, async ({ page }) => {})",
+    "test.fixme('parked, no body')",
+    "test.skip('parked, no body either', )",
+    "page.getByRole('link', { name: 'Home' })",
+    "expect(row, 'a message')",
+  ].join('\n')
+  expect(titlesIn(source)).toEqual(['with details', 'parked, no body', 'parked, no body either'])
 })
 
 test('every journey on the feature map has its test, and every journey test has its row', () => {
