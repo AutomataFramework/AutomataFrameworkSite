@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { exampleHead, examplesBlock, pickedOn } from '../../src/examples/block.ts'
-import { EXAMPLES, EXAMPLES_HOST } from '../../src/examples/list.ts'
+import { EXAMPLES, EXAMPLES_HOST, GROUPS } from '../../src/examples/list.ts'
 
 const [first, second] = EXAMPLES
 
@@ -45,6 +45,16 @@ describe('which example a page shows', () => {
     expect(head).toContain(
       `<meta property="og:url" content="https://automataframework.com/examples/${second?.slug}/" />`,
     )
+  })
+})
+
+describe('the rows', () => {
+  test("step 7's example, Say hello, is under Menus and screens right after step 6's", () => {
+    const menus = GROUPS.find((group) => group.label === 'Menus and screens')
+    const slugs = menus?.examples.map((example) => example.slug) ?? []
+    expect(slugs.indexOf('say-hello'), 'Say hello has a row').toBeGreaterThan(-1)
+    expect(slugs.indexOf('say-hello')).toBe(slugs.indexOf('music-and-sounds') + 1)
+    expect(EXAMPLES.find((example) => example.slug === 'say-hello')?.folder).toBe('core/say-hello')
   })
 })
 

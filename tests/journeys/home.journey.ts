@@ -1,6 +1,7 @@
 // The coming-soon page, at every size, in every engine: a person arrives, reads what it is, and can reach the font
 // licences. Nothing on it is broken, blocked by the safety header, too faint to read or wider than the screen.
 import { expect } from '@playwright/test'
+import { EXAMPLES } from '../../src/examples/list.ts'
 import { contrast } from '../fixtures/contrast.ts'
 import { colours, SIZES, test, watchForTrouble } from './page.ts'
 
@@ -50,11 +51,11 @@ for (const size of SIZES) {
       await expect(wordmark).toBeFocused()
       expect(await wordmark.evaluate((link) => getComputedStyle(link).outlineStyle)).toBe('solid')
       // Then the examples, the waitlist's field, one stop for the choices, the button and the links, to the last link,
-      // each with a ring (a choice's ring is drawn on its card).
+      // each with a ring (a choice's ring is drawn on its card). The cap counts one stop per example row.
       const licences = page.getByRole('link', { name: 'Font licences' })
       for (
         let stop = 0;
-        stop < 16 && !(await licences.evaluate((link) => link === document.activeElement));
+        stop < EXAMPLES.length + 10 && !(await licences.evaluate((link) => link === document.activeElement));
         stop++
       ) {
         await page.keyboard.press('Tab')
