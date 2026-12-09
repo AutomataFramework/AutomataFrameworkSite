@@ -1,8 +1,9 @@
 # Feature map
 
 Every journey a person takes through the site, one row each, with the journey test that proves it. A reviewer and a
-walk use this as their list of journeys (`review`). `tests/docs/feature-map.test.ts` fails when a row names a file or
-a test that is not there. A new journey gets a row in the pull request that adds its test.
+walk use this as their list of journeys (`review`). `tests/docs/feature-map.test.ts` checks both ways: it fails when a
+row names a file or a test that is not there (the row's title must be a test's own title), and when a journey test has
+no row. A new journey gets a row in the pull request that adds its test.
 
 Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox; small phone, tablet and computer).
 

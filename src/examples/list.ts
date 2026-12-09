@@ -66,6 +66,12 @@ export const GROUPS: Group[] = [
         name: 'Save and come back',
         line: 'Collect stars, then close the page and come back: the game kept your play. Keep a few saves of your own from pause.',
       },
+      {
+        slug: 'music-and-sounds',
+        folder: 'core/music-and-sounds',
+        name: 'Music and sounds',
+        line: 'Walk from the garden into the cave and hear the music change. Stars chime. Turn each kind of sound up or down in Sound.',
+      },
     ],
   },
 ]
