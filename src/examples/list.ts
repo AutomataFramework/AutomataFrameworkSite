@@ -72,6 +72,12 @@ export const GROUPS: Group[] = [
         name: 'Music and sounds',
         line: 'Walk from the garden into the cave and hear the music change. Stars chime. Turn each kind of sound up or down in Sound.',
       },
+      {
+        slug: 'say-hello',
+        folder: 'core/say-hello',
+        name: 'Say hello',
+        line: 'Pick from six languages and every word changes, even in the middle of a game. Walk the square to collect the stars.',
+      },
     ],
   },
 ]
