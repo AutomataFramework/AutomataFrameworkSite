@@ -22,11 +22,14 @@ function rowsOf(text: string): Row[] {
 }
 
 /**
- * The titles of the tests a journey file defines: the string a call such as `test('…', async …)`, or a helper that
- * wraps it (`posting('…', async …)`), takes first, its body next. A method's call (`test.step`) is not a test.
+ * The titles of the tests a journey file defines: the string a call such as `test('…', async …)`, a parked one
+ * (`test.fixme`, `test.skip`, `test.only`, `test.fail`, `test.slow`) or a helper that wraps it (`posting('…', …)`)
+ * takes first, its body (async or not, an arrow or a `function`) next. Other methods (`test.step`, `test.describe`)
+ * and calls whose next argument is not a body are not tests.
  */
 function titlesIn(source: string): string[] {
-  const call = /(?<![.\w])\w+\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1\s*,\s*async\b/g
+  const call =
+    /(?<![.\w])\w+(?:\.(?:fixme|skip|only|fail|slow))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1\s*,\s*(?:async\b|function\b|\([^()]*\)\s*=>|\w+\s*=>)/g
   return [...source.matchAll(call)].map((found) => (found[2] ?? '').replace(/\\(.)/g, '$1'))
 }
 
@@ -114,6 +117,20 @@ test("a test's title is read whole, with its quotes, over lines and in any quote
     'test(`back ticks`, async () => {})',
   ].join('\n')
   expect(titlesIn(source)).toEqual(['no pick, or "Not sure yet", joins', "it's there", 'back ticks'])
+})
+
+test('a test whose body is not async, and a parked test, are tests too', () => {
+  const source = [
+    "test('not async', ({ page }) => {})",
+    "test('a plain function', function () {})",
+    "test.fixme('parked to fix', async ({ page }) => {})",
+    "test.skip('parked to skip', async () => {})",
+    "test.describe('a group', () => {})",
+    "test.step('a step', async () => {})",
+    "test.skip(browserName === 'webkit', 'not on Safari')",
+    "page.on('pageerror', (error) => {})",
+  ].join('\n')
+  expect(titlesIn(source)).toEqual(['not async', 'a plain function', 'parked to fix', 'parked to skip'])
 })
 
 test('every journey on the feature map has its test, and every journey test has its row', () => {
