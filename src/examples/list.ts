@@ -78,6 +78,12 @@ export const GROUPS: Group[] = [
         name: 'Say hello',
         line: 'Pick from six languages and every word changes, even in the middle of a game. Walk the square to collect the stars.',
       },
+      {
+        slug: 'record-and-replay',
+        folder: 'core/record-and-replay',
+        name: 'Record and replay',
+        line: 'Walk through three gates to the flag, then watch your round again: pause it, jump anywhere, or play it slow or fast.',
+      },
     ],
   },
 ]
