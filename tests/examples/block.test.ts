@@ -49,13 +49,20 @@ describe('which example a page shows', () => {
 })
 
 describe('the rows', () => {
-  test("step 7's example, Say hello, is under Menus and screens right after step 6's", () => {
-    const menus = GROUPS.find((group) => group.label === 'Menus and screens')
-    const slugs = menus?.examples.map((example) => example.slug) ?? []
-    expect(slugs.indexOf('say-hello'), 'Say hello has a row').toBeGreaterThan(-1)
-    expect(slugs.indexOf('say-hello')).toBe(slugs.indexOf('music-and-sounds') + 1)
-    expect(EXAMPLES.find((example) => example.slug === 'say-hello')?.folder).toBe('core/say-hello')
-  })
+  // Each step's example sits under Menus and screens right after the step before it.
+  const steps = [
+    { step: 7, slug: 'say-hello', after: 'music-and-sounds' },
+    { step: 8, slug: 'record-and-replay', after: 'say-hello' },
+  ]
+  for (const { step, slug, after } of steps) {
+    test(`step ${step}'s example, ${slug}, is under Menus and screens right after ${after}`, () => {
+      const menus = GROUPS.find((group) => group.label === 'Menus and screens')
+      const slugs = menus?.examples.map((example) => example.slug) ?? []
+      expect(slugs.indexOf(slug), `${slug} has a row`).toBeGreaterThan(-1)
+      expect(slugs.indexOf(slug)).toBe(slugs.indexOf(after) + 1)
+      expect(EXAMPLES.find((example) => example.slug === slug)?.folder).toBe(`core/${slug}`)
+    })
+  }
 })
 
 describe('the pages on disk', () => {
