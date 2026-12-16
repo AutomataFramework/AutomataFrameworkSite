@@ -1,0 +1,4 @@
+- Current task: step 10c S10c-3, the examples frame drops its fixed 16 by 9 game (80% of the screen on phones) and the Wide world row (Framework spec 2026-12-16-step-10c-fill-the-whole-screen-design.md, criterion 20).
+- Last commit: 18d5c85 (main), Wed Dec 16 15:25:00 UTC 2026.
+- Next step: commit the frame and the row, delete this file, open the draft pull request, ask for the one review.
+- Open decisions: none.

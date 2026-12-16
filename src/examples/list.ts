@@ -96,6 +96,12 @@ export const GROUPS: Group[] = [
         name: 'One more episode',
         line: 'Play Morning, then Night, and your stars come with you. Switch editions to see what each one gets, or break a save and take the one before it.',
       },
+      {
+        slug: 'wide-world',
+        folder: 'core/wide-world',
+        name: 'Wide world',
+        line: 'The game fills your whole screen. Turn your phone or stretch the window to see more of the world, and press Lines to see the part every screen shows.',
+      },
     ],
   },
 ]
