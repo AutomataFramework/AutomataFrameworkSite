@@ -84,6 +84,12 @@ export const GROUPS: Group[] = [
         name: 'Record and replay',
         line: 'Walk through three gates to the flag, then watch your round again: pause it, jump anywhere, or play it slow or fast.',
       },
+      {
+        slug: 'change-it-live',
+        folder: 'core/change-it-live',
+        name: 'Change it live',
+        line: 'Pick a level from the list, or type in its file, and the game changes as you play. A mistake shows which line it is on.',
+      },
     ],
   },
 ]

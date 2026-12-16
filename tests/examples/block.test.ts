@@ -53,6 +53,7 @@ describe('the rows', () => {
   const steps = [
     { step: 7, slug: 'say-hello', after: 'music-and-sounds' },
     { step: 8, slug: 'record-and-replay', after: 'say-hello' },
+    { step: 9, slug: 'change-it-live', after: 'record-and-replay' },
   ]
   for (const { step, slug, after } of steps) {
     test(`step ${step}'s example, ${slug}, is under Menus and screens right after ${after}`, () => {
