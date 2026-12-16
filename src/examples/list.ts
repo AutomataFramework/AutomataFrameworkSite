@@ -90,6 +90,12 @@ export const GROUPS: Group[] = [
         name: 'Change it live',
         line: 'Pick a level from the list, or type in its file, and the game changes as you play. A mistake shows which line it is on.',
       },
+      {
+        slug: 'one-more-episode',
+        folder: 'core/one-more-episode',
+        name: 'One more episode',
+        line: 'Play Morning, then Night, and your stars come with you. Switch editions to see what each one gets, or break a save and take the one before it.',
+      },
     ],
   },
 ]
