@@ -50,10 +50,22 @@ const stripFor = (width: number): number => (width >= 720 ? 64 : 96)
 const smallestGame = 120
 
 /**
- * The example fills its column and its frame holds the bar, a 16 by 9 game and the strip under it, so the game meets
- * no black band above or below (2 px slack) and the strip has room to show, even on the small phone.
+ * How tall the example's frame is (step 10c, criterion 20). The game fills whatever box it gets, so the frame no longer
+ * holds a fixed 16 by 9 game. On a phone (the page's narrow layout) it is as tall as the bar, a 16 by 9 game and the
+ * strip, or 80% of the screen's height, whichever is more. On a tablet or a computer it is the bar, the 16 by 9 game
+ * and the strip, as before. It is never taller than the screen.
  */
-async function fitsBarGameAndStrip(page: Page): Promise<void> {
+function frameHeight(width: number, screen: number, phone: boolean): number {
+  const sixteenByNine = (width * 9) / 16 + exampleBar + stripFor(width)
+  const wanted = phone ? Math.max(sixteenByNine, screen * 0.8) : sixteenByNine
+  return Math.min(screen, wanted)
+}
+
+/**
+ * The example fills its column and its frame is as tall as `frameHeight` says (2 px slack), with room for the strip
+ * under the game, even on the small phone. Gives the game's box: the frame less the bar and the strip.
+ */
+async function frameFits(page: Page): Promise<{ width: number; height: number }> {
   const inside = await page
     .locator('#examples iframe')
     .evaluate((frame) => ({ width: frame.clientWidth, height: frame.clientHeight }))
@@ -62,13 +74,14 @@ async function fitsBarGameAndStrip(page: Page): Promise<void> {
     Math.abs(inside.width + 2 - (column?.width ?? 0)),
     'the example is as wide as its column',
   ).toBeLessThanOrEqual(1)
-  const strip = stripFor(inside.width)
-  const game = inside.height - exampleBar - strip
+  const screen = page.viewportSize()?.height ?? 0
   expect(
-    Math.abs(game - (inside.width * 9) / 16),
-    `the game is 16 by 9 at ${inside.width} wide`,
+    Math.abs(inside.height - frameHeight(inside.width, screen, narrow(page))),
+    `the frame's height at ${inside.width} wide on a ${screen} px tall screen`,
   ).toBeLessThanOrEqual(2)
+  const game = inside.height - exampleBar - stripFor(inside.width)
   expect(game, 'room for the strip').toBeGreaterThanOrEqual(smallestGame)
+  return { width: inside.width, height: game }
 }
 
 const narrow = (page: Page): boolean => (page.viewportSize()?.width ?? 0) <= 700
@@ -118,7 +131,7 @@ for (const size of SIZES) {
           .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)))
         expect(new Set(rows).size).toBe(1)
       }
-      await fitsBarGameAndStrip(page)
+      await frameFits(page)
       // Every row and button is big enough for a thumb.
       for (const target of await page.locator('#examples nav a, #examples .actions a').all())
         expect(Math.round((await target.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
@@ -170,6 +183,113 @@ for (const size of SIZES) {
       const landed = await page.getByRole('heading', { name: 'Be first in line.' }).boundingBox()
       expect(landed?.y ?? 0, 'room above the waitlist heading').toBeGreaterThanOrEqual(32)
       expect(trouble()).toEqual([])
+    })
+  })
+}
+
+/** The smallest phone the framework is built for, held upright and sideways (rows 4-m and 5-y). */
+const SMALLEST = [
+  {
+    name: 'smallest phone upright',
+    width: 360,
+    height: 640,
+    game: (box: { height: number }) => box.height >= 360,
+  },
+  // Sideways the frame is the whole screen and the game gets the 212 px box the framework fits its controls in.
+  {
+    name: 'smallest phone sideways',
+    width: 640,
+    height: 360,
+    game: (box: { height: number }) => box.height === 212,
+  },
+] as const
+
+for (const size of SMALLEST) {
+  test.describe(size.name, () => {
+    test.use({ viewport: { width: size.width, height: size.height } })
+
+    test("the example's frame gives the game a box it can fill", async ({ page }) => {
+      const trouble = watchForTrouble(page)
+      await page.goto('/')
+      // Only the frame is checked here: the row of names above it is the small phone's case's (SIZES).
+      await expect(page.locator('#examples iframe')).toBeVisible()
+      const game = await frameFits(page)
+      expect(size.game(game), `the game's box is ${game.width} by ${game.height}`).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
+      expect(trouble()).toEqual([])
+    })
+  })
+}
+
+/** Step 10c's example, played for real from the examples' Worker, so its canvas can be measured in the frame. */
+const wideWorld = 'wide-world'
+
+for (const size of [...SIZES, ...SMALLEST]) {
+  test.describe(`${size.name}, the real example`, () => {
+    test.use({ viewport: { width: size.width, height: size.height } })
+
+    test('Wide world fills the game box its frame gives it', async ({ page, browserName }) => {
+      test.skip(
+        browserName !== 'chromium',
+        'the game draws with WebGL, which only Chromium runs headless here',
+      )
+      await page.unroute(`${EXAMPLES_HOST}/**`)
+      await page.goto(`/examples/${wideWorld}/`)
+      await showsPicked(page, wideWorld, 1)
+      const game = await frameFits(page)
+      const example = page.frameLocator('#examples iframe')
+      const box = example.locator('[data-automata="box"]')
+      await expect(box).toBeVisible({ timeout: 15_000 })
+      const measure = () =>
+        box.evaluate((one) => {
+          const sides = (element: Element | null) => {
+            const rect = element?.getBoundingClientRect()
+            return {
+              left: rect?.left ?? 0,
+              top: rect?.top ?? 0,
+              right: rect?.right ?? 0,
+              bottom: rect?.bottom ?? 0,
+            }
+          }
+          return {
+            box: sides(one),
+            canvas: sides(one.querySelector('canvas') ?? document.querySelector('canvas')),
+          }
+        })
+      // The canvas takes its place on the game's first fitted frame, a moment after the box shows.
+      await expect
+        .poll(async () => {
+          const { box: game, canvas } = await measure()
+          return canvas.left <= game.left && canvas.top <= game.top && canvas.right >= game.right
+        })
+        .toBe(true)
+      const measured = await measure()
+      // The game's box runs from the example's bar across the whole frame, at least down to its strip (under "Click
+      // to try" it runs on under the strip), and the canvas covers all of that box: no black band anywhere.
+      const tolerance = 1
+      expect(measured.box.left, 'the game box starts at the left edge').toBeLessThanOrEqual(tolerance)
+      expect(measured.box.right, 'the game box reaches the right edge').toBeGreaterThanOrEqual(
+        game.width - tolerance,
+      )
+      expect(
+        Math.abs(measured.box.top - exampleBar),
+        'the game box starts under the bar',
+      ).toBeLessThanOrEqual(tolerance)
+      expect(measured.box.bottom, 'the game box reaches the strip').toBeGreaterThanOrEqual(
+        exampleBar + game.height - tolerance,
+      )
+      expect(measured.canvas.left, 'the canvas covers the box on the left').toBeLessThanOrEqual(
+        measured.box.left,
+      )
+      expect(measured.canvas.top, 'the canvas covers the box at the top').toBeLessThanOrEqual(
+        measured.box.top,
+      )
+      expect(measured.canvas.right, 'the canvas covers the box on the right').toBeGreaterThanOrEqual(
+        measured.box.right,
+      )
+      expect(measured.canvas.bottom, 'the canvas covers the box at the bottom').toBeGreaterThanOrEqual(
+        measured.box.bottom,
+      )
     })
   })
 }

@@ -372,10 +372,12 @@ legend {
   gap: 8px 16px;
 }
 
-/* The example draws its top bar (52 px), the game at 16 by 9, and its controls strip under the game: 96 px high when
-   the example is under 720 px wide, 64 px from there. The frame is as tall as those three, so the game meets no black
-   band. The picked column is the container the width is read from; less the frame's two 1 px sides it is the
-   example's own width, the one the shell measures. */
+/* The example draws its top bar (52 px), the game, and its controls strip under the game: 96 px high when the example
+   is under 720 px wide, 64 px from there. The game fills whatever box it gets (step 10c), so the frame is as tall as
+   the bar, a 16 by 9 game and the strip, and on a phone (below) 80% of the screen if that is more. It is never taller
+   than the screen, so the whole example can be seen at once. The picked column is the container the width is read
+   from; less the frame's two 1 px sides it is the example's own width, the one the shell measures. The small screen
+   height (svh) is the screen with the browser's bars showing, so the frame does not jump as they come and go. */
 .examples .picked {
   container-type: inline-size;
 }
@@ -386,15 +388,17 @@ legend {
 }
 
 .examples iframe {
+  --strip: 96px;
+  --sixteen-by-nine: calc((100cqi - 2px) * 9 / 16 + 52px + var(--strip));
   display: block;
   width: 100%;
-  height: calc((100cqi - 2px) * 9 / 16 + 52px + 96px);
+  height: min(100svh, var(--sixteen-by-nine));
   border: 0;
 }
 
 @container (min-width: 722px) {
   .examples iframe {
-    height: calc((100cqi - 2px) * 9 / 16 + 52px + 64px);
+    --strip: 64px;
   }
 }
 
@@ -495,5 +499,11 @@ legend {
 
   .examples .picked {
     padding: 20px 0 40px;
+  }
+
+  /* On a phone the frame is 80% of the screen tall, or more if the 16 by 9 game needs it, and never past the screen:
+     upright the game gets a tall box to fill, sideways the whole screen. */
+  .examples iframe {
+    height: min(100svh, max(var(--sixteen-by-nine), 80svh));
   }
 }
