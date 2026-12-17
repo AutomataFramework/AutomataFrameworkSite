@@ -1,7 +1,29 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { expect, test } from 'vitest'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, expect, test } from 'vitest'
 import { OWNER } from '../scripts/check-commit-authors.ts'
+import { bodyWithLink } from '../scripts/preview.ts'
+
+const directory = mkdtempSync(join(tmpdir(), 'preview-hook-'))
+afterAll(() => rmSync(directory, { recursive: true, force: true }))
+const credit = 'Requested by **McThayDT**'
+const linked = bodyWithLink(credit, 'https://preview.example.com') ?? ''
+writeFileSync(
+  join(directory, 'gh'),
+  `#!/bin/sh
+[ "$1 $2" = "pr view" ] || exit 1
+case "$3" in
+  2) echo '{"body":""}' ;;
+  3) exit 1 ;;
+  4) [ "$4 $5" = "--repo org/project" ] || exit 1
+     echo '{"body":""}' ;;
+  *) printf '%s' "$PREVIEW" ;;
+esac
+`,
+  { mode: 0o755 },
+)
 
 const settings = JSON.parse(readFileSync('.claude/settings.json', 'utf8'))
 const hook = settings.hooks.PreToolUse[0]
@@ -14,6 +36,8 @@ function run(input: unknown, tool = 'Bash') {
     }),
     env: {
       ...process.env,
+      PATH: `${directory}:${process.env.PATH}`,
+      PREVIEW: JSON.stringify({ body: linked }),
       CLAUDE_PROJECT_DIR: process.cwd(),
       GIT_AUTHOR_NAME: OWNER.name,
       GIT_AUTHOR_EMAIL: OWNER.email,
@@ -26,6 +50,9 @@ function run(input: unknown, tool = 'Bash') {
 const commit = "git commit -m 'Change' -m 'Checked: tests'"
 test.each([
   commit,
+  'git log "$branch" --grep commit',
+  'git -C "$directory" log "$branch" --grep push',
+  'gh api -X GET repos/org/repo/pulls -f head="$branch"',
   "git commit -F - <<'EOF'\nChange\nChecked: tests\nEOF",
   'gh pr view "$number"',
   'gh api "repos/org/repo/pulls/$number"',
@@ -57,6 +84,14 @@ test.each([
   'git push origin main',
   'git push origin HEAD:heads/main',
   'git push origin heads/main',
+  'git -C work "$command" origin main',
+  'git -C work push origin "$branch"',
+  'gh api repos/org/repo/pulls -f head="$branch"',
+  'gh api -X GET repos/org/repo/pulls -f head=$branch',
+  'gh api -X GET repos/org/repo/pulls --unknown "$branch"',
+  'gh api -X GET repos/org/repo/pulls --unknown',
+  'gh api -X GET graphql -f query="$query"',
+  'gh pr merge 1 --merge --unknown',
   'gh pr merge "$number" --merge',
   'gh api "repos/org/repo/pulls/$number" -X PATCH',
   'gh api repos/org/repo/pulls/1 -X "$method"',
@@ -100,4 +135,23 @@ test('MCP writes cannot bypass checked commands', () => {
   expect(run({ branch: 'main' }, 'mcp__github__push_files')).toBe(2)
   expect(run({ merge_method: 'squash' }, 'mcp__github__merge_pull_request')).toBe(2)
   expect(run({ merge_method: 'merge' }, 'mcp__github__merge_pull_request')).toBe(0)
+})
+
+test('body edits preserve the generated link and read the right repository', () => {
+  expect(run(`gh pr edit 1 -b '${linked}'`)).toBe(0)
+  expect(run(`gh pr edit 1 -b '${credit}'`)).toBe(2)
+  expect(run(`gh pr edit 1 -b '${linked.replace('preview', 'other')}'`)).toBe(2)
+  expect(run(`gh pr edit -R org/project --title 'Title' 4 -b '${credit}'`)).toBe(0)
+  expect(run({ pullNumber: 1, body: credit }, 'mcp__github__update_pull_request')).toBe(2)
+})
+
+test('only body edits need a readable preview description', () => {
+  const update = 'mcp__github__update_pull_request'
+  expect(run('gh pr edit 3 --title Title')).toBe(0)
+  expect(run({ pullNumber: 3, title: 'Title' }, update)).toBe(0)
+  expect(run(`gh pr edit 3 --body='${credit}'`)).toBe(2)
+  expect(run(`gh pr edit 2 -F - <<'EOF'\n${credit}\nEOF`)).toBe(0)
+  expect(run({ pullNumber: 3, body: credit }, update)).toBe(2)
+  expect(run({ pullNumber: 1, body: linked }, update)).toBe(0)
+  expect(run({ owner: 'org', repo: 'project', pull_number: 4, body: credit }, update)).toBe(0)
 })

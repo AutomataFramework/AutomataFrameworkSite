@@ -1,16 +1,17 @@
 # Automata Framework: the website
 
-The website for Automata Framework, at https://automataframework.com. For now it is one page that says the framework
-is coming soon, and a page for a missing address.
+This repository contains the pages for [Automata Framework](https://automataframework.com), including the
+examples, privacy page and waitlist. The live site is frozen. See the [working guide](AGENTS.md) before making changes.
 
-- **The site is static files**, built by Vite into `dist/` and hosted on Cloudflare Pages. Every merge to `main`
-  uploaded it until the old CI was cleared on 2026-11-29; until the new CI is set up, nothing deploys on a merge.
+- Vite builds the pages into `dist/`. Same-repository pull requests and pushes to `main` update static previews
+  behind Cloudflare Access. Previews omit the waitlist functions, database and mailer. Merging does not publish
+  to the live site.
 - **The site has its own look**: palette No. 325 (deep green ground, yellow words, ocher for what can be pressed) and
   the fonts Fraunces and Onest. The colours and fonts are in `src/styles.css`. The fonts' licences are served at
   `/licences.txt`.
-- **Tests run on your machine for now** (the old GitHub Actions CI was cleared on 2026-11-29). `pnpm lint`, `pnpm typecheck`, `pnpm knip` and `pnpm test:node` are quick checks
-  you can run before you push. The journeys (`pnpm test:journeys`) drive the built site in Chromium, WebKit and
-  Firefox.
+- GitHub Actions runs checks and builds the site. Run `pnpm lint`, `pnpm typecheck`, `pnpm knip` and
+  `pnpm test:node` locally before pushing. The browser journeys (`pnpm test:journeys`) exercise the built site in
+  Chromium, WebKit and Firefox.
 
 ## Try it on your machine
 

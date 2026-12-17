@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
+import { bodyMarker } from '../../scripts/preview.ts'
 import { OWNER, checkLastLine, findProblems } from '../../scripts/check-commit-authors.ts'
 import { parseShell, unwrap, values, expandShort, expandLong, GIT_FLAGS } from './shell.mjs'
 
@@ -19,9 +20,10 @@ function checkText(title = '', body) {
     requireSafe(!checkLastLine(body, OWNER.login), 'End the description with Requested by **McThayDT**.')
 }
 
-function gitCommand(words, cwd, env, read) {
+function gitCommand(words, cwd, env, read, dynamic) {
   const config = []
   while (words[0]?.startsWith('-')) {
+    requireSafe(!dynamic[dynamic.length - words.length], 'Use literal Git options.')
     const flag = words.shift()
     if (flag === '-C') cwd = resolve(cwd, words.shift())
     else if (flag.startsWith('-C')) cwd = resolve(cwd, flag.slice(2))
@@ -31,7 +33,10 @@ function gitCommand(words, cwd, env, read) {
     else if (flag === '--git-dir' || flag === '--work-tree') words.shift()
   }
   const sub = words.shift()
+  const position = dynamic.length - words.length - 1
+  requireSafe(!dynamic[position] && !dynamic.slice(1, position).includes('split'), 'Use a literal Git command.')
   if (!Object.hasOwn(GIT_FLAGS, sub)) return
+  requireSafe(!dynamic.some(Boolean), 'Use literal arguments for protected commands.')
   requireSafe(
     !config.some((item) => /^(core\.hooksPath|remote\..*\.(push|mirror)|push\.default)=/i.test(item)) &&
       !env.GIT_CONFIG_COUNT,
@@ -97,13 +102,34 @@ function gitCommand(words, cwd, env, read) {
   requireSafe(/^Checked: \S/m.test(message), 'Supply the commit message with a Checked: trailer.')
 }
 
-function github(words, cwd, read, dynamic) {
+// Only description edits need the workflow's current line.
+function preview(cwd, repo, number, replacement) {
+  const args = ['pr', 'view']
+  if (number != null) args.push(String(number))
+  if (repo) args.push('--repo', repo)
+  args.push('--json', 'body')
+  const current = JSON.parse(
+    execFileSync('gh', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      timeout: 7000,
+    }),
+  )
+  requireSafe(typeof current.body === 'string', 'Cannot read the preview description.')
+  const link = (text) => text.split(/\r?\n/).find((line) => line.trimEnd().endsWith(bodyMarker))
+  const line = link(current.body)
+  requireSafe(link(replacement) === line, 'Keep the preview workflow link unchanged.')
+}
+
+function github(words, cwd, read, dynamic, repo) {
   const group = words.shift()
   requireSafe(!group?.startsWith('-'), 'Place gh flags after the subcommand.')
   if (group === 'api') {
     // Keep reads and routine comments available. Route ref, PR and merge writes through checked commands.
     const api = expandShort(words, dynamic.slice(2), {
       bools: 'ih',
+      longBools: ['--include', '--help', '--paginate', '--silent', '--slurp', '--verbose'],
       takes: 'fFXHqtp',
       longTakes: [
         '--method',
@@ -132,18 +158,31 @@ function github(words, cwd, read, dynamic) {
       !flags.some((f) => /^-H$|^--header(=|$)/.test(f)) || !api.words.some((w) => /method-override/i.test(w)),
       'Do not override API methods.',
     )
-    // Only a quoted path component can vary on a REST read. An expanded flag could turn a read into a write.
-    requireSafe(api.dynamic.every((kind, index) => !kind ||
-      (!writes && kind === true && index === api.words.indexOf(endpoint) && /^\/?repos\//.test(endpoint))),
-      'Use literal API flags and writes.')
+    // Quoted REST path components and GET field values cannot introduce another option.
+    requireSafe(
+      api.dynamic.every((kind, index) => {
+        if (!kind) return true
+        if (writes || kind !== true || path === 'graphql') return false
+        if (index === api.words.indexOf(endpoint)) return /^\/?repos\//.test(endpoint)
+        return api.values.includes(index) && ['-f', '-F', '--field', '--raw-field'].includes(api.words[index - 1])
+      }),
+      'Use literal API flags and writes.',
+    )
     if (path === 'graphql') {
-      const fields = api.values.filter((i) => ['-f', '-F', '--field', '--raw-field'].includes(api.words[i - 1])).map((i) => api.words[i])
+      const fields = api.values
+        .filter((i) => ['-f', '-F', '--field', '--raw-field'].includes(api.words[i - 1]))
+        .map((i) => api.words[i])
       fields.push(...flags.filter((f) => /^--(raw-)?field=/.test(f)).map((f) => f.slice(f.indexOf('=') + 1)))
       const queries = fields.filter((field) => field.split('=')[0]?.trim() === 'query')
-      requireSafe(!flags.some((f) => /^--input(=|$)/.test(f)) && endpoint === path &&
-        methods.every((m) => ['GET', 'POST'].includes(m)) && queries.length === 1 &&
-        /^query=\s*(query\b|\{)/.test(queries[0]) && !/\bmutation\b/i.test(queries[0]),
-        'Use a single literal GraphQL read query.')
+      requireSafe(
+        !flags.some((f) => /^--input(=|$)/.test(f)) &&
+          endpoint === path &&
+          methods.every((m) => ['GET', 'POST'].includes(m)) &&
+          queries.length === 1 &&
+          /^query=\s*(query\b|\{)/.test(queries[0]) &&
+          !/\bmutation\b/i.test(queries[0]),
+        'Use a single literal GraphQL read query.',
+      )
       return
     }
     if (!writes) return
@@ -158,36 +197,95 @@ function github(words, cwd, read, dynamic) {
     )
   }
   if (group !== 'pr') return
-  while (/^(-R|--repo)$/.test(words[0])) words.splice(0, 2)
+  while (/^(-R|--repo)$/.test(words[0])) repo = words.splice(0, 2)[1]
   const sub = words.shift()
   requireSafe(!sub?.startsWith('-'), 'Place options after the PR command.')
+  if (!['merge', 'create', 'edit'].includes(sub)) return
+  const flags = expandShort(words, [], {
+    bools: sub === 'merge' ? 'dmrsh' : 'dwefh',
+    takes: sub === 'merge' ? 'AbFtR' : 'abFBHlmprTtR',
+    longBools: [
+      '--admin',
+      '--auto',
+      '--disable-auto',
+      '--merge',
+      '--squash',
+      '--rebase',
+      '--undo',
+      '--draft',
+      '--web',
+      '--editor',
+      '--fill',
+      '--fill-first',
+      '--fill-verbose',
+      '--no-maintainer-edit',
+      '--dry-run',
+      '--remove-milestone',
+      '--help',
+      '--delete-branch',
+    ],
+    longTakes: [
+      '--recover',
+      '--subject',
+      '--body',
+      '--body-file',
+      '--repo',
+      '--match-head-commit',
+      '--author-email',
+      '--title',
+      '--base',
+      '--head',
+      '--assignee',
+      '--label',
+      '--milestone',
+      '--project',
+      '--reviewer',
+      '--template',
+      '--add-label',
+      '--remove-label',
+      '--add-reviewer',
+      '--remove-reviewer',
+      '--add-project',
+      '--remove-project',
+      '--add-assignee',
+      '--remove-assignee',
+    ],
+  })
+  requireSafe(flags, 'Use explicit PR arguments.')
+  const options = flags.words.filter((_, i) => !flags.values.includes(i))
+  const option = (...names) => {
+    const found = []
+    for (const [i, word] of flags.words.entries()) {
+      if (flags.values.includes(i)) continue
+      if (names.includes(word)) found.push(flags.words[i + 1])
+      else if (names.includes(word.split('=')[0])) found.push(word.slice(word.indexOf('=') + 1))
+    }
+    return found.at(-1)
+  }
+  repo = option('-R', '--repo') ?? repo
+  const number = options.find((word) => !word.startsWith('-'))
   if (sub === 'merge') {
-    const flags = expandShort(words, [], {
-      bools: 'dmrsh',
-      takes: 'AbFtR',
-      longBools: ['--admin', '--auto', '--disable-auto', '--merge', '--squash', '--rebase'],
-      longTakes: ['--subject', '--body', '--body-file', '--repo', '--match-head-commit', '--author-email'],
-    })
-    const options = flags?.words.filter((_, i) => !flags.values.includes(i))
     requireSafe(
-      options &&
-        !options.some((a) => ['--admin', '--squash', '--rebase', '-s', '-r'].includes(a)) &&
+      !options.some((a) => ['--admin', '--squash', '--rebase', '-s', '-r'].includes(a)) &&
         options.some((a) => ['--merge', '-m', '--disable-auto'].includes(a)),
       'Queue a merge commit without admin privileges.',
     )
   }
   if (sub === 'create' || sub === 'edit') {
-    const file = values(words, '-F', '--body-file').at(-1)
-    const body = file === undefined ? values(words, '-b', '--body').at(-1) : read(cwd, file)
+    const file = option('-F', '--body-file')
+    const body = file === undefined ? option('-b', '--body') : read(cwd, file)
     requireSafe(sub !== 'create' || body !== undefined, 'Supply the PR description.')
-    checkText(values(words, '-t', '--title').at(-1), body)
+    checkText(option('-t', '--title'), body)
+    if (sub === 'edit' && body !== undefined) preview(cwd, repo, number, body)
   }
 }
 
 function check({ tool_name, tool_input: input, cwd = process.cwd() }) {
   if (tool_name !== 'Bash') {
     const name = tool_name.split('__').at(-1)
-    if (['merge_pull_request', 'enable_pr_auto_merge'].includes(name))
+    const merging = ['merge_pull_request', 'enable_pr_auto_merge'].includes(name)
+    const editing = name === 'update_pull_request'
+    if (merging)
       requireSafe(
         (input.merge_method ?? input.mergeMethod)?.toLowerCase() === 'merge' && !input.admin,
         'Queue a merge commit without admin privileges.',
@@ -195,6 +293,12 @@ function check({ tool_name, tool_input: input, cwd = process.cwd() }) {
     if (['create_pull_request', 'update_pull_request'].includes(name)) {
       requireSafe(name !== 'create_pull_request' || typeof input.body === 'string', 'Supply the PR description.')
       checkText(input.title, input.body)
+    }
+    if (editing && input.body !== undefined) {
+      const number = input.pullNumber ?? input.pull_number
+      requireSafe(/^\d+$/.test(number) && !!input.owner === !!input.repo, 'Identify the pull request to edit.')
+      const repo = input.owner && input.repo ? input.owner + '/' + input.repo : undefined
+      preview(cwd, repo, number, input.body)
     }
     requireSafe(
       !['push_files', 'create_or_update_file', 'delete_file', 'update_ref', 'create_ref', 'delete_ref'].includes(name),
@@ -209,17 +313,18 @@ function check({ tool_name, tool_input: input, cwd = process.cwd() }) {
     const tool = basename(words.shift() ?? '')
     if (tool === 'cd') cwd = resolve(plain.cwd, words[0] ?? process.env.HOME)
     if (!['git', 'gh'].includes(tool)) continue
-    const readOnly = words[0] === 'pr' && !dynamic[2] && ['view', 'list', 'diff', 'checks', 'status'].includes(words[1])
-    if (dynamic[1] || (tool === 'git' ? words.some((w) => ['commit', 'push', 'merge', 'pull'].includes(w)) :
-      words[0] === 'pr' && !readOnly))
-      requireSafe(!dynamic.some(Boolean), 'Use literal arguments for protected commands.')
+    if (tool === 'gh') {
+      const readOnly = !dynamic[2] && ['view', 'list', 'diff', 'checks', 'status'].includes(words[1])
+      if (dynamic[1] || (words[0] === 'pr' && !readOnly))
+        requireSafe(!dynamic.some(Boolean), 'Use literal arguments for protected commands.')
+    }
     const read = (dir, file) => {
       if (file !== '-') return readFileSync(resolve(dir, file), 'utf8')
       requireSafe(cmd.heredoc && !cmd.heredocDynamic && !cmd.stdinOther, 'Use a literal heredoc or file.')
       return cmd.heredoc
     }
-    if (tool === 'git') gitCommand(words, plain.cwd, env, read)
-    else github(words, plain.cwd, read, dynamic)
+    if (tool === 'git') gitCommand(words, plain.cwd, env, read, dynamic)
+    else github(words, plain.cwd, read, dynamic, env.GH_REPO)
   }
 }
 

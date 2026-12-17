@@ -1,7 +1,8 @@
 # Working in Site
 
 Follow the [Framework queue](https://github.com/AutomataFramework/AutomataFramework/blob/main/docs/superpowers/queue.md)
-for order and [Site context](docs/superpowers/queue.md) for scope. Earlier decisions, audits and specs are historical.
+for order and [Site context](docs/superpowers/queue.md) for scope.
+Follow [owner rules](docs/superpowers/owner-rules.md) unless a later decision supersedes them.
 
 - Keep changes focused. Agree on observable results, test changed behavior and review the diff. Use full words in names.
   Get approval for new product direction, UI mockups, dependencies, workflow or protection changes.
@@ -10,6 +11,7 @@ for order and [Site context](docs/superpowers/queue.md) for scope. Earlier decis
 - On owner work use `McThayDT <107786093+mcthaydt@users.noreply.github.com>` for both author and committer.
   Preserve other contributors' identities. Include a truthful `Checked:` trailer. Omit tool credits.
   End owner PR descriptions with `Requested by **McThayDT**` and verify after edits.
+  Keep the preview workflow’s link unchanged.
 - Work on a branch. Never push to main, force-push, bypass a hook, use admin merge or weaken checks.
   Resolve findings and require review and green CI before merging through the queue with a merge commit.
   Report a mistaken refusal instead of working around it.
