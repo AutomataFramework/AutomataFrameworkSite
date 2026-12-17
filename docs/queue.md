@@ -1,9 +1,9 @@
 # Queue
 
-Follow the [Framework queue](https://github.com/AutomataFramework/AutomataFramework/blob/main/docs/superpowers/queue.md)
+Follow the [Framework queue](https://github.com/AutomataFramework/AutomataFramework/blob/main/docs/queue.md)
 for current order and status. Finish workflow and branch cleanup first.
 
-After Framework upgrades to kit v22, follow its queue at `docs/queue.md`. See the local [owner rules](owner-rules.md) for past decisions.
+See the local [owner rules](owner-rules.md) for past decisions.
 
 1. Game helpers (10a) are partly done. The remaining interface and example wait for owner approval of the
    mockup at real device sizes. Multiplayer (10b) follows 10a.
