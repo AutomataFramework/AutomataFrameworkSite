@@ -86,6 +86,12 @@ async function frameFits(page: Page): Promise<{ width: number; height: number }>
 
 const narrow = (page: Page): boolean => (page.viewportSize()?.width ?? 0) <= 700
 
+// Firefox can report the new URL and title before the stylesheet has laid out the page.
+async function waitForLayout(page: Page): Promise<void> {
+  await page.waitForLoadState('load')
+  await page.evaluate(() => document.fonts.ready)
+}
+
 /** Narrow: the picked name sits wholly inside the row, and the start of another name shows, so a swipe is clear. */
 async function rowShowsPickedAndMore(page: Page): Promise<void> {
   const nav = await page.locator('#examples nav').boundingBox()
@@ -164,6 +170,7 @@ for (const size of SIZES) {
         .click()
       await expect(page).toHaveURL(new RegExp(`/examples/${last.slug}/$`))
       await expect(page).toHaveTitle(`${last.name}: an Automata example`)
+      await waitForLayout(page)
       await showsPicked(page, last.slug, 1)
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
@@ -178,6 +185,7 @@ for (const size of SIZES) {
       // The way back: the waitlist on the home page.
       await page.getByRole('link', { name: 'Put your name on the waitlist' }).click()
       await expect(page).toHaveURL(/\/#join$/)
+      await waitForLayout(page)
       // It lands with room above "Be first in line.", not flush against the top of the screen.
       await expect(page.getByRole('heading', { name: 'Be first in line.' })).toBeInViewport()
       const landed = await page.getByRole('heading', { name: 'Be first in line.' }).boundingBox()
