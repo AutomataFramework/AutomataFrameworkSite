@@ -108,6 +108,12 @@ export const GROUPS: Group[] = [
         name: 'Game rules',
         line: 'Walk to the key, bell and gate to see which rule wins. Save after opening the gate, then load your save. Rules that run once won’t run again.',
       },
+      {
+        slug: 'little-helpers',
+        folder: 'core/little-helpers',
+        name: 'Little helpers',
+        line: 'Hold to open a chest, switch actions near a signpost, dash past a spike and watch the timers, state stacks, heart count and nearby hints work together.',
+      },
     ],
   },
 ]
