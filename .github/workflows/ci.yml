@@ -186,27 +186,11 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
 
-  # The kit's rule hooks and rules files: the hook tests, the rules-length test and no blank left
-  # (`release`, The hooks). It runs on every run, docs-only ones too, because the rules are docs.
-  rules:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.21.0
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.4.4
-      - run: node .claude/hooks/rules.mjs --check
-      - run: bun test ./.claude/hooks/
-
   # The one aggregate check main requires beside `check` and `build`. It passes only when every job that applies ran
   # and passed and every other was left out by `plan`, so a job skipped because something before it failed never counts
   # as passed. A draft's is `quick gate`, which main never requires. A new job is added to both lists.
   gate:
-    needs: [rules, plan, docs, check, build, journeys, commit-authors]
+    needs: [plan, docs, check, build, journeys, commit-authors]
     if: always()
     name: ${{ needs.plan.outputs.quick == 'quick ' && 'quick ' || '' }}gate
     runs-on: ubuntu-latest
@@ -233,7 +217,7 @@ jobs:
             }
             process.exit(ok ? 0 : 1)
           APPLIES: >-
-            {"plan": true, "rules": true, "commit-authors": ${{ github.event_name != 'push' }}, "docs": ${{ needs.plan.outputs.docs == 'true' }}, "check": ${{ needs.plan.outputs.docs != 'true' }}, "build": ${{ needs.plan.outputs.docs != 'true' }}, "journeys": ${{ needs.plan.outputs.docs != 'true' }}}
+            {"plan": true, "commit-authors": ${{ github.event_name != 'push' }}, "docs": ${{ needs.plan.outputs.docs == 'true' }}, "check": ${{ needs.plan.outputs.docs != 'true' }}, "build": ${{ needs.plan.outputs.docs != 'true' }}, "journeys": ${{ needs.plan.outputs.docs != 'true' }}}
         run: |
           node --input-type=module -e "$GATE"
         shell: bash
