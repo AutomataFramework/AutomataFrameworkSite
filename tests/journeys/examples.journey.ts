@@ -3,7 +3,7 @@
 // "Play full screen" and "See its files". Each example has its own page, /examples/<name>/, that opens with it picked.
 // With scripts off: every pick is a link.
 import { expect, type Page } from '@playwright/test'
-import { EXAMPLES, EXAMPLES_HOST, GROUPS } from '../../src/examples/list.ts'
+import { EXAMPLES, EXAMPLES_HOST, GROUPS, playAddress } from '../../src/examples/list.ts'
 import { contrast } from '../fixtures/contrast.ts'
 import { colours, SIZES, test, watchForTrouble } from './page.ts'
 
@@ -211,7 +211,10 @@ for (const size of SMALLEST) {
     test("the example's frame gives the game a box it can fill", async ({ page }) => {
       const trouble = watchForTrouble(page)
       await page.goto('/')
-      // Only the frame is checked here: the row of names above it is the small phone's case's (SIZES).
+      if (size.width === 360) {
+        await page.evaluate(() => document.fonts.ready)
+        await rowShowsPickedAndMore(page)
+      }
       await expect(page.locator('#examples iframe')).toBeVisible()
       const game = await frameFits(page)
       expect(size.game(game), `the game's box is ${game.width} by ${game.height}`).toBe(true)
@@ -235,11 +238,11 @@ for (const size of [...SIZES, ...SMALLEST]) {
       )
       await page.unroute(`${EXAMPLES_HOST}/**`)
       await page.goto(`/examples/${wideWorld}/`)
-      await showsPicked(page, wideWorld, 1)
-      const game = await frameFits(page)
       const example = page.frameLocator('#examples iframe')
       const box = example.locator('[data-automata="box"]')
-      await expect(box).toBeVisible({ timeout: 15_000 })
+      await expect(box, 'the examples Worker did not answer').toBeVisible({ timeout: 15_000 })
+      await showsPicked(page, wideWorld, 1)
+      const game = await frameFits(page)
       const measure = () =>
         box.evaluate((one) => {
           const sides = (element: Element | null) => {
@@ -300,6 +303,13 @@ test('every example page is there, and its share picture', async ({ request }) =
     const picture = await request.get(`/examples/${example.slug}.png`)
     expect(picture.status(), example.slug).toBe(200)
     expect(picture.headers()['content-type'], example.slug).toBe('image/png')
+  }
+})
+
+test('every example answers at its full-screen address', async ({ request }) => {
+  for (const example of EXAMPLES) {
+    const address = playAddress(example)
+    expect((await request.get(address)).status(), address).toBe(200)
   }
 })
 

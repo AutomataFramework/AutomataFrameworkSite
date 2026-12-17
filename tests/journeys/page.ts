@@ -4,8 +4,8 @@ import { test as base, type Page } from '@playwright/test'
 import { EXAMPLES_HOST } from '../../src/examples/list.ts'
 
 /**
- * Playwright's `test`, with the framed examples answered by a still stand-in page: the journeys check the site, not the
- * examples (each is checked in its own repo), and a game running in a frame would make every look different.
+ * Most journeys use a still stand-in for framed examples so the game does not change between looks.
+ * The real Wide world journeys in examples.journey.ts unroute EXAMPLES_HOST to measure the running game's canvas.
  */
 export const test: typeof base = base.extend<{ examplesStandIn: undefined }>({
   examplesStandIn: [

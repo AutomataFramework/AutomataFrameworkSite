@@ -50,12 +50,14 @@ for (const size of SIZES) {
       const wordmark = page.getByRole('link', { name: 'Automata Framework, home' })
       await expect(wordmark).toBeFocused()
       expect(await wordmark.evaluate((link) => getComputedStyle(link).outlineStyle)).toBe('solid')
-      // Then the examples, the waitlist's field, one stop for the choices, the button and the links, to the last link,
-      // each with a ring (a choice's ring is drawn on its card). The cap counts one stop per example row.
+      // After one stop per row: the example frame, Play full screen, See its files, Put your name on the waitlist,
+      // email, editor choices (one stop), Add me to the list, How we keep your email, Privacy and Font licences.
+      const stopsAfterTheRows = 10
       const licences = page.getByRole('link', { name: 'Font licences' })
       for (
         let stop = 0;
-        stop < EXAMPLES.length + 10 && !(await licences.evaluate((link) => link === document.activeElement));
+        stop < EXAMPLES.length + stopsAfterTheRows &&
+        !(await licences.evaluate((link) => link === document.activeElement));
         stop++
       ) {
         await page.keyboard.press('Tab')

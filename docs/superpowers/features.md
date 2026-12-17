@@ -21,9 +21,10 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | --- | --- | --- |
 | The home page shows the examples above the waitlist, the first one running | `tests/journeys/examples.journey.ts` | the home page shows the examples above the waitlist, the first one running |
 | Picking an example opens its own page with it picked; "Put your name on the waitlist" goes back to the form, with room above it | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
-| On the smallest phone, upright and sideways, the example's frame gives the game a box it can fill (360 px tall or more upright, the 212 px box sideways) | `tests/journeys/examples.journey.ts` | the example's frame gives the game a box it can fill |
+| On the smallest phone, upright and sideways, the example's frame gives the game a box it can fill (360 px tall or more upright, the 212 px box sideways). Upright, the picked name and the start of another name are visible | `tests/journeys/examples.journey.ts` | the example's frame gives the game a box it can fill |
 | Wide world, played for real in its frame, fills the game box the frame gives it, on every size | `tests/journeys/examples.journey.ts` | Wide world fills the game box its frame gives it |
 | Every example has its page and its share picture | `tests/journeys/examples.journey.ts` | every example page is there, and its share picture |
+| Every full-screen example address returns HTTP 200 | `tests/journeys/examples.journey.ts` | every example answers at its full-screen address |
 | The keyboard reaches every example, with a ring you can see | `tests/journeys/examples.journey.ts` | the keyboard reaches every example with a ring you can see |
 
 ## The waitlist
