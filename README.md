@@ -9,16 +9,16 @@ examples, privacy page and waitlist. The live site is frozen. See the [working g
 - **The site has its own look**: palette No. 325 (deep green ground, yellow words, ocher for what can be pressed) and
   the fonts Fraunces and Onest. The colours and fonts are in `src/styles.css`. The fonts' licences are served at
   `/licences.txt`.
-- GitHub Actions runs checks and builds the site. Run `pnpm lint`, `pnpm typecheck`, `pnpm knip` and
-  `pnpm test:node` locally before pushing. The browser journeys (`pnpm test:journeys`) exercise the built site in
-  Chromium, WebKit and Firefox.
+- Run the [local checks](AGENTS.md#verification-checklist) before pushing. Every PR runs lint, type checks,
+  Knip, unit tests and a build in `gate`. The separate `commit-authors` check also runs on PR edits.
+  After each merge, main runs `pnpm test:journeys` once in Chromium, WebKit and Firefox with local waitlist services.
 
 ## Try it on your machine
 
 You need [Node](https://nodejs.org) 24 or newer and [pnpm](https://pnpm.io). Then, from this folder:
 
 ```
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 pnpm exec wrangler pages dev dist
 ```

@@ -2,7 +2,7 @@
 
 Follow the [Framework queue](https://github.com/AutomataFramework/AutomataFramework/blob/main/docs/superpowers/queue.md)
 for order and [Site context](docs/superpowers/queue.md) for scope.
-Follow [owner rules](docs/superpowers/owner-rules.md) unless a later decision supersedes them.
+See [owner rules](docs/superpowers/owner-rules.md) for historical decisions.
 
 - Keep changes focused. Agree on observable results, test changed behavior and review the diff. Use full words in names.
   Get approval for new product direction, UI mockups, dependencies, workflow or protection changes.
@@ -12,9 +12,9 @@ Follow [owner rules](docs/superpowers/owner-rules.md) unless a later decision su
   Preserve other contributors' identities. Include a truthful `Checked:` trailer. Omit tool credits.
   End owner PR descriptions with `Requested by **McThayDT**` and verify after edits.
   Keep the preview workflow’s link unchanged.
-- Work on a branch. Never push to main, force-push, bypass a hook, use admin merge or weaken checks.
-  Resolve findings and require review and green CI before merging through the queue with a merge commit.
-  Report a mistaken refusal instead of working around it.
+- Work on a branch. Never push directly to main, force-push, use admin merge or weaken protection.
+  Run tests locally, resolve findings and wait for review and green GitHub checks (`gate` and `commit-authors`).
+  Merge with a merge commit. Never deploy to production without explicit owner approval.
 - Get owner approval of new screens at real device sizes before building them. Check the result on a small
   phone, tablet and computer in supported orientations. Record any missing device checks.
 - Keep PR previews static, without the waitlist. Use local data and mail stand-ins for tests. The live site
@@ -26,6 +26,6 @@ Use Node 24 and pnpm 10. Run from the repository root.
 
 - [ ] Install with `pnpm install --frozen-lockfile`.
 - [ ] Run `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test:node` and `pnpm build`.
-- [ ] For browser changes unset `BASE_URL` and run `pnpm test:journeys` locally in Chromium, WebKit and Firefox.
-- [ ] For workflow edits run `actionlint` and verify gate outcomes for PRs, queue entries and main.
+- [ ] For browser changes unset `BASE_URL` and `EXPECT_SITE` and run `pnpm test:journeys` locally in Chromium, WebKit and Firefox.
+- [ ] For workflow edits run `actionlint` and verify gate outcomes for PRs, metadata edits and main.
 - [ ] Run `git diff --check`, inspect staged changes and report what passed or could not run.
