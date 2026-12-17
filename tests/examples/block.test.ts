@@ -49,25 +49,24 @@ describe('which example a page shows', () => {
 })
 
 describe('the rows', () => {
-  // Each step's example sits under Menus and screens right after the step before it.
-  const steps = [
-    { step: 7, slug: 'say-hello', after: 'music-and-sounds' },
-    { step: 8, slug: 'record-and-replay', after: 'say-hello' },
-    { step: 9, slug: 'change-it-live', after: 'record-and-replay' },
-    { step: 10, slug: 'one-more-episode', after: 'change-it-live' },
-    { step: '10c', slug: 'wide-world', after: 'one-more-episode' },
-    { step: '10a-events', slug: 'game-rules', after: 'wide-world' },
-    { step: '10a', slug: 'little-helpers', after: 'game-rules' },
-  ]
-  for (const { step, slug, after } of steps) {
-    test(`step ${step}'s example, ${slug}, is under Menus and screens right after ${after}`, () => {
-      const menus = GROUPS.find((group) => group.label === 'Menus and screens')
-      const slugs = menus?.examples.map((example) => example.slug) ?? []
-      expect(slugs.indexOf(slug), `${slug} has a row`).toBeGreaterThan(-1)
-      expect(slugs.indexOf(slug)).toBe(slugs.indexOf(after) + 1)
-      expect(EXAMPLES.find((example) => example.slug === slug)?.folder).toBe(`core/${slug}`)
-    })
-  }
+  test('Menus and screens lists the examples in order with their matching core folders', () => {
+    const slugs = [
+      'settings-for-everyone',
+      'save-and-come-back',
+      'music-and-sounds',
+      'say-hello',
+      'record-and-replay',
+      'change-it-live',
+      'one-more-episode',
+      'wide-world',
+      'game-rules',
+      'little-helpers',
+    ]
+    const menus = GROUPS.find((group) => group.label === 'Menus and screens')
+    expect(menus?.examples.map(({ slug, folder }) => ({ slug, folder }))).toEqual(
+      slugs.map((slug) => ({ slug, folder: `core/${slug}` })),
+    )
+  })
 })
 
 describe('the pages on disk', () => {

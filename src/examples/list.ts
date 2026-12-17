@@ -100,7 +100,7 @@ export const GROUPS: Group[] = [
         slug: 'wide-world',
         folder: 'core/wide-world',
         name: 'Wide world',
-        line: 'The game fills your whole screen. Turn your phone or stretch the window to see more of the world, and press Lines to see the part every screen shows.',
+        line: 'The game fills whatever screen it gets. Turn your phone or stretch the window to see more of the world, and press Lines to see the part every screen shows.',
       },
       {
         slug: 'game-rules',

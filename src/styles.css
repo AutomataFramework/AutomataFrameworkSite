@@ -394,8 +394,15 @@ legend {
   --sixteen-by-nine: calc((100cqi - 2px) * 9 / 16 + 52px + var(--strip));
   display: block;
   width: 100%;
-  height: min(100svh, var(--sixteen-by-nine));
+  height: min(100vh, var(--sixteen-by-nine));
   border: 0;
+}
+
+/* With var(), an unknown unit can invalidate the height after the cascade has discarded the fallback. */
+@supports (height: 100svh) {
+  .examples iframe {
+    height: min(100svh, var(--sixteen-by-nine));
+  }
 }
 
 @container (min-width: 722px) {
@@ -506,6 +513,19 @@ legend {
   /* On a phone the frame is 80% of the screen tall, or more if the 16 by 9 game needs it, and never past the screen:
      upright the game gets a tall box to fill, sideways the whole screen. */
   .examples iframe {
-    height: min(100svh, max(var(--sixteen-by-nine), 80svh));
+    height: min(100vh, max(var(--sixteen-by-nine), 80vh));
+  }
+
+  @supports (height: 100svh) {
+    .examples iframe {
+      height: min(100svh, max(var(--sixteen-by-nine), 80svh));
+    }
+  }
+}
+
+/* Leave the start of the next name visible before the fade even on a 360 px phone. */
+@media (max-width: 380px) {
+  .examples .row {
+    padding-inline: 8px;
   }
 }
