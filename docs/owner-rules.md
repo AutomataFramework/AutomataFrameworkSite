@@ -1,8 +1,8 @@
 # Owner rules
 
-Historical decisions. Follow [AGENTS.md](../../AGENTS.md) and the [current queue](queue.md) for new work.
+Historical decisions. Follow [AGENTS.md](../AGENTS.md) and the [current queue](queue.md) for new work.
 
-- 2026-11-27 04:32 UTC: Sessions may merge any pull request in Framework, Examples, Editors and Site once its reviews pass and CI is green, and report after (full scope in `history.md`).
+- 2026-11-27 04:32 UTC: Sessions may merge any pull request in Framework, Examples, Editors and Site once its reviews pass and CI is green, and report after (full scope in [history](superpowers/history.md)).
 - 2026-12-01 (handoff): Short, plain updates. Decision cards only when needed. Speed matters, but look and scale matter more.
 - 2026-12-01 (handoff): The owner won't run commands. Use the owner's Mac (Remote Control, or the browser) for owner-side steps; never ask the owner to type secrets into a page.
 - 2026-12-01 (handoff): Tell the owner whenever you break a rule.
@@ -65,3 +65,4 @@ Historical decisions. Follow [AGENTS.md](../../AGENTS.md) and the [current queue
 - 2026-12-16 16:00 UTC, on a finger in a framed example: "I only meant the game itself can't be scrolled". A swipe inside the game drives the game; the example's top bar and controls strip scroll the page (Site queue row).
 - 2026-12-16 18:22 UTC, card "Should any difference from an approved mockup block a merge?": "Yes, always block". Every review, critic's check and design round shoots a changed screen beside its approved mockup, board by board; a difference the owner has not approved in writing is Important and blocks the merge until it is fixed or the owner OKs it (`REVIEW.md` Standing rules, all four repos). Why: step 10c's touch buttons shipped as a 3 by 2 grid of solid discs where the approved mockup draws see-through rings round a big main button.
 - 2026-12-17 01:15 UTC: "we move way too slow for this project", then "all, but 10a; we do that later" to the coordinator's four speed-ups. (1) Up to 6 pull requests open at once, branches 7 (Settings). (2) A small fix (a one-line or small bug fix, a doc, a pin bump) gets no critic and at most one review, its lane's. (3) Beside its approved mockup, a thing off by 8 px or less in place or size, or words that wrap onto one line more or fewer and stay whole, is a nit and never blocks; missing, added or other-shaped things, or more than 8 px off, still block (`visual-check`, `REVIEW.md`). A test pinned to a mockup compares within 8 px. 8 px is the coordinator's call (2026-12-17 01:27 UTC) for "a few pixels". This eases the 2026-12-16 18:22 UTC "Yes, always block" line. (4) The coordinator makes small calls itself (easy to undo, no new direction, tool, dependency or spend) and tells the owner afterward. Restarting step 10a waits for later.
+- 2026-12-17: Upgrade the Automata repositories to kit v22. Fable creates specs. Ask design questions before writing specs. Keep examples separate so "1 example shows 1 thing". Show screenshots inline for each real device and supported orientation.
