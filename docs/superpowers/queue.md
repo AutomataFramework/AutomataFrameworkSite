@@ -1,10 +1,15 @@
 # Queue
 
-Use `docs/superpowers/queue.md` on Framework’s `main` for work order. This table tracks local work and its history.
+Follow the [Framework queue](https://github.com/AutomataFramework/AutomataFramework/blob/main/docs/superpowers/queue.md)
+for current order and status. Finish workflow and branch cleanup first.
 
-10a (helpers) remains postponed. Examples #101 closed as an unmerged draft. Next comes 10b.
-Release the whole examples batch only with explicit owner approval. After 14–14b, start with 3D and game work.
-Improve the editors as the game needs it, then return to the game and repeat.
+1. Game helpers (10a) are partly done. The remaining interface and example wait for owner approval of the
+   mockup at real device sizes. Multiplayer (10b) follows 10a.
+2. Keep the core examples in preview until reviews and required merges are complete and the owner explicitly
+   approves publishing the batch.
+3. After launch, finish game systems (14–14b), then the Pre-15 audit before starting 3D.
+
+The table below records earlier local work and follow-ups.
 
 | Item | Lane | Waits on | Status |
 |---|---|---|---|
