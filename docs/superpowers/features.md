@@ -38,6 +38,7 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | A mail app's one-click unsubscribe takes the address off the list | `tests/journeys/waitlist.journey.ts` | a mail app's one-click unsubscribe takes the address off the list, even from the first of two emails |
 | A bot that fills the hidden field stores nothing and is sent nothing | `tests/journeys/waitlist.journey.ts` | a filled hidden field stores nothing and sends nothing, and says the same as any other post |
 | The waitlist's pages carry the safety headers and keep their tokens to themselves | `tests/journeys/waitlist.journey.ts` | the waitlist's pages and answers carry the safety headers, and keep their tokens to themselves |
+| On a narrow phone you can still tap the privacy link as the title font loads | `tests/journeys/waitlist.journey.ts` | the privacy link stays under the pointer when the editor titles change font |
 | The privacy page says who keeps the email, what, why, where, for how long, and how to leave | `tests/journeys/waitlist.journey.ts` | the privacy page says who keeps the email, what, why, where, for how long, and how to leave |
 
 ## Hosting

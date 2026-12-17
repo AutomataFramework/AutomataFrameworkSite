@@ -47,6 +47,26 @@ async function join(page: Page, address: string, editor: RegExp | null): Promise
   await page.getByRole('button', { name: 'Add me to the list' }).click()
 }
 
+test('the privacy link stays under the pointer when the editor titles change font', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  const link = page.getByRole('link', { name: 'How we keep your email' })
+  // Recreate a late title font without racing the network. Aim with the fallback, click with Fraunces.
+  const point = await link.evaluate((element) => {
+    const editors = document.querySelector('fieldset')
+    if (!editors) throw new Error('Missing editor choices')
+    editors.style.setProperty('--title', '"Times New Roman", serif')
+    element.scrollIntoView({ block: 'center' })
+    const box = element.getBoundingClientRect()
+    editors.style.removeProperty('--title')
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+  })
+  await page.mouse.click(point.x, point.y)
+  await expect(page).toHaveURL(/\/privacy\/$/)
+})
+
 for (const size of SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } })
@@ -66,7 +86,9 @@ for (const size of SIZES) {
         await expect(group.getByRole('radio', { name: new RegExp(`^${name}`) })).toBeAttached()
 
       // Big enough for a thumb.
-      for (const target of [email, page.getByRole('button', { name: 'Add me to the list' })])
+      const privacy = page.getByRole('link', { name: 'How we keep your email' })
+      expect(await privacy.evaluate((link) => link.getClientRects().length)).toBe(1)
+      for (const target of [email, page.getByRole('button', { name: 'Add me to the list' }), privacy])
         expect(Math.round((await target.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
       for (const card of await page.locator('.editor').all()) {
         const box = await card.boundingBox()

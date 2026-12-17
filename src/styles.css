@@ -116,7 +116,8 @@ footer {
 }
 
 /* A link in a line of words is still big enough for a thumb. */
-footer a {
+footer a,
+.join .aside a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -198,7 +199,8 @@ legend {
   align-content: start;
   gap: 4px;
   min-height: 88px;
-  padding: 16px;
+  /* Keep “Not sure yet” on one line even in a 150px card, so loading Fraunces won't move the privacy link. */
+  padding: 16px 10px;
   border: 1px solid var(--raised);
   border-radius: 2px;
   background: var(--raised);
