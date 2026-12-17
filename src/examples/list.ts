@@ -102,6 +102,12 @@ export const GROUPS: Group[] = [
         name: 'Wide world',
         line: 'The game fills your whole screen. Turn your phone or stretch the window to see more of the world, and press Lines to see the part every screen shows.',
       },
+      {
+        slug: 'game-rules',
+        folder: 'core/game-rules',
+        name: 'Game rules',
+        line: 'Walk to the key, bell and gate to see which rule wins. Save after opening the gate, then load your save. Rules that run once won’t run again.',
+      },
     ],
   },
 ]
