@@ -23,6 +23,10 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | Picking an example opens its own page with it picked; "Put your name on the waitlist" goes back to the form, with room above it | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
 | On the smallest phone, upright and sideways, the example's frame gives the game a box it can fill (360 px tall or more upright, the 212 px box sideways). Upright, the picked name and the start of another name are visible | `tests/journeys/examples.journey.ts` | the example's frame gives the game a box it can fill |
 | Wide world, played for real in its frame, fills the game box the frame gives it, on every size | `tests/journeys/examples.journey.ts` | Wide world fills the game box its frame gives it |
+| The first Tab on the home page reaches the wordmark with the real example ready to try | `tests/journeys/examples.journey.ts` | the first Tab reaches the wordmark after the real example loads |
+| On the smallest phone, upright and sideways, dragging up on Wide world's top bar or controls strip scrolls the page | `tests/journeys/examples.journey.ts` | swiping up on the top bar or controls strip scrolls the page |
+| In both phone orientations, dragging up on the game itself leaves the page in place | `tests/journeys/examples.journey.ts` | swiping up on the game leaves the page still |
+| On the smallest upright phone, Wide world shows "Use the buttons on the screen" without clipping | `tests/journeys/examples.journey.ts` | the whole touch hint fits in the 310 px frame during play |
 | Every example has its page and its share picture | `tests/journeys/examples.journey.ts` | every example page is there, and its share picture |
 | Every full-screen example address returns HTTP 200 | `tests/journeys/examples.journey.ts` | every example answers at its full-screen address |
 | The keyboard reaches every example, with a ring you can see | `tests/journeys/examples.journey.ts` | the keyboard reaches every example with a ring you can see |
