@@ -391,11 +391,16 @@ legend {
 
 .examples iframe {
   --strip: 96px;
-  --sixteen-by-nine: calc((100cqi - 2px) * 9 / 16 + 52px + var(--strip));
+  --sixteen-by-nine: calc((100cqi - 2px) * 9 / 16 + 52px + var(--strip) + var(--extra-pane, 0px));
   display: block;
   width: 100%;
   height: min(100vh, var(--sixteen-by-nine));
   border: 0;
+}
+
+/* Allow for a 256 px pane and 16 px of headroom before applying the screen height limit. */
+.examples .pane iframe {
+  --extra-pane: 272px;
 }
 
 /* With var(), an unknown unit can invalidate the height after the cascade has discarded the fallback. */

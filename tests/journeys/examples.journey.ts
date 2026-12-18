@@ -2,7 +2,7 @@
 // grouped as the roadmap groups them, and the picked one running in a frame with its name, one line, its address,
 // "Play full screen" and "See its files". Each example has its own page, /examples/<name>/, that opens with it picked.
 // With scripts off: every pick is a link.
-import { expect, type FrameLocator, type Page } from '@playwright/test'
+import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { EXAMPLES, EXAMPLES_HOST, GROUPS, playAddress } from '../../src/examples/list.ts'
 import { contrast } from '../fixtures/contrast.ts'
 import { colours, SIZES, test, watchForTrouble } from './page.ts'
@@ -250,6 +250,147 @@ for (const size of SMALLEST) {
     })
   })
 }
+
+// Viewport width and height, then the frame's client width, height with a pane and height without one.
+const FRAME_SIZES = [
+  [360, 640, 310, 594, 512],
+  [390, 844, 340, 675, 675],
+  [640, 360, 590, 360, 360],
+  [820, 1180, 522, 714, 442],
+  [1366, 700, 662, 700, 520],
+  [1366, 663, 662, 663, 520],
+  [1280, 720, 662, 720, 520],
+  [1440, 900, 662, 792, 520],
+] as const
+
+/** Resize the same live example so the selected file or save message survives every layout change. */
+async function checkFrames(
+  page: Page,
+  checkPane?: (width: number, height: number) => Promise<void>,
+): Promise<void> {
+  const frame = page.locator('#examples iframe')
+  for (const [width, height, frameWidth, withPane, withoutPane] of FRAME_SIZES) {
+    await test.step(`${width} × ${height}`, async () => {
+      await page.setViewportSize({ width, height })
+      const frameHeight = checkPane ? withPane : withoutPane
+      expect(await frame.evaluate((element) => [element.clientWidth, element.clientHeight])).toEqual([
+        frameWidth,
+        frameHeight,
+      ])
+      if (checkPane) {
+        // The embedded document can receive its resize after the parent has laid out the frame.
+        await expect
+          .poll(() =>
+            frame
+              .contentFrame()
+              .locator('body')
+              .evaluate(() => [innerWidth, innerHeight]),
+          )
+          .toEqual([frameWidth, frameHeight])
+        await checkPane(frameWidth, frameHeight)
+      }
+    })
+  }
+}
+
+async function openPane(page: Page, slug: string): Promise<FrameLocator> {
+  const example = await realExample(page, `/examples/${slug}/`)
+  await example.getByRole('button', { name: /^(Click|Tap) to try$/ }).click()
+  await example.getByRole('button', { name: 'Go on' }).click()
+  return example
+}
+
+/** Check the pane and each visible row, including the status, in the frame's own coordinates.
+ * The editor inside its row can scroll through a file, but the pane itself must never need scrolling. */
+async function paneFits(pane: Locator): Promise<void> {
+  const overflow = await pane.evaluate(async (element) => {
+    await document.fonts.ready
+    const bounds = element.getBoundingClientRect()
+    let past = Math.max(0, -bounds.left, -bounds.top, bounds.right - innerWidth, bounds.bottom - innerHeight)
+    past = Math.max(
+      past,
+      element.scrollWidth - element.clientWidth,
+      element.scrollHeight - element.clientHeight,
+    )
+    for (const row of element.children) {
+      const rect = row.getBoundingClientRect()
+      if (!rect.height) continue
+      // Firefox can paint a glyph beyond its line box. Measure visible text against the pane
+      // and check scroll overflow only where the row itself can clip it.
+      const style = getComputedStyle(row)
+      if (style.overflowX !== 'visible') past = Math.max(past, row.scrollWidth - row.clientWidth)
+      if (style.overflowY !== 'visible') past = Math.max(past, row.scrollHeight - row.clientHeight)
+      const boxes = [rect]
+      if (row.matches('[role="status"], p')) {
+        const range = document.createRange()
+        range.selectNodeContents(row)
+        boxes.push(range.getBoundingClientRect())
+      }
+      for (const box of boxes) {
+        past = Math.max(
+          past,
+          bounds.left - box.left,
+          bounds.top - box.top,
+          box.right - bounds.right,
+          box.bottom - bounds.bottom,
+        )
+      }
+    }
+    return past
+  })
+  expect(overflow, 'pixels clipped by the pane or frame').toBe(0)
+}
+
+test('Change it live shows the whole file name and mistake', async ({ page }) => {
+  const example = await openPane(page, 'change-it-live')
+  const pane = example.locator('.live-pane')
+  const select = pane.getByRole('combobox', { name: 'Pick a file' })
+  const label = 'One with a mistake'
+  await select.selectOption({ label })
+  const status = pane.getByRole('status')
+  await expect(status).toContainText('Line 7: "speed" should be a number')
+  const keeps = status.getByText('The game keeps the last good file.')
+  await checkFrames(page, async () => {
+    await expect(status).toBeVisible()
+    await expect(keeps).toBeVisible()
+    await expect(select).toBeVisible()
+    await expect(select.locator('option:checked')).toHaveText(label)
+    await paneFits(pane)
+    // A native select can truncate its label without reporting scroll overflow.
+    const spare = await select.evaluate((field, text) => {
+      const style = getComputedStyle(field)
+      const context = document.createElement('canvas').getContext('2d')
+      if (!context) throw new Error('Cannot measure the file name.')
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      return (
+        field.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight) -
+        context.measureText(text).width
+      )
+    }, label)
+    expect(spare, 'space left after the selected name').toBeGreaterThanOrEqual(0)
+  })
+})
+
+test('One more episode shows the save status and the Deluxe note when it fits', async ({ page }) => {
+  const example = await openPane(page, 'one-more-episode')
+  const pane = example.locator('.edition-pane')
+  await pane.getByRole('button', { name: 'Break my newest save' }).click()
+  const status = pane.getByRole('status')
+  await expect(status).toHaveText('Nothing is saved yet. Collect a star first.')
+  const note = pane.getByText('Deluxe also opens the second episode, Night.', { exact: true })
+  await checkFrames(page, async (width, height) => {
+    await expect(status).toBeVisible()
+    await expect(note).toBeVisible({ visible: width >= 498 && height > 500 })
+    await paneFits(pane)
+  })
+})
+
+test('Wide world keeps its original frame size without a pane', async ({ page }) => {
+  await realExample(page, '/examples/wide-world/')
+  await checkFrames(page)
+})
 
 /** Step 10c's example, played for real from the examples' Worker, so its canvas can be measured in the frame. */
 const wideWorld = 'wide-world'
