@@ -54,3 +54,55 @@ test('gate rejects missing, cancelled, failed and unexpected suite results', () 
     }
   }
 })
+
+const site = readFileSync('.github/workflows/site.yml', 'utf8')
+const deploy = site.split('\n  deploy:\n')[1]?.split('\n  live:\n')[0] ?? ''
+
+test('live deployments are manual, restricted to main and never cancelled by a new run', () => {
+  expect(site.split('\non:\n')[1]?.split('\npermissions:')[0]?.trim()).toBe('workflow_dispatch:')
+  expect(deploy).toContain("    if: github.ref == 'refs/heads/main'\n")
+  expect(site).toMatch(/^concurrency:\n {2}group: .+\n {2}cancel-in-progress: false$/m)
+  expect(deploy).toMatch(/^ {4}concurrency:\n {6}group: .+\n {6}cancel-in-progress: false$/m)
+})
+
+test('site actions use full commit pins and checkouts leave no credentials', () => {
+  const actions = site.split(/\n +(?:- )?uses: /).slice(1)
+  const checkouts = actions.filter((action) => action.startsWith('actions/checkout@'))
+  expect(checkouts).toHaveLength(3)
+  for (const action of actions) expect(action).toMatch(/^\S+@[a-f0-9]{40}(?:\s|$)/)
+  for (const checkout of checkouts) {
+    expect(checkout).toMatch(/^[^\n]+\n +with:\n +persist-credentials: false$/m)
+  }
+})
+
+test('deploy requires successful main push CI for the exact commit before any Wrangler command', () => {
+  expect(deploy).toContain('actions: read')
+  const steps = deploy.split('\n      - ')
+  const download = steps.findIndex((step) => step.startsWith('uses: actions/download-artifact@'))
+  expect(download).toBeGreaterThan(0)
+  const gate = steps[download + 1] ?? ''
+  expect(gate).toMatch(/^name: Require a passing main ci run for this commit\n/)
+  expect(steps.findIndex((step) => step.includes('pnpm exec wrangler'))).toBeGreaterThan(download + 1)
+  expect(gate).toMatch(/GH_TOKEN: \$\{\{ github\.token \}\}/)
+  expect(gate).toMatch(/REPO: \$\{\{ github\.repository \}\}/)
+  expect(gate).toMatch(/SHA: \$\{\{ github\.sha \}\}/)
+  expect(gate).not.toMatch(/continue-on-error|\n +if:/)
+  const script = gate.split('run: |\n')[1]
+  if (!script) throw new Error('Missing deploy gate script')
+  const mock = `gh() {
+    [ "$1" = api ] && [ "$2" = "repos/example/site/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=20" ] &&
+    [ "$3" = --jq ] && [ "$4" = '[.workflow_runs[] | select(.head_sha == "abc" and .conclusion == "success")] | length' ] || return 2
+    echo "$COUNT"
+    return "$RESULT"
+  }`
+  for (const [COUNT, RESULT, passes] of [
+    ['1', '0', true],
+    ['0', '0', false],
+    ['', '0', false],
+    ['1', '1', false],
+  ] as const) {
+    const env = { REPO: 'example/site', SHA: 'abc', COUNT, RESULT }
+    const run = spawnSync('bash', ['-e', '-c', `${mock}\n${script}`], { env })
+    expect(run.status === 0, JSON.stringify(env)).toBe(passes)
+  }
+})
