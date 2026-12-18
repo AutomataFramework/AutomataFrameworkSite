@@ -386,7 +386,7 @@ legend {
 
 .examples .frame {
   border: 1px solid var(--raised);
-  background: #000;
+  background: #14141c;
 }
 
 .examples iframe {
@@ -396,6 +396,20 @@ legend {
   width: 100%;
   height: min(100vh, var(--sixteen-by-nine));
   border: 0;
+}
+
+@supports (height: round(down, 1.5px, 1px)) {
+  .multiplayer .examples iframe {
+    --sixteen-by-nine: round(
+      down,
+      (100cqi - 2px) *
+      9 / 16 +
+      52px +
+      var(--strip) +
+      var(--extra-pane, 0px),
+      1px
+    );
+  }
 }
 
 /* Allow for a 256 px pane and 16 px of headroom before applying the screen height limit. */

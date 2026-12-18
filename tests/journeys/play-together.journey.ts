@@ -1,5 +1,6 @@
 import { expect, type FrameLocator, type Page, test } from '@playwright/test'
 import { EXAMPLES_HOST } from '../../src/examples/list.ts'
+import { watchForTrouble } from './page.ts'
 
 const sizes = [
   [360, 640],
@@ -17,9 +18,12 @@ async function checkLayout(page: Page, game: FrameLocator, state: 'join' | 'play
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       const frame = page.locator('#examples .frame')
       if (width <= 700) expect(await frame.boundingBox()).toMatchObject({ x: 0, width })
-      const inside = await frame
-        .locator('iframe')
-        .evaluate((element) => [element.clientWidth, element.clientHeight])
+      const iframe = frame.locator('iframe')
+      if (width === 1080 || width === 1280) {
+        const rect = await iframe.evaluate((element) => element.getBoundingClientRect())
+        expect(Math.abs(rect.height - Math.round(rect.height))).toBeLessThan(0.01)
+      }
+      const inside = await iframe.evaluate((element) => [element.clientWidth, element.clientHeight])
       const box = game.locator('[data-automata="box"]')
       await expect.poll(() => box.evaluate(() => [innerWidth, innerHeight])).toEqual(inside)
       await expect(game.locator(selector)).toHaveCount(state === 'join' ? 6 : 3)
@@ -50,6 +54,7 @@ async function checkLayout(page: Page, game: FrameLocator, state: 'join' | 'play
 }
 
 test('Play together fits the join screen and scores in one frame', async ({ page }) => {
+  const trouble = watchForTrouble(page)
   await page.goto('/examples/play-together/')
   await expect(page.locator('#examples .above')).toHaveText('Multiplayer')
   const frame = page.locator('#examples iframe')
@@ -75,4 +80,5 @@ test('Play together fits the join screen and scores in one frame', async ({ page
   await expect(game.locator('.hud .mark')).toHaveText(['Player 1', 'Player 2'])
   await expect(game.locator('.hud .chip b')).toHaveText(['0', '0'])
   await checkLayout(page, game, 'play')
+  expect(trouble()).toEqual([])
 })
