@@ -17,6 +17,13 @@ describe('the examples block', () => {
     expect(examplesBlock(second.slug, 1)).toContain(`<h1 class="title">${second.name}</h1>`)
   })
 
+  test('only Change it live and One more episode get room for a pane', () => {
+    for (const { slug } of EXAMPLES) {
+      const frame = slug === 'change-it-live' || slug === 'one-more-episode' ? 'frame pane' : 'frame'
+      expect(examplesBlock(slug, 1), slug).toContain(`<div class="${frame}"><iframe`)
+    }
+  })
+
   test('never says the example is running: it waits, dimmed, under its own "Click to try"', () => {
     if (!second) throw new Error('The tests need two examples.')
     const html = examplesBlock(second.slug, 2)

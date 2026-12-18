@@ -40,7 +40,7 @@ export function examplesBlock(slug: string, heading: 1 | 2): string {
   <nav aria-label="Pick an example" tabindex="-1">${rows.join('')}</nav>
   <div class="picked">
     <div class="above"><p>${asText(group)}</p></div>
-    <div class="frame"><iframe src="${playAddress(picked)}" title="${name}" allow="fullscreen; gamepad; autoplay"></iframe></div>
+    <div class="frame${picked.pane ? ' pane' : ''}"><iframe src="${playAddress(picked)}" title="${name}" allow="fullscreen; gamepad; autoplay"></iframe></div>
     <div class="about">
       <div>
         <h${heading} class="title">${name}</h${heading}>

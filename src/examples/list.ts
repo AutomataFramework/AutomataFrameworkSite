@@ -20,6 +20,8 @@ export interface Example {
   name: string
   /** One plain line: what you see when you open it. */
   line: string
+  /** Reserve room in the frame for controls alongside or below the game. */
+  pane?: true
 }
 
 export interface Group {
@@ -87,12 +89,14 @@ export const GROUPS: Group[] = [
       {
         slug: 'change-it-live',
         folder: 'core/change-it-live',
+        pane: true,
         name: 'Change it live',
         line: 'Pick a level from the list, or type in its file, and the game changes as you play. A mistake shows which line it is on.',
       },
       {
         slug: 'one-more-episode',
         folder: 'core/one-more-episode',
+        pane: true,
         name: 'One more episode',
         line: 'Play Morning, then Night, and your stars come with you. Switch editions to see what each one gets, or break a save and take the one before it.',
       },
