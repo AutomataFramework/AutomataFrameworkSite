@@ -2,7 +2,7 @@
 // grouped as the roadmap groups them, and the picked one running in a frame with its name, one line, its address,
 // "Play full screen" and "See its files". Each example has its own page, /examples/<name>/, that opens with it picked.
 // With scripts off: every pick is a link.
-import { expect, type Page } from '@playwright/test'
+import { expect, type FrameLocator, type Page } from '@playwright/test'
 import { EXAMPLES, EXAMPLES_HOST, GROUPS, playAddress } from '../../src/examples/list.ts'
 import { contrast } from '../fixtures/contrast.ts'
 import { colours, SIZES, test, watchForTrouble } from './page.ts'
@@ -108,9 +108,28 @@ async function rowShowsPickedAndMore(page: Page): Promise<void> {
   expect(Math.min(...starts), 'another name starts where it can be seen').toBeLessThan(seenTo - 24)
 }
 
+/** Let the actual game load instead of the journey fixture's still frame. */
+async function realExample(page: Page, path: string): Promise<FrameLocator> {
+  await page.unroute(`${EXAMPLES_HOST}/**`)
+  await page.goto(path)
+  const example = page.frameLocator('#examples iframe')
+  await expect(example.locator('[data-automata="box"]'), 'the examples Worker did not answer').toBeVisible({
+    timeout: 15_000,
+  })
+  return example
+}
+
 for (const size of SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } })
+
+    test('the first Tab reaches the wordmark after the real example loads', async ({ page, browserName }) => {
+      test.skip(browserName === 'webkit', 'Safari moves Tab to links only with Option held')
+      const example = await realExample(page, '/')
+      await expect(example.getByRole('button', { name: /^(Click|Tap) to try$/ })).toBeVisible()
+      await page.keyboard.press('Tab')
+      await expect(page.getByRole('link', { name: 'Automata Framework, home' })).toBeFocused()
+    })
 
     test('the home page shows the examples above the waitlist, the first one running', async ({ page }) => {
       const trouble = watchForTrouble(page)
@@ -244,11 +263,8 @@ for (const size of [...SIZES, ...SMALLEST]) {
         browserName !== 'chromium',
         'the game draws with WebGL, which only Chromium runs headless here',
       )
-      await page.unroute(`${EXAMPLES_HOST}/**`)
-      await page.goto(`/examples/${wideWorld}/`)
-      const example = page.frameLocator('#examples iframe')
+      const example = await realExample(page, `/examples/${wideWorld}/`)
       const box = example.locator('[data-automata="box"]')
-      await expect(box, 'the examples Worker did not answer').toBeVisible({ timeout: 15_000 })
       await showsPicked(page, wideWorld, 1)
       const game = await frameFits(page)
       const measure = () =>
@@ -302,6 +318,97 @@ for (const size of [...SIZES, ...SMALLEST]) {
         measured.box.bottom,
       )
     })
+  })
+}
+
+/** Swipe up on a fresh example and return the parent scroll position just before the drag. */
+async function swipeUp(page: Page, selector: string): Promise<number> {
+  const example = await realExample(page, `/examples/${wideWorld}/`)
+  await expect(example.getByRole('button', { name: 'Tap to try' })).toBeVisible()
+  await waitForLayout(page)
+  // Centre the target so even the sideways top bar has room for an upward drag.
+  const target = example.locator(selector)
+  const area = await target.boundingBox()
+  if (!area) throw new Error('Missing swipe target')
+  const centre = area.y + area.height / 2
+  const before = await page.evaluate((y) => {
+    window.scrollBy(0, y - window.innerHeight / 2)
+    return window.scrollY
+  }, centre)
+  await expect(target).toBeInViewport({ ratio: 0.5 })
+  const start = await target.boundingBox()
+  if (!start) throw new Error('Missing swipe target after scrolling')
+  const x = start.x + start.width / 2
+  const y = start.y + start.height / 2
+  // A DOM touch event alone cannot exercise the browser's scrolling across the frame boundary.
+  const session = await page.context().newCDPSession(page)
+  try {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let step = 1; step <= 8; step++) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y - step * 10 }],
+      })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  } finally {
+    await session.detach()
+  }
+  return before
+}
+
+for (const size of SMALLEST) {
+  test.describe(`${size.name}, touch in Wide world`, () => {
+    test.use({ viewport: { width: size.width, height: size.height }, hasTouch: true })
+    test.skip(
+      ({ browserName }) => browserName !== 'chromium',
+      'touch drags use the Chromium DevTools Protocol',
+    )
+
+    for (const selector of ['.automata-top-bar', '.automata-controls-banner']) {
+      test.describe(selector, () => {
+        test('swiping up on the top bar or controls strip scrolls the page', async ({ page }) => {
+          const before = await swipeUp(page, selector)
+          await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before)
+        })
+      })
+    }
+
+    test('swiping up on the game leaves the page still', async ({ page }) => {
+      const before = await swipeUp(page, '[data-automata="box"]')
+      // Let the compositor deliver any movement before checking that the page stayed put.
+      await page.evaluate(async () => {
+        for (let frame = 0; frame < 10; frame++) await new Promise(requestAnimationFrame)
+      })
+      expect(await page.evaluate(() => window.scrollY)).toBe(before)
+    })
+
+    if (size.width === 360) {
+      test('the whole touch hint fits in the 310 px frame during play', async ({ page }) => {
+        const example = await realExample(page, `/examples/${wideWorld}/`)
+        const frame = page.locator('#examples iframe')
+        await frame.scrollIntoViewIfNeeded()
+        expect(await frame.evaluate((element) => element.clientWidth)).toBe(310)
+        await example.getByRole('button', { name: 'Tap to try' }).tap()
+        const strip = example.locator('.automata-controls-banner[data-slide="touch"]')
+        const line = strip.locator('.slide[aria-current="true"] .line')
+        await expect(line).toHaveText('Tap a button')
+        await example.getByRole('button', { name: 'Go on' }).tap()
+        // Devices with software rendering can show a performance warning before the menu.
+        const warning = example.getByRole('button', { name: 'OK', exact: true })
+        const play = example.getByRole('button', { name: 'New game' })
+        await expect(warning.or(play)).toBeVisible()
+        if (await warning.isVisible()) await warning.tap()
+        await play.tap()
+        await expect(line).toHaveText('Use the buttons on the screen')
+        await expect(line).toBeInViewport({ ratio: 1 })
+        const overflow = await line.evaluate(async (hint) => {
+          await document.fonts.ready
+          return hint.scrollWidth - hint.clientWidth
+        })
+        expect(overflow).toBeLessThanOrEqual(0)
+      })
+    }
   })
 }
 

@@ -28,7 +28,14 @@ const config: PlaywrightTestConfig = defineConfig({
     navigationTimeout: 15_000,
     trace: 'retain-on-failure',
   },
-  projects: ENGINES.map((engine) => ({ name: engine, use: { browserName: engine } })),
+  projects: ENGINES.map((engine) => ({
+    name: engine,
+    use: {
+      browserName: engine,
+      // Concurrent example loads can stall mid-download when Chromium switches to HTTP/3.
+      ...(engine === 'chromium' ? { launchOptions: { args: ['--disable-quic'] } } : {}),
+    },
+  })),
   ...(process.env.BASE_URL === undefined
     ? {
         // The waitlist's stand-ins: a fresh local database with the migrations, and the mailer, whose send_email
