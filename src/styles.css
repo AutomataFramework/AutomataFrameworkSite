@@ -386,7 +386,7 @@ legend {
 
 .examples .frame {
   border: 1px solid var(--raised);
-  background: #000;
+  background: #14141c;
 }
 
 .examples iframe {
@@ -396,6 +396,20 @@ legend {
   width: 100%;
   height: min(100vh, var(--sixteen-by-nine));
   border: 0;
+}
+
+@supports (height: round(down, 1.5px, 1px)) {
+  .multiplayer .examples iframe {
+    --sixteen-by-nine: round(
+      down,
+      (100cqi - 2px) *
+      9 / 16 +
+      52px +
+      var(--strip) +
+      var(--extra-pane, 0px),
+      1px
+    );
+  }
 }
 
 /* Allow for a 256 px pane and 16 px of headroom before applying the screen height limit. */
@@ -515,16 +529,29 @@ legend {
     padding: 20px 0 40px;
   }
 
+  .multiplayer .examples .picked {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .multiplayer .examples .picked > :not(.frame) {
+    margin-inline: var(--gutter);
+  }
+
   /* On a phone the frame is 80% of the screen tall, or more if the 16 by 9 game needs it, and never past the screen:
      upright the game gets a tall box to fill, sideways the whole screen. */
   .examples iframe {
-    height: min(100vh, max(var(--sixteen-by-nine), 80vh));
+    height: min(100vh, max(var(--sixteen-by-nine), var(--join-height, 0px), 80vh));
   }
 
   @supports (height: 100svh) {
     .examples iframe {
-      height: min(100svh, max(var(--sixteen-by-nine), 80svh));
+      height: min(100svh, max(var(--sixteen-by-nine), var(--join-height, 0px), 80svh));
     }
+  }
+
+  /* Keep the four join places and Back in view on a short upright phone. */
+  .multiplayer .examples iframe {
+    --join-height: calc(52px + 384px + var(--strip));
   }
 }
 

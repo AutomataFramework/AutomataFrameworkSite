@@ -1,7 +1,7 @@
 // The examples the site shows: only ones that exist in AutomataFrameworkExamples on `main` today, in the order of the
-// roadmap's steps, grouped as the owner's mockup groups them (Start here: steps 1 to 3; Menus and screens: 4 to 10;
-// 2D: 11 to 13; 3D: 15 to 20; Sample games: 14 and 21). Each step adds its example here and its page under
-// `examples/<slug>/`, so the block never falls behind.
+// roadmap's steps, grouped as the owner's mockup groups them (Start here: steps 1 to 3; Menus and screens: 4 to 10a;
+// Multiplayer: 10b; 2D: 11 to 13; 3D: 15 to 20; Sample games: 14 and 21). Each step adds its example here and its page
+// under `examples/<slug>/`, so the block never falls behind.
 
 /**
  * Where the examples play: the Examples repo's preview Worker, which every merge to its `main` deploys. The site frames
@@ -117,6 +117,17 @@ export const GROUPS: Group[] = [
         folder: 'core/little-helpers',
         name: 'Little helpers',
         line: 'Hold to open a chest, switch actions near a signpost, dash past a spike and watch the timers, state stacks, heart count and nearby hints work together.',
+      },
+    ],
+  },
+  {
+    label: 'Multiplayer',
+    examples: [
+      {
+        slug: 'play-together',
+        folder: 'core/play-together',
+        name: 'Play together',
+        line: 'Race to the golden star with up to three friends on one screen. The first to reach it scores a point.',
       },
     ],
   },
