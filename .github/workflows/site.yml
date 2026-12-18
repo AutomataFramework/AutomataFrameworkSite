@@ -1,6 +1,5 @@
-# Puts `main` on the live address. Every push to `main` builds the site, uploads it to Cloudflare Pages, waits for the
-# live address to serve exactly this build, and then runs the journeys against it. `ci` has already tested the same
-# commit before it merged; this checks what visitors get.
+# While the live site is frozen, live deploys stay manual (workflow_dispatch on main).
+# The deploy job refuses to publish unless ci has already passed for that exact commit on main.
 #
 #   build    builds the site with this commit's name in `version.txt` (no secret is in the job)
 #   deploy   the only job that holds the Cloudflare token, and only for `main`
@@ -11,8 +10,6 @@
 name: site
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -72,6 +69,18 @@ jobs:
         with:
           name: site
           path: dist
+      - name: Require a passing main ci run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          found=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=20" \
+            --jq "[.workflow_runs[] | select(.head_sha == \"$SHA\" and .conclusion == \"success\")] | length")
+          if ! [ "$found" -ge 1 ]; then
+            echo "::error::No passing main ci run found for $SHA. Refusing to deploy."
+            exit 1
+          fi
       # The waitlist (spec 2026-11-27-waitlist-design.md): its database first, then its mailer, then the site whose
       # functions use both. Each step is skipped until the files it deploys exist. Only these three wrangler steps get the
       # token, so the install's build scripts and the actions above never see it.
