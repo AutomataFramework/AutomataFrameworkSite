@@ -56,6 +56,13 @@ describe('which example a page shows', () => {
 })
 
 describe('the rows', () => {
+  test('Multiplayer lists Play together with its core folder', () => {
+    const multiplayer = GROUPS.find((group) => group.label === 'Multiplayer')
+    expect(multiplayer?.examples).toContainEqual(
+      expect.objectContaining({ name: 'Play together', slug: 'play-together', folder: 'core/play-together' }),
+    )
+  })
+
   test('Menus and screens lists the examples in order with their matching core folders', () => {
     const slugs = [
       'settings-for-everyone',

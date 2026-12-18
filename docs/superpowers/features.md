@@ -30,6 +30,7 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | On the smallest phone, upright and sideways, dragging up on Wide world's top bar or controls strip scrolls the page | `tests/journeys/examples.journey.ts` | swiping up on the top bar or controls strip scrolls the page |
 | In both phone orientations, dragging up on the game itself leaves the page in place | `tests/journeys/examples.journey.ts` | swiping up on the game leaves the page still |
 | On the smallest upright phone, Wide world shows "Use the buttons on the screen" without clipping | `tests/journeys/examples.journey.ts` | the whole touch hint fits in the 310 px frame during play |
+| Play together fills the phone width and keeps the join controls and both scores in view on phones, tablets and computers | `tests/journeys/play-together.journey.ts` | Play together fits the join screen and scores in one frame |
 | Every example has its page and its share picture | `tests/journeys/examples.journey.ts` | every example page is there, and its share picture |
 | Every full-screen example address returns HTTP 200 | `tests/journeys/examples.journey.ts` | every example answers at its full-screen address |
 | The keyboard reaches every example, with a ring you can see | `tests/journeys/examples.journey.ts` | the keyboard reaches every example with a ring you can see |
