@@ -29,7 +29,7 @@ function frames(picked: Example, name: string): string {
   const windows = [1, 2].map(
     (number) => `<div class="online-window window-${number}">
       <p class="who">Window ${number}</p>
-      <div class="frame"><iframe src="${address}?embed=1&amp;window=${number}&amp;channel=site-play-online" title="${name}, Window ${number}" allow="fullscreen; gamepad; autoplay"></iframe></div>
+      <div class="frame"><iframe src="${address}?embed=1&amp;window=${number}&amp;channel=site-play-online" title="${name}, Window ${number}" allow="fullscreen; gamepad; autoplay; clipboard-write; clipboard-read"></iframe></div>
     </div>`,
   )
   return `<input class="online-pick" type="radio" name="online-window" id="online-window-1" checked />

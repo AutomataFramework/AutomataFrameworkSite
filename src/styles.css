@@ -582,8 +582,10 @@ body.online .wrap {
   font-weight: 600;
 }
 
-.online-window .frame iframe {
-  height: 360px;
+@media (min-width: 1000px) {
+  .online-window .frame iframe {
+    height: 540px;
+  }
 }
 
 @media (max-width: 999px) {
@@ -649,15 +651,29 @@ body.online .wrap {
     pointer-events: auto;
     z-index: 1;
   }
+}
 
+@media (min-width: 701px) and (max-width: 999px) {
   .online-window .frame iframe {
-    height: min(100svh, max(var(--sixteen-by-nine), 532px));
+    height: min(100vh, max(var(--sixteen-by-nine), 540px));
+  }
+
+  @supports (height: 100svh) {
+    .online-window .frame iframe {
+      height: min(100svh, max(var(--sixteen-by-nine), 540px));
+    }
   }
 }
 
 @media (max-width: 700px) {
   .online-window .frame iframe {
-    height: round(down, min(100svh, max(var(--sixteen-by-nine), var(--join-height), 80svh)), 1px);
+    --join-height: calc(52px + 392px + var(--strip));
+  }
+
+  @supports (height: 100svh) and (height: round(down, 1.5px, 1px)) {
+    .online-window .frame iframe {
+      height: round(down, min(100svh, max(var(--sixteen-by-nine), var(--join-height), 80svh)), 1px);
+    }
   }
 }
 

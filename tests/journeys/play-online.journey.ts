@@ -4,11 +4,11 @@ import { colours, watchForTrouble } from './page.ts'
 
 // Viewport, game frame height and controls height.
 const sizes = [
-  [360, 640, 532, 96],
+  [360, 640, 540, 96],
   [640, 360, 360, 64],
-  [810, 1080, 532, 96],
-  [1080, 810, 360, 64],
-  [1280, 720, 360, 64],
+  [810, 1080, 540, 96],
+  [1080, 810, 540, 64],
+  [1280, 720, 540, 64],
 ] as const
 
 const button = (frame: FrameLocator, name: string | RegExp): Locator =>
@@ -99,6 +99,39 @@ async function start(game: FrameLocator): Promise<void> {
   await multiplayer.click()
 }
 
+async function checkJoinPanel(game: FrameLocator): Promise<void> {
+  const panel = game.locator('.lobby.entry')
+  await expect(panel).toBeVisible()
+  const layout = await panel.evaluate((element) => {
+    const bounds = element.getBoundingClientRect()
+    const buttons = Array.from(element.querySelectorAll('button'), (key) => {
+      const box = key.getBoundingClientRect()
+      return {
+        name: key.getAttribute('aria-label') ?? key.innerText,
+        inside:
+          box.width > 0 &&
+          box.height > 0 &&
+          box.left > Math.max(0, bounds.left) &&
+          box.right < Math.min(innerWidth, bounds.right) &&
+          box.top > Math.max(0, bounds.top) &&
+          box.bottom < Math.min(innerHeight, bounds.bottom),
+      }
+    })
+    return {
+      overflowX: element.scrollWidth - element.clientWidth,
+      overflowY: element.scrollHeight - element.clientHeight,
+      scroll: [scrollX, scrollY, element.scrollLeft, element.scrollTop],
+      buttons,
+    }
+  })
+  expect(layout.overflowX).toBeLessThanOrEqual(0)
+  expect(layout.overflowY).toBeLessThanOrEqual(0)
+  expect(layout.scroll).toEqual([0, 0, 0, 0])
+  const keys = [...'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 'Delete', 'Paste', '‹ Back']
+  expect(layout.buttons.map((key) => key.name).sort()).toEqual(keys.sort())
+  expect(layout.buttons.filter((key) => !key.inside)).toEqual([])
+}
+
 function tick(game: FrameLocator): Promise<number> {
   return game.locator('body').evaluate(() => {
     const demo = window as unknown as { __automata: { state(): { tick: number } } }
@@ -106,11 +139,27 @@ function tick(game: FrameLocator): Promise<number> {
   })
 }
 
+async function checkResync(first: FrameLocator, second: FrameLocator): Promise<void> {
+  const after = Math.max(await tick(first), await tick(second))
+  const checkpoint = (game: FrameLocator) =>
+    game.locator('body').evaluate((_, after) => {
+      const demo = window as unknown as {
+        __automata: { online: { hashes(): { tick: number; hash: string }[] } }
+      }
+      return demo.__automata.online.hashes().find((entry) => entry.tick > after)
+    }, after)
+  await expect.poll(() => checkpoint(first), { timeout: 15_000 }).toBeDefined()
+  const expected = await checkpoint(first)
+  await expect.poll(() => checkpoint(second), { timeout: 15_000 }).toEqual(expected)
+}
+
 for (const [width, height] of sizes) {
   test.describe(`${width} × ${height}`, () => {
-    test('Play online joins, resyncs and reconnects', async ({ page }) => {
+    test('Play online joins, resyncs and reconnects', async ({ page, browserName, context }) => {
       test.setTimeout(90_000)
       const trouble = watchForTrouble(page)
+      const clipboard = browserName === 'chromium'
+      if (clipboard) await context.grantPermissions(['clipboard-read', 'clipboard-write'])
       await page.setViewportSize({ width, height })
       await page.goto('/examples/play-online/')
       const first = page.frameLocator('.window-1 iframe')
@@ -120,10 +169,17 @@ for (const [width, height] of sizes) {
       await button(first, /Make a room/).click()
       const code = await first.locator('.room h1').innerText()
       expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}$/)
+      if (clipboard) await button(first, 'Copy').click()
       if (width < 1000) await page.locator('.online-tabs').getByText('Window 2').click()
       await start(second)
       await button(second, /Join a room/).click()
-      for (const letter of code) await button(second, letter).click()
+      await checkJoinPanel(second)
+      if (clipboard) {
+        await button(second, 'Paste').click()
+      } else {
+        for (const letter of code) await button(second, letter).click()
+      }
+      await expect(second.locator('.room h1')).toHaveText(code)
       await expect(second.locator('.room .mark')).toHaveCount(2)
       await button(second, 'Ready').click()
       if (width < 1000) await page.locator('.online-tabs').getByText('Window 1').click()
@@ -143,6 +199,7 @@ for (const [width, height] of sizes) {
         for (const game of [first, second])
           await expect(game.locator(`[data-notice="${notice}"]`)).toBeAttached({ timeout: 10_000 })
       }
+      await checkResync(first, second)
       const cut = button(controls, 'Cut the line')
       await cut.click()
       await expect(second.locator('[data-notice="onlineYouLostLine"]')).toBeAttached()

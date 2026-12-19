@@ -30,7 +30,7 @@ describe('the examples block', () => {
           )
           expect(html).toContain(`<label for="online-window-${number}">Window ${number}</label>`)
           expect(html).toContain(
-            `<iframe src="${address}?embed=1&amp;window=${number}&amp;channel=site-play-online" title="${name}, Window ${number}" allow="fullscreen; gamepad; autoplay">`,
+            `<iframe src="${address}?embed=1&amp;window=${number}&amp;channel=site-play-online" title="${name}, Window ${number}" allow="fullscreen; gamepad; autoplay; clipboard-write; clipboard-read">`,
           )
         }
         expect(html).toContain(
