@@ -200,6 +200,12 @@ for (const [width, height] of sizes) {
           await expect(game.locator(`[data-notice="${notice}"]`)).toBeAttached({ timeout: 10_000 })
       }
       await checkResync(first, second)
+
+      // Clear the simulated lag before cutting the line. Otherwise the relay can time out
+      // the remaining player while it waits for inputs from the disconnected one.
+      const none = button(controls, 'None')
+      await none.click()
+      await expect(none).toHaveAttribute('aria-pressed', 'true')
       const cut = button(controls, 'Cut the line')
       await cut.click()
       await expect(second.locator('[data-notice="onlineYouLostLine"]')).toBeAttached()
