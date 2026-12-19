@@ -147,6 +147,9 @@ for (const size of SIZES) {
       await showsPicked(page, EXAMPLES[0]?.slug ?? '', 2)
       await expect(page.locator('#examples')).toHaveCSS('user-select', 'none')
       await expect(page.locator('#examples .picked')).toHaveCSS('user-select', 'none')
+      await expect(page.locator('#examples .title')).toHaveCSS('user-select', 'none')
+      await expect(page.locator('#examples .line')).toHaveCSS('user-select', 'none')
+      await expect(page.locator('#join')).not.toHaveCSS('user-select', 'none')
       await expect(page.locator('#join input[type="email"]')).not.toHaveCSS('user-select', 'none')
       const join = await page.locator('#join').boundingBox()
       const block = await page.locator('#examples').boundingBox()
@@ -477,13 +480,16 @@ for (const size of [...SIZES, ...SMALLEST]) {
   })
 }
 
-/** Swipe up on a fresh example and return the parent scroll position just before the drag. */
-async function swipeUp(page: Page, selector: string): Promise<number> {
+async function openTouchExample(page: Page): Promise<FrameLocator> {
   const example = await realExample(page, `/examples/${wideWorld}/`)
   await expect(example.getByRole('button', { name: 'Tap to try' })).toBeVisible()
   await waitForLayout(page)
+  return example
+}
+
+/** Return the parent scroll position just before the drag. */
+async function swipeUp(page: Page, target: Locator): Promise<number> {
   // Centre the target so even the sideways top bar has room for an upward drag.
-  const target = example.locator(selector)
   const area = await target.boundingBox()
   if (!area) throw new Error('Missing swipe target')
   const centre = area.y + area.height / 2
@@ -524,14 +530,26 @@ for (const size of SMALLEST) {
     for (const selector of ['.automata-top-bar', '.automata-controls-banner']) {
       test.describe(selector, () => {
         test('swiping up on the top bar or controls strip scrolls the page', async ({ page }) => {
-          const before = await swipeUp(page, selector)
+          const example = await openTouchExample(page)
+          const before = await swipeUp(page, example.locator(selector))
           await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before)
         })
       })
     }
 
     test('swiping up on the game leaves the page still', async ({ page }) => {
-      const before = await swipeUp(page, '[data-automata="box"]')
+      await test.step('before tapping to try, a swipe scrolls the page without starting the game', async () => {
+        const example = await openTouchExample(page)
+        const before = await swipeUp(page, example.locator('[data-automata="box"]'))
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before)
+        await expect(example.getByRole('button', { name: 'Tap to try' })).toBeVisible()
+      })
+
+      const example = await openTouchExample(page)
+      const start = example.getByRole('button', { name: 'Tap to try' })
+      await start.tap()
+      await expect(start).not.toBeAttached()
+      const before = await swipeUp(page, example.locator('[data-automata="box"]'))
       // Let the compositor deliver any movement before checking that the page stayed put.
       await page.evaluate(async () => {
         for (let frame = 0; frame < 10; frame++) await new Promise(requestAnimationFrame)
