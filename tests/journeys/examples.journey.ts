@@ -145,6 +145,9 @@ for (const size of SIZES) {
       const trouble = watchForTrouble(page)
       await page.goto('/')
       await showsPicked(page, EXAMPLES[0]?.slug ?? '', 2)
+      await expect(page.locator('#examples')).toHaveCSS('user-select', 'none')
+      await expect(page.locator('#examples .picked')).toHaveCSS('user-select', 'none')
+      await expect(page.locator('#join input[type="email"]')).not.toHaveCSS('user-select', 'none')
       const join = await page.locator('#join').boundingBox()
       const block = await page.locator('#examples').boundingBox()
       expect(join?.y ?? 0, 'the waitlist starts below the examples').toBeGreaterThanOrEqual(
@@ -168,8 +171,10 @@ for (const size of SIZES) {
       }
       await frameFits(page)
       // Every row and button is big enough for a thumb.
-      for (const target of await page.locator('#examples nav a, #examples .actions a').all())
+      for (const target of await page.locator('#examples nav a, #examples .actions a').all()) {
+        await expect(target).toHaveCSS('user-select', 'none')
         expect(Math.round((await target.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
+      }
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
       const words = [
