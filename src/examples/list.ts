@@ -22,6 +22,7 @@ export interface Example {
   line: string
   /** Reserve room in the frame for controls alongside or below the game. */
   pane?: true
+  twoWindows?: true
 }
 
 export interface Group {
@@ -128,6 +129,13 @@ export const GROUPS: Group[] = [
         folder: 'core/play-together',
         name: 'Play together',
         line: 'Race to the golden star with up to three friends on one screen. The first to reach it scores a point.',
+      },
+      {
+        slug: 'play-online',
+        folder: 'core/play-online',
+        twoWindows: true,
+        name: 'Play online',
+        line: 'Two windows of the same game, joined inside this page. Make a room in one and join it in the other. Nothing leaves your browser.',
       },
     ],
   },

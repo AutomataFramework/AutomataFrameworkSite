@@ -19,10 +19,8 @@ async function checkLayout(page: Page, game: FrameLocator, state: 'join' | 'play
       const frame = page.locator('#examples .frame')
       if (width <= 700) expect(await frame.boundingBox()).toMatchObject({ x: 0, width })
       const iframe = frame.locator('iframe')
-      if (width === 1080 || width === 1280) {
-        const rect = await iframe.evaluate((element) => element.getBoundingClientRect())
-        expect(Math.abs(rect.height - Math.round(rect.height))).toBeLessThan(0.01)
-      }
+      const rect = await iframe.evaluate((element) => element.getBoundingClientRect())
+      expect(Math.abs(rect.height - Math.round(rect.height))).toBeLessThan(0.01)
       const inside = await iframe.evaluate((element) => [element.clientWidth, element.clientHeight])
       const box = game.locator('[data-automata="box"]')
       await expect.poll(() => box.evaluate(() => [innerWidth, innerHeight])).toEqual(inside)
@@ -64,7 +62,7 @@ test('Play together fits the join screen and scores in one frame', async ({ page
   await game.getByRole('button', { name: /^(Click|Tap) to try$/ }).click()
   await game.getByRole('button', { name: 'Go on' }).click()
   const warning = game.getByRole('button', { name: 'OK', exact: true })
-  const start = game.getByRole('button', { name: 'New game' })
+  const start = game.getByRole('button', { name: 'Multiplayer', exact: true })
   await expect(warning.or(start)).toBeVisible()
   if (await warning.isVisible()) await warning.click()
   await start.click()
