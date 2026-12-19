@@ -533,7 +533,7 @@ legend {
     margin-inline: calc(-1 * var(--gutter));
   }
 
-  .multiplayer .examples .picked > :not(.frame) {
+  .multiplayer .examples .picked > :not(.frame, .online-windows, .online-controls) {
     margin-inline: var(--gutter);
   }
 
@@ -559,5 +559,138 @@ legend {
 @media (max-width: 380px) {
   .examples .row {
     padding-inline: 8px;
+  }
+}
+
+body.online .wrap {
+  max-width: 1440px;
+}
+
+.online-pick,
+.online-tabs {
+  display: none;
+}
+
+.online-windows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.online-window .who {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+@media (min-width: 1000px) {
+  .online-window .frame iframe {
+    height: 540px;
+  }
+}
+
+@media (max-width: 999px) {
+  .online-pick {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .online-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .online-tabs label {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    box-shadow: inset 0 0 0 1px var(--quiet);
+    color: var(--words);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #online-window-1:checked ~ .online-tabs label[for="online-window-1"],
+  #online-window-2:checked ~ .online-tabs label[for="online-window-2"] {
+    background: var(--words);
+    color: var(--ground);
+    box-shadow: none;
+  }
+
+  /* WebKit can drop :focus-visible when the arrow keys move focus between radios. */
+  #online-window-1:focus ~ .online-tabs label[for="online-window-1"],
+  #online-window-2:focus ~ .online-tabs label[for="online-window-2"],
+  #online-window-1:focus-visible ~ .online-tabs label[for="online-window-1"],
+  #online-window-2:focus-visible ~ .online-tabs label[for="online-window-2"] {
+    outline: 3px solid var(--words);
+    outline-offset: 3px;
+  }
+
+  .online-window .who {
+    display: none;
+  }
+
+  /* Keep both games in the same grid cell so switching never reloads a player. */
+  .online-windows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .online-window {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #online-window-1:checked ~ .online-windows .window-1,
+  #online-window-2:checked ~ .online-windows .window-2 {
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 1;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 999px) {
+  .online-window .frame iframe {
+    height: min(100vh, max(var(--sixteen-by-nine), 540px));
+  }
+
+  @supports (height: 100svh) {
+    .online-window .frame iframe {
+      height: min(100svh, max(var(--sixteen-by-nine), 540px));
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .online-window .frame iframe {
+    --join-height: calc(52px + 392px + var(--strip));
+  }
+
+  @supports (height: 100svh) and (height: round(down, 1.5px, 1px)) {
+    .online-window .frame iframe {
+      height: round(down, min(100svh, max(var(--sixteen-by-nine), var(--join-height), 80svh)), 1px);
+    }
+  }
+}
+
+.online-controls {
+  container-type: inline-size;
+  border-top: 1px solid var(--raised);
+  padding-top: 12px;
+  background: var(--ground);
+}
+
+.online .online-controls iframe {
+  height: 96px;
+  background: var(--ground);
+}
+
+@container (min-width: 560px) {
+  .online .online-controls iframe {
+    height: 64px;
   }
 }

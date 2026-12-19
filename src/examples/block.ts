@@ -21,6 +21,27 @@ export function pickedOn(path: string): { slug: string; heading: 1 | 2 } | null 
   return slug ? { slug, heading: 1 } : null
 }
 
+function frames(picked: Example, name: string): string {
+  if (!picked.twoWindows)
+    return `<div class="frame${picked.pane ? ' pane' : ''}"><iframe src="${playAddress(picked)}" title="${name}" allow="fullscreen; gamepad; autoplay"></iframe></div>`
+
+  const address = playAddress(picked)
+  const windows = [1, 2].map(
+    (number) => `<div class="online-window window-${number}">
+      <p class="who">Window ${number}</p>
+      <div class="frame"><iframe src="${address}?embed=1&amp;window=${number}&amp;channel=site-play-online" title="${name}, Window ${number}" allow="fullscreen; gamepad; autoplay; clipboard-write; clipboard-read"></iframe></div>
+    </div>`,
+  )
+  return `<input class="online-pick" type="radio" name="online-window" id="online-window-1" checked />
+    <input class="online-pick" type="radio" name="online-window" id="online-window-2" />
+    <div class="online-tabs" role="group" aria-label="Switch window">
+      <label for="online-window-1">Window 1</label>
+      <label for="online-window-2">Window 2</label>
+    </div>
+    <div class="online-windows">${windows.join('')}</div>
+    <div class="online-controls"><iframe src="${address}?controls=1&amp;theme=site&amp;channel=site-play-online" title="${name} controls"></iframe></div>`
+}
+
 /** The block, with `slug` picked and its name as a heading of `heading`'s level. */
 export function examplesBlock(slug: string, heading: 1 | 2): string {
   const picked = find(slug)
@@ -40,7 +61,7 @@ export function examplesBlock(slug: string, heading: 1 | 2): string {
   <nav aria-label="Pick an example" tabindex="-1">${rows.join('')}</nav>
   <div class="picked">
     <div class="above"><p>${asText(group)}</p></div>
-    <div class="frame${picked.pane ? ' pane' : ''}"><iframe src="${playAddress(picked)}" title="${name}" allow="fullscreen; gamepad; autoplay"></iframe></div>
+    ${frames(picked, name)}
     <div class="about">
       <div>
         <h${heading} class="title">${name}</h${heading}>

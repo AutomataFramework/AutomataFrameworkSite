@@ -23,9 +23,21 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
     if (one.slug === slug) await expect(row).toHaveAttribute('aria-current', 'page')
     else await expect(row).not.toHaveAttribute('aria-current')
   }
-  const frame = page.locator('#examples iframe')
-  await expect(frame).toHaveAttribute('src', `${EXAMPLES_HOST}/${slug}/`)
-  await expect(frame).toHaveAttribute('title', example.name)
+  const frames = page.locator('#examples iframe')
+  const expected = example.twoWindows
+    ? ([
+        ['?embed=1&window=1&channel=site-play-online', `${example.name}, Window 1`],
+        ['?embed=1&window=2&channel=site-play-online', `${example.name}, Window 2`],
+        ['?controls=1&theme=site&channel=site-play-online', `${example.name} controls`],
+      ] as const)
+    : ([['', example.name]] as const)
+  await expect(frames).toHaveCount(expected.length)
+  for (const [index, [query, title]] of expected.entries()) {
+    const address = `${EXAMPLES_HOST}/${slug}/${query}`
+    await expect(frames.nth(index)).toHaveAttribute('src', address)
+    await expect(frames.nth(index)).toHaveAttribute('title', title)
+    await expect.poll(() => page.frames().some((one) => one.url() === address)).toBe(true)
+  }
   await expect(page.getByRole('heading', { level: heading, name: example.name })).toBeVisible()
   await expect(page.getByText(example.line, { exact: true })).toBeVisible()
   await expect(page.getByText(`automataframework.com/examples/${slug}/`, { exact: true })).toBeVisible()
@@ -37,8 +49,6 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
     'href',
     `${FILES}/${example.folder}`,
   )
-  // The frame loaded: the safety header let the examples' address through.
-  await expect.poll(() => page.frames().some((one) => one.url() === `${EXAMPLES_HOST}/${slug}/`)).toBe(true)
   if (narrow(page)) await rowShowsPickedAndMore(page)
 }
 

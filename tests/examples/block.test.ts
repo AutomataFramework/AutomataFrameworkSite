@@ -18,9 +18,31 @@ describe('the examples block', () => {
   })
 
   test('only Change it live and One more episode get room for a pane', () => {
-    for (const { slug } of EXAMPLES) {
+    for (const { slug, name } of EXAMPLES) {
+      const html = examplesBlock(slug, 1)
+      const address = `${EXAMPLES_HOST}/${slug}/`
+      if (slug === 'play-online') {
+        expect(html.match(/<iframe /g)).toHaveLength(3)
+        expect(html).toContain('role="group" aria-label="Switch window"')
+        for (const number of [1, 2]) {
+          expect(html).toContain(
+            `type="radio" name="online-window" id="online-window-${number}"${number === 1 ? ' checked' : ''} />`,
+          )
+          expect(html).toContain(`<label for="online-window-${number}">Window ${number}</label>`)
+          expect(html).toContain(
+            `<iframe src="${address}?embed=1&amp;window=${number}&amp;channel=site-play-online" title="${name}, Window ${number}" allow="fullscreen; gamepad; autoplay; clipboard-write; clipboard-read">`,
+          )
+        }
+        expect(html).toContain(
+          `<iframe src="${address}?controls=1&amp;theme=site&amp;channel=site-play-online" title="${name} controls">`,
+        )
+        continue
+      }
+      expect(html.match(/<iframe /g), slug).toHaveLength(1)
       const frame = slug === 'change-it-live' || slug === 'one-more-episode' ? 'frame pane' : 'frame'
-      expect(examplesBlock(slug, 1), slug).toContain(`<div class="${frame}"><iframe`)
+      expect(html, slug).toContain(
+        `<div class="${frame}"><iframe src="${address}" title="${name}" allow="fullscreen; gamepad; autoplay"></iframe></div>`,
+      )
     }
   })
 
@@ -56,11 +78,12 @@ describe('which example a page shows', () => {
 })
 
 describe('the rows', () => {
-  test('Multiplayer lists Play together with its core folder', () => {
+  test('Multiplayer lists Play together then Play online with their core folders', () => {
     const multiplayer = GROUPS.find((group) => group.label === 'Multiplayer')
-    expect(multiplayer?.examples).toContainEqual(
-      expect.objectContaining({ name: 'Play together', slug: 'play-together', folder: 'core/play-together' }),
-    )
+    expect(multiplayer?.examples).toMatchObject([
+      { name: 'Play together', slug: 'play-together', folder: 'core/play-together' },
+      { name: 'Play online', slug: 'play-online', folder: 'core/play-online', twoWindows: true },
+    ])
   })
 
   test('Menus and screens lists the examples in order with their matching core folders', () => {
