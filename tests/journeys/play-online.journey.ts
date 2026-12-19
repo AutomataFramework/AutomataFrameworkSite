@@ -29,9 +29,10 @@ async function switchWindows(page: Page): Promise<void> {
     const pick = page.getByRole('radio', { name: `Window ${number}` })
     await expect(pick).toBeChecked()
     await expect(pick).toBeFocused()
-    const selector = `.online-tabs label[for="online-window-${number}"]`
-    await ring(page.locator(selector))
-    await expect(page.locator(selector)).toHaveCSS('outline-offset', '3px')
+    const label = page.locator(`#examples .online-tabs label[for="online-window-${number}"]`)
+    await ring(label)
+    await expect(label).toHaveCSS('outline-offset', '3px')
+    await expect(label).toHaveCSS('user-select', 'none')
     for (const window of [1, 2]) {
       const seen = await colours(page, `.online-tabs label[for="online-window-${window}"]`)
       expect(contrast(seen.words, seen.ground)).toBeGreaterThanOrEqual(4.5)
