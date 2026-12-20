@@ -86,3 +86,15 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | A leave link removes the address | `tests/journeys/waitlist.journey.ts` | a leave link removes the address |
 | One-click unsubscribe removes the address | `tests/journeys/waitlist.journey.ts` | one-click unsubscribe removes the address |
 | The kept pages and redirects protect tokens | `tests/journeys/waitlist.journey.ts` | the kept pages and redirects protect tokens |
+
+## Proof and API
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The API page lists every package, and typing or picking a package narrows it | `tests/journeys/api.journey.ts` | the API page lists every package, and typing or picking a package narrows it |
+| On a 360 by 640 phone the first name is in the first screen, and the placeholder is easy to read | `tests/journeys/api.journey.ts` | on a 360 by 640 phone the first name is in the first screen, and the placeholder is easy to read |
+| All API names are readable without a filter | `tests/journeys/api.journey.ts` | all API names are readable without a filter |
+| The proof page shows each fact with where it is read from, and the toolkit's commit | `tests/journeys/proof.journey.ts` | the proof page shows each fact with where it is read from, and the toolkit's commit |
+| Every “Works today” on the home page names a proof that the proof page says holds | `tests/journeys/proof.journey.ts` | every “Works today” on the home page names a proof that the proof page says holds |
+| Llms.txt and llms-full.txt are plain text and link only to pages that are there | `tests/journeys/hosting.journey.ts` | llms.txt and llms-full.txt are plain text and link only to pages that are there |
+| Proof and API mark only the current destination in the bar and phone menu | `tests/journeys/nav.journey.ts` | Proof and API mark only the current destination in the bar and phone menu |

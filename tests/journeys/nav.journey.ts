@@ -43,8 +43,10 @@ test('every route has shared navigation, no signup, readable text and full targe
           if (!rect.width || !rect.height || node.closest('svg,script')) continue
           if (node.matches('a,button,summary,label') && Math.min(rect.width, rect.height) < 43.99)
             small.push(node.outerHTML.slice(0, 80))
+          const scroller = node.parentElement?.closest('.panel.scroll,.chips')
           if (
             !node.closest('.examples nav,.code,.online-windows') &&
+            !(scroller && getComputedStyle(scroller).overflowX === 'auto') &&
             (rect.right > innerWidth + 1 || rect.left < -1)
           )
             past.push(node.outerHTML.slice(0, 80))
@@ -69,4 +71,15 @@ test('every route has shared navigation, no signup, readable text and full targe
     }
   }
   expect(trouble()).toEqual([])
+})
+test('Proof and API mark only the current destination in the bar and phone menu', async ({ page }) => {
+  for (const size of SIZES) {
+    await page.setViewportSize(size)
+    for (const path of ['/proof/', '/api/']) {
+      await page.goto(path)
+      if (await page.locator('.menu').isVisible()) await page.locator('.menu summary').click()
+      await expect(page.locator('header nav:visible a[href="/proof/"]')).toBeVisible()
+      await expect(page.locator('header [aria-current="page"]:visible')).toHaveAttribute('href', path)
+    }
+  }
 })
