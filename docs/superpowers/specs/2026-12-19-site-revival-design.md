@@ -29,14 +29,14 @@ waitlist's way in.
 | D2 | The waitlist is cut from every page, the top bar and the footer. **Start**, which goes to `/start/`, is the one gold action | SR-1 |
 | D3 | Feature 1: a smooth wheel with the `lenis` package at `lerp: 0.25`, a focus handoff for links to a place on the page, and no smoothing under reduced motion. The owner approved the `lenis` dependency | SR-1 |
 | D4 | Feature 2: "Works today" stamps land as they scroll into view | SR-1 |
-| D5 | Feature 4: facts read from the toolkit, claims gated by proofs, and an API page checked against real exports | SR-2 |
+| D5 | Feature 4: facts read from the toolkit, claims gated by proofs, and an API page checked against real exports | SR-1 (facts, claims), SR-2 (API) |
 | D6 | Feature 6: `share.png`, 1200 by 630, and one `og:image` on every page | SR-1 |
 | D7 | Pages: `/`, `/start/`, `/api/`, `/agents/`, `/docs/`, `/docs/overview/`, `/proof/`, `/examples/<slug>/`, `/llms.txt`, `/llms-full.txt`, and a search dialog on every page | SR-1 to SR-3 |
 | D8 | B1: an unwritten guide is a `Soon` card nobody can press, and search does not know it until it is written | SR-3 |
 | D9 | B2: on a phone the example's frame has the game's own shape, so the game fills the width and its words stay readable | SR-1 |
 | D10 | Guide order: Determinism & Replay, Agent Rules & Skills, FAQ, Mobile & Accessibility Shell, Capabilities & MIT License, then the five "From …" guides | SR-4, then later |
 | D11 | Every polish note from the rev-2 review is built (the list is in "Review notes folded in") | SR-1 to SR-3 |
-| D12 | The site builds in GitHub CI with no sibling repository checked out | SR-2 |
+| D12 | The site builds in GitHub CI with no sibling repository checked out | SR-1 |
 
 Three things this approval does **not** cover, each still the owner's to give:
 
@@ -68,9 +68,9 @@ owns every page.
 type NavName = 'examples' | 'docs' | 'api' | 'agents' | 'proof' | 'start'
 
 interface Route {
-  /** The address, ending in a slash: '/', '/start/', '/docs/overview/'. */
+  /** The address: '/', '/start/', '/docs/overview/', '/privacy/', '/waitlist/left/', '/404.html'. */
   path: string
-  /** The HTML shell Vite builds, such as 'start/index.html'. */
+  /** The HTML shell Vite builds, such as 'start/index.html' or '404.html'. */
   file: string
   title: string
   description: string
@@ -89,9 +89,15 @@ export const ROUTES: Route[]
 
 Each route has a small HTML shell with four marks: `<!-- site:head -->`, `<!-- site:top -->`, `<!-- site:main -->`
 and `<!-- site:foot -->`. One Vite plugin, `site`, fills them from the route whose `file` matches. It replaces the
-`examples` plugin, whose two marks (`<!-- examples -->`, `<!-- examples:head -->`) go away. The Vite `input` list is
-built from `ROUTES`, plus `404.html`, `privacy/index.html` and the kept waitlist pages, so a page cannot exist in one
-place and not the other.
+`examples` plugin, whose two marks (`<!-- examples -->`, `<!-- examples:head -->`) go away.
+
+**Every HTML page the site builds is a route, with no exception.** That includes `404.html`, `privacy/index.html`
+and the five kept waitlist pages (`waitlist/{confirm,joined,link-expired,leave,left}/index.html`). Those seven are
+registered with `current: null` and `listed: null`, so they get the same top bar, footer and head tags from the same
+plugin, and stay out of search and `llms.txt`. Their `main` is the words they hold today (the privacy page's text,
+the waitlist pages' forms and messages, with the token placeholders the functions fill left as they are). The Vite
+`input` list is built from `ROUTES` and nothing else, so a page cannot exist in one place and not the other, and no
+test needs a list of pages that are let off.
 
 Rules the architecture tests hold (see "Architecture tests"):
 
@@ -104,7 +110,7 @@ Rules the architecture tests hold (see "Architecture tests"):
 ### Folders
 
 ```
-src/facts/            facts.json, its type, the proofs, the claims, the export reader
+src/facts/            facts.json, its type, the reader (read.ts), the proofs, the claims, the export reader
 src/site/routes.ts    the registry
 src/site/chrome.ts    head tags, top bar, footer, search dialog, icons, the code panel
 src/site/home.ts      the home page's sections
@@ -182,13 +188,15 @@ What the site can read from itself is never stored, so it cannot go stale: the l
 `playwright.config.ts`, which imports it). `siteFacts(facts)` joins the two and works out the rest, such as the
 examples still to come (in the repository, not in the list).
 
-**Refreshing.** `pnpm facts:refresh` (`scripts/refresh-facts.ts`) rewrites the file:
+**Refreshing.** The reader lands in SR-1, with the first `facts.json`, so no checked-in facts ever come from a
+hand-run script or hold a path on anyone's machine. `pnpm facts:refresh` (`scripts/refresh-facts.ts`) rewrites the
+file:
 
 1. It clones `https://github.com/AutomataFramework/AutomataFramework` and
    `https://github.com/AutomataFramework/AutomataFrameworkExamples` at `main` into the system's temporary folder.
    It never reads or writes a sibling folder on the machine, so a local branch or an unsaved change cannot leak in.
-   `--framework <folder>` and `--examples <folder>` read a local clone instead, through `git show` at its
-   `origin/main` commit, for working offline.
+   `--framework <folder>` and `--examples <folder>` read a local clone instead, through `git show` at the commit
+   `--ref` names (`origin/main` unless told otherwise), for working offline. The working tree is never read.
 2. It reads the packages' `package.json` files, the shell's message files, the starter's scripts, skills and tools
    file, the feature map and the toolkit's test settings.
 3. For each package entry point it reads the exported names from the TypeScript source at that commit, and from the
@@ -200,6 +208,27 @@ examples still to come (in the repository, not in the list).
 `pnpm facts:check` runs the same read at the commits and versions the file records and fails if one byte differs. It
 needs the network, so it is run by the builder and the reviewer before a pull request and before any live deploy, and
 is named in the commit's `Checked:` trailer. It is not a CI step.
+
+**The reader is tested with no network.** It takes its sources through one small port:
+
+```ts
+// src/facts/read.ts
+interface Sources {
+  commit(repository: 'framework' | 'examples'): string
+  list(repository: 'framework' | 'examples', folder: string): string[]
+  read(repository: 'framework' | 'examples', path: string): string
+  /** The published version of a package, its integrity, and its type declaration files by path. */
+  published(name: string): { version: string; integrity: string; files: Record<string, string> }
+}
+export function readFacts(sources: Sources): Facts
+```
+
+`scripts/refresh-facts.ts` wires the port to git and npm. `tests/facts/refresh.test.ts` wires it two ways, both
+offline: to small fixture trees under `tests/fixtures/facts/` held in memory (a tiny toolkit, a tiny examples
+repository and one package's declaration files), and, for the git half, to a repository the test makes in the
+system's temporary folder with `git init` and one commit of those fixtures, read back through `--ref HEAD`. It checks
+that the same fixtures give the same bytes twice, and that changing one fixture file changes exactly the field it
+feeds. The npm half (`npm pack`) is the only part with no offline test; `pnpm facts:check` covers it.
 
 **In CI, with no sibling checked out and no network**, the checks that matter still run, because they need only the
 checked-in file:
@@ -254,8 +283,9 @@ and where the build differs from the mockup on purpose.
 
 ### Shared parts
 
-- **Top bar**, sticky. The wordmark, then Examples, Docs, API, Agents and **Proof**, then search, GitHub and the gold
-  Start button. Below 720 px the five links fold into a menu, and the bar is the wordmark, search, Start and the menu
+- **Top bar**, sticky. The wordmark, then Examples (`/#examples`), Docs (`/docs/`), API (`/api/`), Agents
+  (`/agents/`) and **Proof** (`/proof/`), then search, GitHub and the gold Start button (`/start/`). On the home page
+  Examples is a link to a place on the same page, so it scrolls and hands over focus as "Motion" says. Below 720 px the five links fold into a menu, and the bar is the wordmark, search, Start and the menu
   button. The menu lists Start, the five pages and GitHub, each row at least 44 px tall.
 - **Current page.** `aria-current="page"` is on Examples for `/examples/*`, Docs for `/docs/*`, API, Agents, Proof on
   `/proof/`, and on the Start button on `/start/`. The home page marks none.
@@ -367,9 +397,18 @@ from the facts.
 
 ### `share.png`
 
-`public/share.png` is checked in, 1200 by 630. `pnpm share:picture` (`scripts/share-picture.ts`) draws it: it
-builds the site, opens `src/site/share.ts`'s page in Chromium through Playwright at 1200 by 630, and saves the
-picture. It also writes the words on the picture to `src/facts/share.json`. A Node test compares that file with the
+`public/share.png` is checked in, 1200 by 630. `pnpm share:picture` (`scripts/share-picture.ts`) draws it, with no
+server and no file added to `dist/`:
+
+1. It runs `pnpm build`, so the built style file and fonts are in `dist/`.
+2. It calls `sharePage(facts)` from `src/site/share.ts`, which gives the page as a string. Its style link is the
+   built style file's address, read from the built home page.
+3. It opens Chromium through Playwright at 1200 by 630 and routes every request itself (`page.route`): the address
+   `/share/` is answered with that string, every other address with the file of that name in `dist/`, and anything
+   else is refused. So the picture is drawn from exactly what the site serves.
+4. It waits for both fonts, saves the screenshot to `public/share.png`, and closes.
+
+It also writes the words on the picture to `src/facts/share.json`. A Node test compares that file with the
 words `share.ts` would draw from today's facts, so a changed example count says "run `pnpm share:picture`" before a
 stale picture can merge. The share page itself is not built into `dist/`.
 
@@ -405,7 +444,10 @@ still works. So the cut removes the way **in** and keeps the way **out**.
 | `index.html` join section, the block's "Put your name on the waitlist" line | Removed | D2 |
 | `functions/api/waitlist/index.ts` (the join post) | Removed | No form posts to it. A live address that sends mail with no page in front of it is only a risk |
 | `src/waitlist/`: `join`, `unsent`, the limits, the address and editor parsing, the confirmation email | Removed | Only the join used them. `knip` proves nothing else did |
-| `src/waitlist/`: `confirm`, `canConfirm`, `leave`, `cleanUp`, tokens, headers, `db.ts`, `env.ts` | Kept | Leave, confirm and the daily clean-up |
+| `src/waitlist/site.ts` | `postJoin` is removed. `postConfirm`, `postLeave`, `getConfirm` and `getLeave` are kept as they are | The four kept functions call them |
+| `src/waitlist/`: `confirm`, `canConfirm`, `leave`, `cleanUp`, tokens, headers, `db.ts`, `env.ts` | Kept. `env.ts` loses `MAILER`, `WAITLIST_SENDER_POSTS` and `WAITLIST_DAILY_POSTS` | Leave, confirm and the daily clean-up |
+| `src/waitlist/rules.ts` | Removed. `WAITING_FOR` and `dayOf` move into `src/waitlist/store.ts`, beside `cleanUp`, their one user. `CONFIRM_FOR` is deleted with `join`, the only code that wrote an expiry; `canConfirm` and `confirm` go on comparing the stored `confirm_expires` with the time now. `RESEND_AFTER`, the limits and the parsers are deleted | Nothing kept uses them |
+| `src/waitlist/message.ts` | Removed. `SENDER` goes with it, and the mailer's sender test with the `send_email` binding | Nothing sends mail |
 | `functions/waitlist/{confirm,leave}.ts`, `functions/api/waitlist/{confirm,leave}.ts` | Kept | The links in emails already sent |
 | `waitlist/{confirm,joined,link-expired,leave,left}/` pages | Kept, with the new top bar and footer | Where those links land |
 | `waitlist/{check-email,try-again,busy}/` pages | Removed | Only the join led to them |
@@ -422,9 +464,27 @@ still works. So the cut removes the way **in** and keeps the way **out**.
   still exists) and deploys the pages.
 - `playwright.config.ts` starts one local server, not two: the pages with a fresh local database. The mailer's local
   server goes, since the site no longer talks to it.
-- The leave and confirm journeys no longer start from the form. The local database is seeded before the server
-  starts from `tests/fixtures/waitlist-seed.sql`: one waiting row and one joined row for each browser project, with
-  fixed test tokens. A Node test checks that each hash in the seed is the hash of its token, so the seed cannot rot.
+- The leave and confirm journeys no longer start from the form. The local database is seeded from
+  `tests/fixtures/waitlist-seed.sql`, which holds **four rows for each browser project**, twelve in all, each with
+  its own address and fixed test tokens:
+
+  | Row | State | Used by |
+  |---|---|---|
+  | confirm | `waiting`, `confirm_expires` one hour ahead | "a confirm link still confirms" |
+  | expired confirm | `waiting`, `confirm_expires` one hour ago, `created_at` one day ago | "an old one says it expired" |
+  | leave | `joined` | "a leave link still takes an address off the list" |
+  | one-click | `joined` | "a mail app's one-click unsubscribe" |
+
+  Every time in the seed is worked out from the database's own clock (`unixepoch() * 1000`, since the store keeps
+  milliseconds), never typed, so the rows are fresh whenever the seed runs and the clean-up never eats them.
+- **The seed can run any number of times.** It first deletes its own twelve addresses, then inserts them, so a row
+  a past run confirmed or removed comes back as new. Playwright's `globalSetup` applies it before every run with
+  `wrangler d1 execute automata-waitlist --local --persist-to .wrangler/journeys --file …`, whether the local server
+  was just started or is being reused (`reuseExistingServer`). The unit is done only when `pnpm test:journeys` passes
+  twice in a row against one running server. If the running server turns out not to see the write, the pages server
+  alone gets `reuseExistingServer: false`, and that is noted in `playwright.config.ts`.
+- A Node test checks that each hash in the seed is the hash of its token, that there are four rows for each name in
+  `ENGINES`, and that the file types no time.
 - `tests/waitlist/` keeps the tests for what is kept (`store` for confirm, leave and clean-up, `tokens`, `headers`,
   `config`) and loses the tests for what is removed (`rules`, `message`, the join cases in `store`).
 
@@ -437,7 +497,7 @@ and real mail, so both are the owner's call. Until then the rows stay, the clean
 |---|---|---|
 | B1 unwritten guides look live | `soon` guides are not links, not Tab stops, not in search, not in `llms.txt` | SR-3 |
 | B2 phone frame letterboxes | The frame takes the game's shape; measured on the real example | SR-1 |
-| 1 Proof missing from the computer bar; no current item on `/proof/` and `/start/` | Proof is the fifth link at every size; both pages mark their item | SR-1 |
+| 1 Proof missing from the computer bar; no current item on `/proof/` and `/start/` | `/start/` marks the Start button. Proof is the fifth link at every size and `/proof/` marks it | SR-1 (`/start/`), SR-2 (Proof, when `/proof/` lands) |
 | 2 Phone code blocks clip with no cue | A right-edge fade while there is more to scroll | SR-1 |
 | 3 Docs Overview flips the text tones | One tone rule for every page | SR-1 (rule), SR-3 (page) |
 | 4 "Esc to close" on a phone | Key hints hidden on touch | SR-3 |
@@ -459,29 +519,50 @@ or a missing, added or reshaped part, blocks the merge unless this spec names it
 Every new journey test gets its row in `docs/superpowers/features.md` in the same pull request, and every removed
 test loses its row; `tests/docs/feature-map.test.ts` holds both.
 
-### SR-1: the look, the bar, the home page, motion, the share picture, the waitlist cut, the phone frame
+### SR-1: the look, the bar, the home page, `/start/`, the facts reader, motion, the share picture, the waitlist cut, the phone frame
 
-**Files added:** `src/site/routes.ts`, `chrome.ts`, `home.ts`, `share.ts`, `engines.ts`, `client/main.ts`,
-`client/smooth.ts`, `client/stamps.ts`; `src/styles/*.css`; `src/facts/facts.json`, `facts.ts`, `claims.ts`,
-`proofs.ts` (the file is produced once by hand-running the mockup's reader, and SR-2 replaces that with the script);
-`scripts/share-picture.ts`; `public/share.png`; `src/facts/share.json`; `tests/architecture/*.test.ts`;
-`tests/site/{chrome,home,claims,share}.test.ts`; `tests/fixtures/waitlist-seed.sql`;
-`tests/journeys/{nav,motion,share}.journey.ts`; `docs/superpowers/mockups/2026-12-19-site-revival/`.
+**Files added:** `src/site/routes.ts`, `chrome.ts`, `home.ts`, `share.ts`, `engines.ts`, `pages/start.ts`,
+`client/main.ts`, `client/smooth.ts`, `client/stamps.ts`; `start/index.html`; `src/styles/*.css`;
+`src/facts/facts.json`, `facts.ts`, `read.ts`, `exported-names.ts`, `site-facts.ts`, `claims.ts`, `proofs.ts`;
+`scripts/refresh-facts.ts`; `scripts/share-picture.ts`; `public/share.png`; `src/facts/share.json`;
+`tests/architecture/*.test.ts`; `tests/facts/facts.test.ts`, `proofs.test.ts`, `exported-names.test.ts`,
+`refresh.test.ts`; `tests/fixtures/facts/`; `tests/site/chrome.test.ts`, `home.test.ts`, `start.test.ts`,
+`claims.test.ts`, `share.test.ts`; `tests/fixtures/waitlist-seed.sql`; `tests/waitlist/seed.test.ts`;
+`tests/journeys/global-setup.ts`, `nav.journey.ts`, `start.journey.ts`, `motion.journey.ts`, `share.journey.ts`;
+`docs/superpowers/mockups/2026-12-19-site-revival/`.
 
-**Files changed:** `index.html`, `404.html`, `privacy/index.html`, `examples/*/index.html` (shells with the four
-marks); `src/examples/list.ts`, `block.ts`; `src/styles.css`; `vite.config.ts`; `public/_headers`;
-`playwright.config.ts`; `knip.json` (adds `src/site/client/main.ts` as an entry); `package.json` and
-`pnpm-lock.yaml` (`lenis`, exact version, and the `share:picture` script); `wrangler.toml`; `mailer/`;
-`src/waitlist/*`; `tests/waitlist/*`; `tests/examples/block.test.ts`; `tests/journeys/{home,examples,hosting,
-waitlist,page}.ts`; `scripts/preview.ts` and its test (the comment no longer mentions a form); `README.md`,
-`AGENTS.md` line 4 and `REVIEW.md`'s waitlist line (words only); `docs/superpowers/features.md`.
+**The first `facts.json` is the reader's own output.** It is written by `pnpm facts:refresh` in this unit, and
+`pnpm facts:check` passes on it before the pull request opens. No hand-run script and no mockup file feeds it, and a
+test fails if the file holds an absolute path or a home folder name.
 
-**Files removed:** `functions/api/waitlist/index.ts`; `waitlist/{check-email,try-again,busy}/`;
-`src/waitlist/{message,rules}.ts` as far as `knip` allows; `tests/waitlist/{message,rules}.test.ts`;
-`tests/journeys/waitlist-stand-ins.ts`.
+**Files changed:** `index.html`, `404.html`, `privacy/index.html`, `examples/*/index.html`,
+`waitlist/confirm/index.html`, `waitlist/joined/index.html`, `waitlist/link-expired/index.html`,
+`waitlist/leave/index.html`, `waitlist/left/index.html` (each becomes a shell with the four marks);
+`src/examples/list.ts`, `block.ts`; `src/styles.css`; `vite.config.ts`; `public/_headers`; `playwright.config.ts`;
+`knip.json` (adds `src/site/client/main.ts` as an entry); `package.json` and `pnpm-lock.yaml` (`lenis`, exact
+version, and the `share:picture`, `facts:refresh` and `facts:check` scripts); `wrangler.toml`; `mailer/`;
+`src/waitlist/site.ts`, `store.ts`, `env.ts`; `tests/waitlist/store.test.ts`, `config.test.ts`;
+`tests/examples/block.test.ts`; `tests/journeys/home.journey.ts`, `examples.journey.ts`, `hosting.journey.ts`,
+`not-found.journey.ts`, `waitlist.journey.ts` and `tests/journeys/page.ts`; `scripts/preview.ts` and its test (the
+comment no longer mentions a form); `README.md` (also how to refresh the facts), `AGENTS.md` line 4 and
+`REVIEW.md`'s waitlist line (words only); `docs/superpowers/features.md`.
 
-Until SR-2 and SR-3 land, the bar and footer link only to pages that exist. `ROUTES` decides: a nav item whose
-route is not registered yet is not drawn. The dead-link test holds this, so SR-1 cannot ship a link to nowhere.
+**Files removed:** `functions/api/waitlist/index.ts`; `waitlist/check-email/`, `waitlist/try-again/`,
+`waitlist/busy/`; `src/waitlist/message.ts`, `src/waitlist/rules.ts`; `tests/waitlist/message.test.ts`,
+`tests/waitlist/rules.test.ts`; `tests/journeys/waitlist-stand-ins.ts`.
+
+**Start is live from this unit.** `/start/` is registered and built here, so the gold Start button in the bar and
+the menu, "Quick start" in the intro, the closing's Quick start button, the line under the picked example, and each
+example page's closing all go to a page that is there on the first day. That is D2, whole, in SR-1.
+
+**Links to pages of later units.** `/proof/` and `/api/` land in SR-2, and `/agents/` and `/docs/` in SR-3. Until
+its page is registered, a link to it is not drawn: `chrome.ts` has one function, `linkTo(path, words)`, which every
+nav item, footer link and "more" line goes through, and it gives nothing for a path that is not in `ROUTES`. So in
+SR-1 the bar shows Examples and Start; the footer's columns show only what exists; the home page's three "more"
+lines to `/agents/` and `/proof/` and the Start page's links to `/api/`, `/docs/` and `/agents/` are left out. Each
+appears by itself in the unit that registers its route, with no edit to the page that holds it. `links.test.ts`
+passes in every unit with nothing let off, and a board difference caused only by such a missing link is a named
+difference until SR-3.
 
 **Journeys** (Chromium, Firefox and WebKit; small phone, tablet and computer unless a size is named):
 
@@ -491,6 +572,9 @@ route is not registered yet is not drawn. The dead-link test holds this, so SR-1
 | the keyboard reaches every link and control on the home page, with a ring you can see | `home.journey.ts` |
 | the numbers on the home page are the facts' numbers | `home.journey.ts` |
 | the top bar marks the current page, and the phone menu opens every page | `nav.journey.ts` |
+| Start, from the bar, the intro, the closing and an example page, opens the quick start | `nav.journey.ts` |
+| the quick start gives four steps, and every command in it is a real one | `start.journey.ts` |
+| the privacy page, the missing page and the kept waitlist pages have the same bar and footer as the rest | `nav.journey.ts` |
 | no page shows a way onto the waitlist | `nav.journey.ts` |
 | the wheel scrolls smoothly, and not at all smoothly with reduced motion | `motion.journey.ts` |
 | a link to a place on the page scrolls there and hands over focus | `motion.journey.ts` |
@@ -507,8 +591,9 @@ The existing examples, multiplayer, hosting and not-found journeys stay, updated
 
 **Done when:**
 
-1. At 360 by 640, 640 by 360, 820 by 1180 and 1280 by 720, every home and example board matches its approved board
-   within 8 px, apart from the named differences (Proof in the bar, the landscape lede, the phone frame).
+1. At 360 by 640, 640 by 360, 820 by 1180 and 1280 by 720, every home, example and Start board matches its approved
+   board within 8 px, apart from the named differences (the landscape lede, the phone frame, and links to pages of
+   later units). On `/start/` the Start button has `aria-current="page"`.
 2. On every page and size: no text under 4.5 to 1, no target under 44 px, no sideways scroll
    (`scrollWidth <= innerWidth`), nothing past the screen's edge. This is the mockups' `report.json` audit, run by
    the journeys on the real pages.
@@ -529,20 +614,36 @@ The existing examples, multiplayer, hosting and not-found journeys stay, updated
    picture is as wide as the frame (within 2 px); no empty band taller than 8 px lies above or below it; the smallest
    HUD text is at least 12 CSS px tall; every menu action is whole inside the frame; and "Use the buttons on the
    screen" is not cut. Wide world and the multiplayer examples keep passing their existing size tests.
-10. `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test:node` and `pnpm build` pass, and
-    `pnpm test:journeys` passes in all three browsers locally.
+10. Every element that goes to `/start/` answers 200 there, and `links.test.ts` finds no `href` on any rendered
+    page that is `#` or leads nowhere, with no path let off.
+11. `ROUTES` holds every HTML page in the build, the missing page, the privacy page and the five kept waitlist pages
+    among them, and each of those seven has the shared bar, footer and head tags, `current: null` and
+    `listed: null`. The footer's Privacy link answers 200.
+12. Every command shown on `/start/` is in the facts, and every file path shown exists in the starter at the
+    recorded commit.
+13. On a machine with no sibling repository, `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck &&
+    pnpm knip && pnpm test:node && pnpm build` passes with the network off after the install.
+14. `pnpm facts:refresh` run twice in a row leaves `git diff` empty. `pnpm facts:check` passes on the checked-in file
+    and fails, naming the field, when one value in it is changed by hand. `facts.json` holds no absolute path.
+15. A unit test for each of the seven proofs changes the facts so the proof fails and reads the plain sentence it
+    gives. A build with such facts exits non-zero with that sentence.
+16. `exportedNames` has a unit test for each export form it follows, and one that an unknown form throws.
+17. `pnpm test:journeys` passes twice in a row against one running local server, in all three browsers.
+18. `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test:node` and `pnpm build` pass.
 
-### SR-2: the facts script, the proofs, `/proof/`, `/api/`, `llms.txt`
+### SR-2: `/proof/`, `/api/` and its export check, `llms.txt`
 
-**Files added:** `scripts/refresh-facts.ts`; `src/facts/exported-names.ts`, `site-facts.ts`;
-`src/site/pages/{proof,api}.ts`; `src/site/api-list.ts`; `src/site/llms.ts`; `src/site/client/api-filter.ts`;
-`proof/index.html`, `api/index.html`; `tests/facts/{facts,proofs,exported-names,refresh}.test.ts`;
-`tests/site/{api,proof,llms}.test.ts`; `tests/journeys/{proof,api}.journey.ts`.
+**Files added:** `src/site/pages/proof.ts`, `src/site/pages/api.ts`; `src/site/api-list.ts`; `src/site/llms.ts`;
+`src/site/client/api-filter.ts`; `proof/index.html`, `api/index.html`; `tests/site/api.test.ts`, `proof.test.ts`,
+`llms.test.ts`; `tests/journeys/proof.journey.ts`, `api.journey.ts`.
 
-**Files changed:** `src/facts/facts.json` (now the script's output), `facts.ts`; `src/site/routes.ts`, `chrome.ts`;
-`vite.config.ts` (writes `llms.txt` and `llms-full.txt`); `package.json` (`facts:refresh`, `facts:check`);
-`knip.json` only if a new script needs naming; `README.md` (how to refresh the facts);
-`docs/superpowers/features.md`.
+**Files changed:** `src/facts/facts.json` (refreshed with `pnpm facts:refresh`); `src/site/routes.ts`;
+`vite.config.ts` (writes `llms.txt` and `llms-full.txt`); `tests/journeys/hosting.journey.ts`,
+`nav.journey.ts`; `docs/superpowers/features.md`.
+
+Registering `/proof/` and `/api/` makes their links appear everywhere `linkTo` is asked for them: Proof and API in
+the bar and the menu, the footer's two links, and the home page's two "more" lines to the proof. Proof is now the
+fifth link at every size, and `/proof/` marks it current.
 
 **Journeys:**
 
@@ -556,16 +657,15 @@ The existing examples, multiplayer, hosting and not-found journeys stay, updated
 
 **Done when:**
 
-1. On a machine with no sibling repository, `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck &&
-   pnpm knip && pnpm test:node && pnpm build` passes with the network off after the install.
-2. `pnpm facts:refresh` run twice in a row leaves `git diff` empty. `pnpm facts:check` passes on the checked-in file
-   and fails, naming the field, when one value in it is changed by hand.
-3. A unit test for each of the seven proofs changes the facts so the proof fails and reads the plain sentence it
-   gives. A build with such facts exits non-zero with that sentence.
+1. The bar shows Proof at 360 by 640 (in the menu), 820 by 1180 and 1280 by 720, `/proof/` has
+   `aria-current="page"` on it and on nothing else, and `/api/` marks API.
+2. `pnpm facts:check` passes on the refreshed file, and the SR-1 offline run (its item 13) still passes.
+3. Every "Works today" on the home page names a proof, and `/proof/` shows that proof with "Holds".
 4. Every API entry is in `atCommit` and `published` for its entry point. Adding an entry `notARealName` fails
    `pnpm test:node` and `pnpm build` with "The API page names "notARealName", which @automataframework/core does not
    make public."
-5. `exportedNames` has a unit test for each export form it follows, and one that an unknown form throws.
+5. An API entry whose name is at the commit but not in the published version fails the build with a sentence that
+   says so and names the package and version.
 6. Every number on `/` and `/proof/` equals the value worked out from the facts, checked by a journey that reads
    both.
 7. `/llms.txt` and `/llms-full.txt` answer 200 as `text/plain`, every address in them answers 200 in the build, and
@@ -576,12 +676,12 @@ The existing examples, multiplayer, hosting and not-found journeys stay, updated
 10. The SR-1 audit (item 2) passes on `/proof/` and `/api/`, and both match their boards within 8 px apart from the
     named differences (the chips row on a phone).
 
-### SR-3: `/start/`, `/agents/`, the docs hub, Overview, search
+### SR-3: `/agents/`, the docs hub, Overview, search
 
-**Files added:** `src/site/pages/{start,agents}.ts`; `src/site/docs/{guides,render,overview}.ts`;
-`src/site/search.ts`; `src/site/client/search.ts`; `start/index.html`, `agents/index.html`, `docs/index.html`,
-`docs/overview/index.html`; `tests/site/{start,agents,docs,search}.test.ts`;
-`tests/journeys/{start,agents,docs,search}.journey.ts`.
+**Files added:** `src/site/pages/agents.ts`; `src/site/docs/guides.ts`, `render.ts`, `overview.ts`;
+`src/site/search.ts`; `src/site/client/search.ts`; `agents/index.html`, `docs/index.html`,
+`docs/overview/index.html`; `tests/site/agents.test.ts`, `docs.test.ts`, `search.test.ts`;
+`tests/journeys/agents.journey.ts`, `docs.journey.ts`, `search.journey.ts`.
 
 **Files changed:** `src/site/routes.ts`, `chrome.ts` (the dialog and the search buttons), `llms.ts`;
 `src/styles/{docs,search}.css`; `docs/superpowers/features.md`.
@@ -593,7 +693,6 @@ builds only the named inputs, so the Markdown files are never published; a test 
 
 | Test | File |
 |---|---|
-| the quick start gives four steps, and every command in it is a real one | `start.journey.ts` |
 | the agents page lists the starter's skills and tools, and opens llms.txt | `agents.journey.ts` |
 | the docs hub opens Overview, and a guide not written yet cannot be pressed or reached with Tab | `docs.journey.ts` |
 | a guide's side list and "On this page" links work, folded on a phone | `docs.journey.ts` |
@@ -611,11 +710,12 @@ builds only the named inputs, so the Markdown files are never published; a test 
 3. ⌘K and Ctrl K open and close the dialog in all three engines. With the dialog open, Tab never leaves it. Esc
    closes it and `document.activeElement` is the button that opened it.
 4. At a coarse pointer the row of key hints has no box. On a computer it shows the right key for the platform.
-5. Every command shown on `/start/` and `/agents/` is in the facts, and every file path shown exists in the starter.
+5. Every command shown on `/agents/` is in the facts, and every file path shown exists in the starter. With
+   `/agents/` and `/docs/` registered, no link is left out anywhere: every board's links are all there.
 6. On every page the tone rule holds: `getComputedStyle` gives the quiet colour for `.lede`, `.sub` and prose
    paragraphs, and the words colour for headings.
 7. On a 360 by 640 phone a code panel wider than its box shows the right-edge fade at the start and none at the end.
-8. The SR-1 audit (item 2) passes on all four new pages and on the open dialog and menu, and each matches its board
+8. The SR-1 audit (item 2) passes on all three new pages and on the open dialog and menu, and each matches its board
    within 8 px apart from the named differences (`Soon` cards, tones, hints).
 
 ### SR-4: the first five guides
@@ -659,8 +759,8 @@ In `tests/architecture/`, run by `pnpm test:node`. Each renders the pages throug
 
 | Test | It fails when |
 |---|---|
-| `routes.test.ts` | a route has no HTML shell, a shell has no route, two routes share a path, or a shell lacks one of the four marks |
-| `links.test.ts` | an `href` on a rendered page is `#`, or points at a path that is not a route, a file in `public/`, a kept waitlist page, or an `id` on its target page |
+| `routes.test.ts` | a route has no HTML shell, an HTML file outside `dist/`, `node_modules/` and `docs/superpowers/` has no route, two routes share a path, a shell lacks one of the four marks, or the Vite `input` list is not exactly the routes' files |
+| `links.test.ts` | an `href` on any route's rendered page is `#`, or points at a path that is not a route, a file in `public/`, a file the build writes (`llms.txt`, `llms-full.txt`, `version.txt`), or an `id` on its target page. No path is let off |
 | `head.test.ts` | a page lacks one of the head tags, has two of one, or names a picture that is not an absolute address on the site |
 | `layers.test.ts` | a file breaks one of the four import rules in "One registry of pages" |
 | `public-words.test.ts` | a rendered page, `llms` file or file in `public/` has a private name pattern, a retired stack name, "DUEL", or a `github.com` address outside `https://github.com/AutomataFramework/` |
