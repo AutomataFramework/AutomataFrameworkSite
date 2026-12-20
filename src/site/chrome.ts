@@ -1,10 +1,13 @@
 import type { SiteFacts } from '../facts/site-facts.ts'
 import { escapeText, GH, icon } from './icons.ts'
 import { ROUTES, type Route } from './routes.ts'
+export const GENERATED_TEXT = new Set(['/llms.txt', '/llms-full.txt', '/version.txt'])
+
 export function linkTo(path: string, words: string, attributes = '') {
   if (
     !path.startsWith(`${GH}/`) &&
     path !== '/licences.txt' &&
+    !GENERATED_TEXT.has(path) &&
     !ROUTES.some((route) => route.path === path.split('#')[0])
   )
     return ''

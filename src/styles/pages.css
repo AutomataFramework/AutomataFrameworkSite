@@ -76,6 +76,11 @@ code {
   border-top: 1px solid var(--ground);
   font-size: 18px;
 }
+details.menu a[aria-current="page"] {
+  color: var(--words);
+  box-shadow: inset 3px 0 var(--touch);
+  padding-left: 12px;
+}
 .menu nav a:first-child {
   border-top: 0;
 }

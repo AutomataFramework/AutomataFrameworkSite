@@ -1,6 +1,21 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { build } from 'vite'
 import { expect, test } from 'vitest'
+import { GENERATED_TEXT } from '../../src/site/chrome.ts'
 import { pages } from './pages.ts'
+
+test('generated links resolve in a fresh build', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'site-links-'))
+  const outDir = join(root, 'dist')
+  try {
+    await build({ logLevel: 'silent', build: { outDir } })
+    for (const path of GENERATED_TEXT) expect(existsSync(join(outDir, path)), path).toBe(true)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
 
 test('every local link resolves to a page, file or anchor', () => {
   for (const { route, html } of pages)
@@ -15,7 +30,7 @@ test('every local link resolves to a page, file or anchor', () => {
           !!target ||
             (url.pathname.endsWith('.css') && existsSync(url.pathname.slice(1))) ||
             existsSync(`public${url.pathname}`) ||
-            url.pathname === '/version.txt',
+            GENERATED_TEXT.has(url.pathname),
           href,
         ).toBe(true)
     }

@@ -2,8 +2,10 @@ import { defineConfig, type UserConfig } from 'vite'
 import { checkClaims } from './src/facts/claims.ts'
 import snapshot from './src/facts/facts.json' with { type: 'json' }
 import { siteFacts } from './src/facts/site-facts.ts'
+import { checkApi } from './src/site/api-list.ts'
 import { renderPage } from './src/site/chrome.ts'
 import { ENGINES } from './src/site/engines.ts'
+import { plainText } from './src/site/llms.ts'
 import { ROUTES } from './src/site/routes.ts'
 
 const facts = siteFacts(snapshot, ENGINES)
@@ -13,8 +15,11 @@ const config: UserConfig = defineConfig({
       name: 'site',
       buildStart() {
         checkClaims(facts)
+        checkApi(facts)
       },
       generateBundle() {
+        for (const [fileName, source] of Object.entries(plainText(facts)))
+          this.emitFile({ type: 'asset', fileName, source })
         this.emitFile({
           type: 'asset',
           fileName: 'version.txt',

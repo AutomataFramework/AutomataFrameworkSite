@@ -189,9 +189,11 @@ h1 {
 .examples nav:focus-within {
   mask-image: none;
 }
-.code.more-right {
+.code.more-right,
+.scroll.more-right {
   mask-image: linear-gradient(to left, transparent, black 24px);
 }
-section[id] {
+section[id],
+.entry[id] {
   scroll-margin-top: 80px;
 }

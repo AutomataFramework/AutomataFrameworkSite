@@ -64,7 +64,7 @@ const checks = (facts: SiteFacts) => `<div class="panel">
 const claimCards = () =>
   CLAIMS.map(
     (claim, at) =>
-      `<li class="claim"><span class="n">${String(at + 1).padStart(2, '0')}</span><h3>${claim.title}</h3><p>${claim.line}</p>${claim.state === 'works' ? `<span class="stamp works">${icon.check}<span>Works today</span></span>` : '<span class="stamp building">Being built</span>'}</li>`,
+      `<li class="claim"><span class="n">${String(at + 1).padStart(2, '0')}</span><h3>${claim.title}</h3><p>${claim.line}</p>${claim.state === 'works' ? `<span class="stamp works" data-proof="${claim.proof}">${icon.check}<span>Works today</span></span>` : '<span class="stamp building">Being built</span>'}</li>`,
   ).join('')
 
 const numbers = (facts: SiteFacts) => `<div class="band"><dl class="numbers wrap">

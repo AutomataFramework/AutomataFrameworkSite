@@ -1,6 +1,8 @@
 import { EXAMPLES } from '../examples/list.ts'
 import type { SiteFacts } from '../facts/site-facts.ts'
 import { example, home } from './home.ts'
+import { api } from './pages/api.ts'
+import { proof } from './pages/proof.ts'
 import { start } from './pages/start.ts'
 export interface Route {
   path: string
@@ -47,6 +49,8 @@ export const ROUTES: Route[] = [
     () => start(),
     'start',
   ),
+  page('/proof/', 'Proof: Automata Framework', 'Numbers you can check.', proof, 'proof'),
+  page('/api/', 'API reference: Automata Framework', 'Every name, by package.', api, 'api'),
   ...EXAMPLES.map(({ slug, name, line }) => ({
     ...page(
       `/examples/${slug}/`,

@@ -3,7 +3,6 @@
   "ignoreExportsUsedInFile": true,
   "entry": [
     "scripts/*.ts",
-    "src/site/client/main.ts",
     "tests/**/*.test.ts",
     "tests/journeys/*.journey.ts",
     "functions/**/*.ts",

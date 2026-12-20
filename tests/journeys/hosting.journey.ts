@@ -14,6 +14,10 @@ test('every page is sent with its safety headers, each once', async ({ request }
     '/no-such-page',
     '/privacy/',
     '/start/',
+    '/proof/',
+    '/api/',
+    '/llms.txt',
+    '/llms-full.txt',
     '/share.png',
     '/licences.txt',
   ]
@@ -50,4 +54,24 @@ test('the build says which commit it was made from', async ({ request }) => {
   const response = await request.get('/version.txt')
   expect(response.status()).toBe(200)
   expect((await response.text()).trim()).toMatch(/^([0-9a-f]{40}|local)$/)
+})
+test('llms.txt and llms-full.txt are plain text and link only to pages that are there', async ({
+  request,
+}) => {
+  for (const path of ['/llms.txt', '/llms-full.txt']) {
+    const response = await request.get(path)
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toContain('text/plain')
+    const text = await response.text()
+    expect(text).not.toMatch(/\/docs\/|Soon/)
+    const addresses = text.match(/https?:\/\/[^\s)]+/g) ?? []
+    expect(addresses.length).toBeGreaterThan(0)
+    for (const address of addresses) {
+      const url = new URL(address)
+      expect(url.origin).toBe('https://automataframework.com')
+      const target = await request.get(url.pathname, { maxRedirects: 0 })
+      expect(target.status(), address).toBe(200)
+      if (url.hash) expect(await target.text()).toContain(`id="${url.hash.slice(1)}"`)
+    }
+  }
 })
