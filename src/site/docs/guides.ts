@@ -1,3 +1,8 @@
+import { agents } from './agent-rules-and-skills.ts'
+import { capabilities } from './capabilities-and-mit-license.ts'
+import { replay } from './determinism-and-replay.ts'
+import { faq } from './faq.ts'
+import { mobile } from './mobile-and-accessibility-shell.ts'
 import { overview } from './overview.ts'
 export interface Section {
   id?: string
@@ -5,6 +10,7 @@ export interface Section {
   short?: string
   paragraphs: string[]
   items?: string[]
+  panelTitle?: string
   panel?: string[]
 }
 export const groups = ['Start', 'Coming from', 'How it works', 'Agents', 'Project'] as const
@@ -26,29 +32,40 @@ export const guides: Guide[] = [
     line: 'Why the same inputs always give the same game.',
     group: 'How it works',
     slug: 'determinism-and-replay',
-    state: 'soon',
+    state: 'written',
+    body: replay,
   },
   {
     title: 'Agent Rules & Skills',
-    line: 'AGENTS.md, the four skills and the tools.',
+    line: 'AGENTS.md, the starter skills and the tools.',
     group: 'Agents',
     slug: 'agent-rules-and-skills',
-    state: 'soon',
+    state: 'written',
+    body: agents,
   },
-  { title: 'FAQ', line: 'Short answers to common questions.', group: 'Project', slug: 'faq', state: 'soon' },
+  {
+    title: 'FAQ',
+    line: 'Short answers to common questions.',
+    group: 'Project',
+    slug: 'faq',
+    state: 'written',
+    body: faq,
+  },
   {
     title: 'Mobile & Accessibility Shell',
     line: 'Touch, turning, safe areas and settings for everyone.',
     group: 'How it works',
     slug: 'mobile-and-accessibility-shell',
-    state: 'soon',
+    state: 'written',
+    body: mobile,
   },
   {
     title: 'Capabilities & MIT License',
     line: 'What works, what is planned and what the licence covers.',
     group: 'Project',
     slug: 'capabilities-and-mit-license',
-    state: 'soon',
+    state: 'written',
+    body: capabilities,
   },
   {
     title: 'From Unity',

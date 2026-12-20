@@ -1,3 +1,5 @@
+import { CLAIMS } from '../../facts/claims.ts'
+import facts from '../../facts/facts.json' with { type: 'json' }
 import type { Section } from './guides.ts'
 export const overview: Section[] = [
   {
@@ -35,7 +37,7 @@ export const overview: Section[] = [
     title: 'The same inputs, the same game',
     short: 'The same inputs',
     paragraphs: [
-      'The core runs in plain Node, with no drawing and no clock. There are 60 ticks in a second, and random numbers come from a seed. So a recorded round can be replayed after any change, and it must end the same way.',
+      'The core runs in plain Node, with no drawing and no clock. Game time advances in ticks, and random numbers come from a seed. So a recorded round can be replayed after any change, and it must end the same way.',
     ],
   },
   {
@@ -46,8 +48,10 @@ export const overview: Section[] = [
     items: [
       'Saves, menus, pause and settings.',
       'Touch, gamepad, keyboard and mouse, with buttons a player can change.',
-      'Six languages for the menus.',
-      'Local play for four, and online play with rollback.',
+      `${facts.languages.length} languages for the menus.`,
+      ...CLAIMS.filter((claim) => claim.state === 'works' && claim.proof === 'plays-together').map(
+        (claim) => claim.line,
+      ),
       'Extensions a game opts into by name, such as health, items and maps.',
     ],
   },
@@ -56,7 +60,7 @@ export const overview: Section[] = [
     title: 'Where it stands',
     short: 'Where it stands',
     paragraphs: [
-      'Work is on the core game systems now. The 2D packages are available, with further 2D work on hold. 3D is planned after the core work. Editors are being built.',
+      'Work is on the core game systems now. The 2D packages are available, with further 2D work on hold. Being built — browser editors and support for 3D games.',
     ],
   },
 ]
