@@ -10,6 +10,7 @@ test('only registered destinations appear in navigation', () => {
 test('footer headings appear only above available links', () => {
   const html = footer()
   expect(html).toContain('<h3>Read</h3>')
+  expect(html).toContain('href="/llms.txt"')
   expect(html).toContain('<h3>Make</h3>')
   expect(html).not.toMatch(/<h3>[^<]+<\/h3>\s*<\/div>/)
 })

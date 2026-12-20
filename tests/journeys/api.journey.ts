@@ -16,6 +16,12 @@ test('the API page lists every package, and typing or picking a package narrows 
   await expect(page.getByRole('status')).toHaveText('0 names shown')
   await search.clear()
   await expect(page.locator('.pkg:visible h2')).toHaveText(['@automataframework/2d'])
+  await page.goto('/api/')
+  await page.goto('/api/#replayPlay')
+  await expect(page.locator('#replayPlay')).toBeInViewport()
+  const header = await page.locator('header').boundingBox()
+  const entry = await page.locator('#replayPlay').boundingBox()
+  expect(entry?.y).toBeGreaterThanOrEqual(header?.height ?? 64)
 })
 test('on a 360 by 640 phone the first name is in the first screen, and the placeholder is easy to read', async ({
   page,

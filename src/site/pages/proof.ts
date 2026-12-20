@@ -45,9 +45,11 @@ export function proof(facts: SiteFacts) {
   const art = facts.packages.find((item) => item.folder === 'art')
   if (!art || licenses.size !== 1) throw Error('Update the package licences on the Proof page.')
   const order = Object.keys(labels)
-  const packages = facts.packages.toSorted(
-    (left, right) => order.indexOf(left.folder) - order.indexOf(right.folder),
-  )
+  const rank = (folder: string) => {
+    const index = order.indexOf(folder)
+    return index < 0 ? order.length : index
+  }
+  const packages = facts.packages.toSorted((left, right) => rank(left.folder) - rank(right.folder))
   return `<main>
 ${head('Proof', 'Numbers you can check.', 'Every number on this site is read from the toolkit when the site is built, and every “Works today” must pass a check, or the build fails.')}
 <section class="step"><div class="wrap">

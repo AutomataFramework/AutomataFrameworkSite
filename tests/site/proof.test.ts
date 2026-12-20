@@ -9,6 +9,18 @@ test('the package cards and licences follow the snapshot', () => {
     expect(html).toContain(item.license)
   }
 })
+test('new packages follow the known ones', () => {
+  const extra = {
+    folder: 'extra',
+    name: 'extra-package',
+    license: 'MIT',
+    description: 'Extra',
+    bin: [],
+    entries: [],
+  }
+  const html = proof({ ...facts, packages: [extra, ...facts.packages] })
+  expect(html.indexOf('extra-package')).toBeGreaterThan(html.indexOf('@automataframework/art'))
+})
 test('every page uses plain wording for the art package', () => {
   for (const { html } of pages) expect(html).not.toContain('DUEL')
 })

@@ -75,11 +75,26 @@ test('every route has shared navigation, no signup, readable text and full targe
 test('Proof and API mark only the current destination in the bar and phone menu', async ({ page }) => {
   for (const size of SIZES) {
     await page.setViewportSize(size)
-    for (const path of ['/proof/', '/api/']) {
+    for (const path of ['/proof/', '/api/', '/start/']) {
       await page.goto(path)
-      if (await page.locator('.menu').isVisible()) await page.locator('.menu summary').click()
+      const phone = await page.locator('.menu').isVisible()
+      if (phone) await page.locator('.menu summary').click()
       await expect(page.locator('header nav:visible a[href="/proof/"]')).toBeVisible()
-      await expect(page.locator('header [aria-current="page"]:visible')).toHaveAttribute('href', path)
+      const current = page.locator(
+        phone ? '.menu [aria-current="page"]' : 'header [aria-current="page"]:visible',
+      )
+      await expect(current).toHaveAttribute('href', path)
+      if (phone) {
+        await expect(current).not.toHaveCSS('box-shadow', 'none')
+        const tones = await current.evaluate(
+          (link) =>
+            [
+              getComputedStyle(link).color,
+              getComputedStyle(link.closest('nav') ?? link).backgroundColor,
+            ] as const,
+        )
+        expect(contrast(...tones)).toBeGreaterThanOrEqual(4.5)
+      }
     }
   }
 })

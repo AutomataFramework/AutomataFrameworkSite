@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import snapshot from '../../src/facts/facts.json' with { type: 'json' }
 import { siteFacts } from '../../src/facts/site-facts.ts'
 import { ENGINES } from '../../src/site/engines.ts'
-import { test } from './page.ts'
+import { SIZES, test } from './page.ts'
 
 test("the proof page shows each fact with where it is read from, and the toolkit's commit", async ({
   page,
@@ -44,6 +44,11 @@ test("the proof page shows each fact with where it is read from, and the toolkit
     'The toolkit’s test settings',
     'This site’s test settings',
   ])
+  await page.setViewportSize(SIZES[0])
+  const table = page.locator('.panel.scroll')
+  await expect(table).toHaveClass(/more-right/)
+  await table.evaluate((node) => (node.scrollLeft = node.scrollWidth))
+  await expect(table).not.toHaveClass(/more-right/)
   await expect(page.locator('#inside h2')).toContainText(`${facts.packages.length} packages`)
 })
 test('every “Works today” on the home page names a proof that the proof page says holds', async ({

@@ -21,6 +21,9 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+.aside {
+  margin-top: 20px;
+}
 .api {
   padding-block: 32px 88px;
 }
