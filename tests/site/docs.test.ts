@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { api, command } from '../../src/site/docs/checked.ts'
+import { api, command, mcpTool } from '../../src/site/docs/checked.ts'
 import { written } from '../../src/site/docs/guides.ts'
 import { docs, guideText } from '../../src/site/docs/render.ts'
 import { plainText } from '../../src/site/llms.ts'
@@ -45,5 +45,6 @@ test.each([
 test('guide names must be published and commands must exist', () => {
   expect(() => api('noSuchFunction')).toThrow(/unpublished.*noSuchFunction/)
   expect(() => api('Health')).toThrow(/unpublished.*Health/)
+  expect(() => mcpTool('no_such_tool')).toThrow(/MCP tool.*no_such_tool/)
   expect(() => command('noSuchScript')).toThrow(/command.*noSuchScript/)
 })

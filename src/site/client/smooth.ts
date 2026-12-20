@@ -8,7 +8,7 @@ export function smooth(reduced: MediaQueryList) {
       : new Lenis({
           autoRaf: true,
           lerp: 0.25,
-          prevent: (node) => node.matches('dialog,.code,.scroll,.examples nav'),
+          prevent: (node) => node.matches('dialog,.code,.scroll,nav.side,.examples nav'),
           virtualScroll: ({ deltaX, deltaY, event }) =>
             !event.ctrlKey && Math.abs(deltaX) <= Math.abs(deltaY),
         })

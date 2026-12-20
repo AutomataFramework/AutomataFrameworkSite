@@ -14,3 +14,8 @@ export function command(name: string) {
   if (!facts.commands.includes(name)) throw Error(`Unknown starter command: ${name}`)
   return `npm run ${name}`
 }
+
+export function mcpTool(name: string) {
+  if (!facts.mcpTools.includes(name)) throw Error(`Unknown MCP tool: ${name}`)
+  return name
+}

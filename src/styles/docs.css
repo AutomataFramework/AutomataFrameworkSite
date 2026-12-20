@@ -105,6 +105,9 @@ nav.side,
 .prose li {
   max-width: 66ch;
 }
+.prose p + p {
+  margin-top: 12px;
+}
 .prose ul {
   padding-left: 1.2em;
   display: grid;
@@ -189,7 +192,8 @@ nav.side,
 nav.side {
   max-height: calc(100svh - 100px);
   overflow: auto;
-  padding-left: 12px;
+  padding: 0 0 16px 12px;
+  scroll-padding-bottom: 16px;
   margin-left: -12px;
 }
 .tools-table {

@@ -1,6 +1,6 @@
 import facts from '../../facts/facts.json' with { type: 'json' }
 import { tools } from '../pages/tools.ts'
-import { command } from './checked.ts'
+import { command, mcpTool } from './checked.ts'
 import type { Section } from './guides.ts'
 
 export const agents: Section[] = [
@@ -27,7 +27,7 @@ export const agents: Section[] = [
       'Ask before deleting files, adding packages or sharing the game. The link tool makes the whole folder public.',
     ],
     panelTitle: 'Starter commands and MCP names',
-    panel: tools.map(([name, tool]) => `${command(name).padEnd(20)} ${tool}`),
+    panel: tools.map(([name, tool]) => `${command(name).padEnd(20)} ${mcpTool(tool)}`),
   },
   {
     id: 'restore',

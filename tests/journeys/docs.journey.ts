@@ -83,3 +83,21 @@ test('Each guide links to its sections and the next page and fades wide code on 
     await expect(page).toHaveURL(new RegExp(next ? `/docs/${next.slug}/$` : '/start/$'))
   }
 })
+
+test('Short desktop screens show the full current guide and separate paragraphs', async ({ page }) => {
+  for (const height of [720, 800]) {
+    await page.setViewportSize({ width: 1280, height })
+    for (const slug of ['capabilities-and-mit-license', 'faq']) {
+      await page.goto(`/docs/${slug}/`)
+      const side = page.locator('nav.side.wide-only')
+      await expect(side.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 })
+      const visible = await side.evaluate((nav) => {
+        const box = nav.querySelector('[aria-current="page"]')?.getBoundingClientRect()
+        const bounds = nav.getBoundingClientRect()
+        return box && box.top >= bounds.top && box.bottom <= bounds.bottom
+      })
+      expect(visible).toBe(true)
+      await expect(page.locator('.prose p + p').first()).toHaveCSS('margin-top', '12px')
+    }
+  }
+})
