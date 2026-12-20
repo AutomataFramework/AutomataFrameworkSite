@@ -90,7 +90,7 @@ export const GROUPS: Group[] = [
         line: 'Pick from six languages and every word changes, even in the middle of a game. Walk the square to collect the stars.',
       },
       {
-        phoneFrame: 'picture',
+        phoneFrame: 'tall',
         slug: 'record-and-replay',
         folder: 'core/record-and-replay',
         name: 'Record and replay',

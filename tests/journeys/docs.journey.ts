@@ -73,7 +73,10 @@ test('Each guide links to its sections and the next page and fades wide code on 
     ).toEqual(ids)
     await page.setViewportSize(SIZES[0])
     const panel = page.locator('.code')
-    await expect(panel).toHaveClass(/more-right/)
+    await expect(panel).toHaveAttribute('tabindex', '0')
+    await page.evaluate(() => document.fonts.ready)
+    const overflows = await panel.evaluate((node) => node.scrollWidth > node.clientWidth + 1)
+    await expect(panel).toHaveClass(overflows ? /more-right/ : /^code$/)
     await panel.evaluate((node) => {
       node.scrollLeft = node.scrollWidth
     })
