@@ -87,7 +87,7 @@ export function term(title: string, lines: string[], foot = '') {
         ? `<span class="q">${escapeText(line.slice(2))}</span>`
         : escapeText(line),
   )
-  return `<div class="panel term"><p class="panel-head">${title}</p><pre class="code" tabindex="0">${rows.join('\n')}</pre>${foot ? `<p class="panel-foot">${foot}</p>` : ''}</div>`
+  return `<div class="panel term"><p class="panel-head">${escapeText(title)}</p><pre class="code" tabindex="0">${rows.join('\n')}</pre>${foot ? `<p class="panel-foot">${foot}</p>` : ''}</div>`
 }
 
 export const head = (kicker: string, title: string, sub: string) =>

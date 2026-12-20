@@ -48,10 +48,17 @@ test('Search finds pages, guides, examples and API names and opens the pick', as
   await input.fill('replay')
   await expect(page.locator('.results')).toContainText('ExampleRecord and replay')
   await expect(page.locator('.results')).toContainText('APIreplayPlay')
-  await expect(page.locator('.results .kind', { hasText: 'Doc' })).toHaveCount(0)
+  await expect(
+    page
+      .locator('.results a')
+      .filter({ has: page.locator('.kind', { hasText: 'Doc' }) })
+      .first(),
+  ).toContainText('Determinism & Replay')
   await page.keyboard.press('ArrowDown')
   await expect(page.locator('[aria-selected=true]')).toHaveId('result-1')
   await page.keyboard.press('ArrowUp')
+  await expect(page.locator('[aria-selected=true]')).toContainText('Determinism & Replay')
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/record-and-replay\/$/)
   await page.goto('/api/')

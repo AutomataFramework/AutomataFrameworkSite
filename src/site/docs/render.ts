@@ -1,6 +1,6 @@
 import { head, searchButton, term } from '../chrome.ts'
 import { escapeText, icon } from '../icons.ts'
-import { groups, guides, type written } from './guides.ts'
+import { groups, guides, written } from './guides.ts'
 
 type Written = (typeof written)[number]
 function navigation(current?: Written) {
@@ -33,6 +33,7 @@ export function docs() {
 <div class="wrap hub">${searchButton(true)}${navigation()}</div></main>`
 }
 export function guidePage(guide: Written) {
+  const next = written[written.indexOf(guide) + 1]
   const links = navigation(guide)
   return `<main class="wrap doc">
 <nav class="side wide-only" aria-label="Docs">${links}</nav>
@@ -40,23 +41,23 @@ export function guidePage(guide: Written) {
 <article class="prose"><p class="kicker label">Docs · ${guide.group}</p><h1>${escapeText(guide.title)}</h1>
 ${guide.body
   .map(
-    ({ id, title, paragraphs, panel, items }) => `
+    ({ id, title, paragraphs, panel, panelTitle, items }) => `
 ${title ? `<h2 id="${id}">${escapeText(title)}</h2>` : ''}
 ${paragraphs.map((words) => `<p${title ? '' : ' class="lede"'}>${escapeText(words)}</p>`).join('')}
-${panel ? term('my-game/', panel) : ''}
+${panel ? term(panelTitle ?? 'my-game/', panel) : ''}
 ${items?.length ? `<ul>${items.map((item) => `<li>${escapeText(item)}</li>`).join('')}</ul>` : ''}`,
   )
   .join('')}
-<nav class="next" aria-label="Next page"><a class="card" href="/start/"><span class="label">Next</span><strong>Quick Start ${icon.arrow}</strong></a></nav></article>
+<nav class="next" aria-label="Next page"><a class="card" href="${next ? `/docs/${next.slug}/` : '/start/'}"><span class="label">Next</span><strong>${escapeText(next?.title ?? 'Quick Start')} ${icon.arrow}</strong></a></nav></article>
 <nav class="toc" aria-label="On this page"><p class="label">On this page</p>${guide.body.map(({ id, short }) => (id ? `<a href="#${id}">${escapeText(short ?? '')}</a>` : '')).join('')}</nav></main>`
 }
 export function guideText(guide: Written) {
   return [
     `## ${guide.title}`,
-    ...guide.body.flatMap(({ title, paragraphs, panel, items }) => [
+    ...guide.body.flatMap(({ title, paragraphs, panel, panelTitle, items }) => [
       title,
       ...paragraphs,
-      panel?.join('\n'),
+      panel && [panelTitle ?? 'my-game/', ...panel].join('\n'),
       items?.map((item) => `- ${item}`).join('\n'),
     ]),
   ]

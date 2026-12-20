@@ -108,3 +108,5 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | Search traps focus and restores each opener | `tests/journeys/search.journey.ts` | Search traps focus and restores each opener |
 | Search finds pages, guides, examples and API names and opens the pick | `tests/journeys/search.journey.ts` | Search finds pages, guides, examples and API names and opens the pick |
 | Touch search hides keyboard hints | `tests/journeys/search.journey.ts` | Touch search hides keyboard hints |
+| Each guide links to its sections and the next page and fades wide code on phones | `tests/journeys/docs.journey.ts` | Each guide links to its sections and the next page and fades wide code on phones |
+| Short desktop screens show the full current guide and separate paragraphs | `tests/journeys/docs.journey.ts` | Short desktop screens show the full current guide and separate paragraphs |
