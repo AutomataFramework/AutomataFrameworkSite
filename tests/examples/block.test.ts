@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { exampleHead, examplesBlock, pickedOn } from '../../src/examples/block.ts'
+import { examplesBlock } from '../../src/examples/block.ts'
 import { EXAMPLES, EXAMPLES_HOST, GROUPS } from '../../src/examples/list.ts'
 
 const [first, second] = EXAMPLES
@@ -58,25 +58,11 @@ describe('the examples block', () => {
   })
 })
 
-describe('which example a page shows', () => {
-  test('the home page shows the first; an example page shows its own', () => {
-    expect(pickedOn('/index.html')).toEqual({ slug: first?.slug, heading: 2 })
-    expect(pickedOn(`/examples/${second?.slug}/index.html`)).toEqual({ slug: second?.slug, heading: 1 })
-    expect(pickedOn('/privacy/index.html')).toBeNull()
-  })
-
-  test('an example page gets its own share title, line and picture', () => {
-    const head = exampleHead(second?.slug ?? '')
-    expect(head).toContain(`<title>${second?.name}: an Automata example</title>`)
-    expect(head).toContain(
-      `<meta property="og:image" content="https://automataframework.com/examples/${second?.slug}.png" />`,
-    )
-    expect(head).toContain(
-      `<meta property="og:url" content="https://automataframework.com/examples/${second?.slug}/" />`,
-    )
-  })
+test('future examples are text only', () => {
+  const html = examplesBlock('wide-world', 1, [{ name: 'Future game' }])
+  expect(html).toContain('Coming next')
+  expect(html).toContain('<span class="row soon">Future game')
 })
-
 describe('the rows', () => {
   test('Multiplayer lists Play together then Play online with their core folders', () => {
     const multiplayer = GROUPS.find((group) => group.label === 'Multiplayer')

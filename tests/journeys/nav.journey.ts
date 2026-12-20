@@ -1,0 +1,72 @@
+import { expect } from '@playwright/test'
+import { ROUTES } from '../../src/site/routes.ts'
+import { contrast } from '../fixtures/contrast.ts'
+import { SIZES, test, watchForTrouble } from './page.ts'
+
+test('Start opens from the bar, intro, closing and example', async ({ page }) => {
+  for (const selector of ['header .btn', '.intro .heads .btn', '.closing .btn', '.example-page .more a']) {
+    await page.goto(selector.startsWith('.example') ? '/examples/move-with-anything/' : '/')
+    await page.locator(selector).first().click()
+    await expect(page).toHaveURL(/\/start\/$/)
+    await expect(page.locator('header .btn')).toHaveAttribute('aria-current', 'page')
+  }
+})
+test('the phone menu opens Start and Examples and marks the current page', async ({ page }) => {
+  await page.setViewportSize(SIZES[0])
+  await page.goto('/examples/open-a-window/')
+  await page.locator('summary').click()
+  await expect(page.locator('.menu [aria-current]')).toHaveText('Examples')
+  await page.locator('.menu a').first().click()
+  await page.locator('summary').click()
+  await page.locator('.menu a[href="/#examples"]').click()
+  await expect(page).toHaveURL(/\/#examples$/)
+})
+test('every route has shared navigation, no signup, readable text and full targets', async ({ page }) => {
+  test.setTimeout(120000)
+  const trouble = watchForTrouble(page, /404/)
+  for (const route of ROUTES) {
+    await page.goto(route.path === '/404.html' ? '/missing' : route.path)
+    await expect(page.locator('header .wordmark')).toBeVisible()
+    await expect(page.locator('footer a[href="/privacy/"]')).toBeVisible()
+    await expect(
+      page.locator('input[type=email],a[href*="waitlist"],form[action="/api/waitlist"]'),
+    ).toHaveCount(0)
+    for (const size of [...SIZES, { width: 640, height: 360 }]) {
+      await page.setViewportSize(size)
+      const audit = await page.evaluate(async () => {
+        await document.fonts.ready
+        const small: string[] = [],
+          past: string[] = [],
+          tones = new Set<string>()
+        for (const node of document.querySelectorAll<HTMLElement>('body *')) {
+          const rect = node.getBoundingClientRect()
+          if (!rect.width || !rect.height || node.closest('svg,script')) continue
+          if (node.matches('a,button,summary,label') && Math.min(rect.width, rect.height) < 43.99)
+            small.push(node.outerHTML.slice(0, 80))
+          if (
+            !node.closest('.examples nav,.code,.online-windows') &&
+            (rect.right > innerWidth + 1 || rect.left < -1)
+          )
+            past.push(node.outerHTML.slice(0, 80))
+          if (![...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()))
+            continue
+          let ground = 'rgba(0, 0, 0, 0)'
+          for (
+            let parent: HTMLElement | null = node;
+            parent && ground === 'rgba(0, 0, 0, 0)';
+            parent = parent.parentElement
+          )
+            ground = getComputedStyle(parent).backgroundColor
+          tones.add(`${getComputedStyle(node).color}|${ground}`)
+        }
+        return { small, past, tones: [...tones], overflow: document.documentElement.scrollWidth - innerWidth }
+      })
+      expect([audit.small, audit.past, audit.overflow], route.path + size.width).toEqual([[], [], 0])
+      for (const tone of audit.tones) {
+        const [words = '', ground = ''] = tone.split('|')
+        expect(contrast(words, ground), tone).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  }
+  expect(trouble()).toEqual([])
+})

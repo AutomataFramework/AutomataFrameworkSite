@@ -1,0 +1,266 @@
+footer nav {
+  flex-wrap: wrap;
+  gap: 32px 56px;
+}
+
+code {
+  font: 400 0.9em var(--measure);
+  color: var(--words);
+}
+
+/* ---- The top bar: four pages, search, GitHub and Start. On a phone the pages fold into a menu. ---- */
+.links {
+  display: flex;
+  gap: 4px;
+  margin: 0 auto 0 32px;
+}
+.links a,
+.menu nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.links a[aria-current] {
+  color: var(--words);
+  box-shadow: inset 0 -2px 0 var(--touch);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gh,
+.menu summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--touch);
+  cursor: pointer;
+}
+.gh .icon,
+.menu .icon {
+  width: 24px;
+  height: 24px;
+}
+.menu {
+  display: none;
+}
+.menu summary {
+  list-style: none;
+  border: 1px solid var(--quiet);
+  border-radius: var(--corner);
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu nav {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  padding: 8px var(--gutter) 16px;
+  border-bottom: 1px solid var(--words);
+  background: var(--raised);
+}
+.menu nav a {
+  min-height: 48px;
+  padding: 0;
+  border-top: 1px solid var(--ground);
+  font-size: 18px;
+}
+.menu nav a:first-child {
+  border-top: 0;
+}
+
+/* ---- A page's opening words ---- */
+.page-head {
+  padding: 56px 0 40px;
+  border-bottom: 1px solid var(--raised);
+}
+.page-head h1 {
+  margin-top: 0;
+}
+.page-head .lede {
+  max-width: 60ch;
+  margin-top: 16px;
+}
+.step {
+  padding: 64px 0;
+  border-top: 1px solid var(--raised);
+}
+.page-head + .step {
+  border-top: 0;
+}
+.step h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.1;
+}
+.step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  border: 1px solid var(--words);
+  font: 500 20px / 1 var(--title);
+}
+.sub.wide {
+  max-width: 68ch;
+  margin-bottom: 28px;
+}
+.term .code {
+  line-height: 1.7;
+}
+.prompt {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-left: 2px solid var(--touch);
+  background: var(--raised);
+}
+.prompt .label {
+  display: block;
+  margin-bottom: 4px;
+}
+.cmd-line {
+  margin: 0 auto 24px;
+}
+.cmd {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid var(--quiet);
+  background: var(--ground);
+  font-size: 16px;
+}
+
+/* ---- (2) The stamp lands; (1) the smooth wheel needs no styles ---- */
+.stamp.works {
+  transition:
+    opacity 240ms ease-out,
+    scale 240ms ease-out,
+    rotate 240ms ease-out;
+}
+.stamp.works[data-landing="waiting"] {
+  opacity: 0;
+  scale: 1.4;
+  rotate: -12deg;
+}
+.btn {
+  transition:
+    filter 140ms ease-out,
+    transform 140ms ease-out;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp.works,
+  .btn {
+    transition: none;
+  }
+}
+
+/* ---- (6) The picture a link preview shows: 1200 by 630 ---- */
+.share {
+  width: 1200px;
+  height: 630px;
+  padding: 56px 72px 0;
+  overflow: hidden;
+  background-image:
+    linear-gradient(var(--raised) 1px, transparent 1px),
+    linear-gradient(90deg, var(--raised) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.share-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.share .wordmark {
+  font-size: 36px;
+}
+.share .tag {
+  min-height: 0;
+  padding: 8px;
+}
+.share .tag b {
+  font-size: 18px;
+}
+.share h1 {
+  margin-top: 40px;
+  font-size: 84px;
+  max-width: 900px;
+}
+.share-line {
+  margin-top: 20px;
+  color: var(--quiet);
+  font-size: 28px;
+}
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 44px;
+}
+.share .frame {
+  border-color: var(--words);
+  font-size: 18px;
+}
+
+@media (max-width: 1023px) {
+  .step {
+    padding: 48px 0;
+  }
+}
+@media (max-width: 719px) {
+  .links,
+  .gh {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .page-head {
+    padding: 32px 0 28px;
+  }
+  .page-head h1 {
+    font-size: 2.1rem;
+  }
+  .closing .actions {
+    flex-direction: column;
+  }
+  .checks tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .checks thead .when {
+    display: none;
+  }
+  .checks tbody th {
+    padding-bottom: 0;
+  }
+  .checks td.when {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 2px;
+    font-size: 16px;
+  }
+  .checks td.same {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+.menu:not([open]) nav {
+  display: none;
+}

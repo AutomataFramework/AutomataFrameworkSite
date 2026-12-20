@@ -1,0 +1,22 @@
+{
+  "packages/demo/package.json": "{\"name\":\"demo\",\"license\":\"MIT\",\"exports\":{\".\":{\"types\":\"./dist/index.d.ts\"}}}",
+  "packages/demo/src/index.ts": "export const value=1",
+  "packages/create-automata/package.json": "{\"name\":\"starter\",\"license\":\"MIT\",\"exports\":{}}",
+  "packages/create-automata/template/package.json": "{\"scripts\":{\"check\":\"automata check\"}}",
+  "packages/create-automata/template/.agents/skills/play/SKILL.md": "description: play a round",
+  "packages/create-automata/template/.mcp.json": "{}",
+  "packages/create-automata/template/AGENTS.md": "Start",
+  "packages/create-automata/template/messages/en.json": "{}",
+  "packages/create-automata/template/public/content/level.json": "{}",
+  "packages/create-automata/template/public/screens/hud.json": "{}",
+  "packages/create-automata/template/public/config/page.json": "{}",
+  "packages/shell/package.json": "{\"name\":\"shell\",\"license\":\"MIT\",\"exports\":{}}",
+  "packages/shell/messages/en.json": "{}",
+  "packages/tools/package.json": "{\"name\":\"tools\",\"license\":\"MIT\",\"exports\":{}}",
+  "packages/tools/src/features/commands/registry.ts": "tool: 'check_game'",
+  "docs/superpowers/features.md": "## Checks\n| Play |",
+  "playwright.config.ts": "chromium",
+  "examples/core/game-rules/public/automata.json": "{\"name\":\"Rules\",\"size\":[320,180]}",
+  "examples/core/game-rules/public/screens/hud.json": "{}",
+  "examples/core/game-rules/public/content/rules.json": "{}"
+}

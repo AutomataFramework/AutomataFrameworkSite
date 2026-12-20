@@ -1,6 +1,6 @@
 # Working in Site
 
-The Automata Framework website presents examples and the waitlist. It uses TypeScript, Vite, Cloudflare Pages, D1 and a mail worker.
+The Automata Framework website presents playable examples and a quick start. It uses TypeScript, Vite, Cloudflare Pages, D1 and a cleanup worker.
 
 ## Local verification
 

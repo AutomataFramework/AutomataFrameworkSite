@@ -41,6 +41,7 @@ describe('previewLink', () => {
 describe('commentBody', () => {
   test('gives the link first, in plain words, with the commit it was built from', () => {
     const body = commentBody('https://pr-67-x.ruken-beta.workers.dev', '1a2b3c4d5e6f')
+    expect(body).not.toMatch(/waitlist|form/i)
     expect(body.startsWith(marker)).toBe(true)
     expect(body).toContain(
       '**[Open the site for this pull request](https://pr-67-x.ruken-beta.workers.dev)**',
