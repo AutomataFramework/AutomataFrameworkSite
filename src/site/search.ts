@@ -15,7 +15,7 @@ export function searchIndex(routes: Route[]): Result[] {
       group.entries.map(({ name, line }) => ({
         kind: 'API',
         title: name,
-        detail: line,
+        detail: `@automataframework/${group.folder} · ${line}`,
         path: `/api/#${name.replaceAll(' ', '-')}`,
       })),
     ),

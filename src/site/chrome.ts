@@ -22,7 +22,7 @@ const LINKS = [
 ] as const
 
 export function searchButton(wide = false) {
-  return `<button hidden type="button" class="search-${wide ? 'wide' : 'open'}" data-search aria-label="Search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><span>${wide ? 'Search the docs, the API and the examples' : 'Search'}</span><kbd data-key></kbd></button>`
+  return `<button hidden type="button" class="search-${wide ? 'wide' : 'open'}" data-search${wide ? '' : ' aria-label="Search"'}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><span>${wide ? 'Search the docs, the API and the examples' : 'Search'}</span><kbd data-key></kbd></button>`
 }
 export function header(current: Route['current']) {
   const at = (name: string) => (current === name ? ' aria-current="page"' : '')

@@ -47,10 +47,12 @@ function enable(dialog: HTMLDialogElement) {
       results.append(empty)
     }
     select(0)
+    results.scrollTop = 0
     dialog.scrollTop = 0
   }
   const open = (button: HTMLButtonElement) => {
     if (dialog.open) return
+    dialog.returnValue = ''
     opener = button
     input.value = ''
     update()
@@ -60,9 +62,11 @@ function enable(dialog: HTMLDialogElement) {
   dialog.hidden = false
   close.hidden = false
   close.onclick = () => dialog.close()
-  dialog.onclose = () => opener.focus({ preventScroll: true })
+  dialog.onclose = () => {
+    if (dialog.returnValue !== 'navigate') opener.focus({ preventScroll: true })
+  }
   results.addEventListener('click', (event) => {
-    if (event.target instanceof Element && event.target.closest('a')) dialog.close()
+    if (event.target instanceof Element && event.target.closest('a')) dialog.close('navigate')
   })
   input.oninput = update
   dialog.onkeydown = (event) => {
@@ -87,7 +91,8 @@ function enable(dialog: HTMLDialogElement) {
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault()
-      open(primary)
+      if (dialog.open) dialog.close()
+      else open(primary)
     }
   })
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-search]')) {

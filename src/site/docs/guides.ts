@@ -7,7 +7,8 @@ export interface Section {
   items?: string[]
   panel?: string[]
 }
-type Guide = { title: string; slug: string; group: string; line: string } & (
+export const groups = ['Start', 'Coming from', 'How it works', 'Agents', 'Project'] as const
+type Guide = { title: string; slug: string; group: (typeof groups)[number]; line: string } & (
   | { state: 'soon' }
   | { state: 'written'; body: Section[] }
 )
@@ -24,29 +25,29 @@ export const guides: Guide[] = [
     title: 'Determinism & Replay',
     line: 'Why the same inputs always give the same game.',
     group: 'How it works',
-    slug: 'determinism-replay',
+    slug: 'determinism-and-replay',
     state: 'soon',
   },
   {
     title: 'Agent Rules & Skills',
     line: 'AGENTS.md, the four skills and the tools.',
     group: 'Agents',
-    slug: 'agent-rules-skills',
+    slug: 'agent-rules-and-skills',
     state: 'soon',
   },
   { title: 'FAQ', line: 'Short answers to common questions.', group: 'Project', slug: 'faq', state: 'soon' },
   {
     title: 'Mobile & Accessibility Shell',
     line: 'Touch, turning, safe areas and settings for everyone.',
-    group: 'Project',
-    slug: 'mobile-accessibility-shell',
+    group: 'How it works',
+    slug: 'mobile-and-accessibility-shell',
     state: 'soon',
   },
   {
     title: 'Capabilities & MIT License',
     line: 'What works, what is planned and what the licence covers.',
     group: 'Project',
-    slug: 'capabilities-mit-license',
+    slug: 'capabilities-and-mit-license',
     state: 'soon',
   },
   {

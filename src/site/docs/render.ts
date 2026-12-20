@@ -1,10 +1,9 @@
 import { head, searchButton, term } from '../chrome.ts'
 import { escapeText, icon } from '../icons.ts'
-import { guides, type written } from './guides.ts'
+import { groups, guides, type written } from './guides.ts'
 
 type Written = (typeof written)[number]
 function navigation(current?: Written) {
-  const groups = [...new Set(guides.map((entry) => entry.group))]
   return groups
     .map((group) => {
       const title = current ? `<p class="label">${group}</p>` : `<h2 class="label">${group}</h2>`
@@ -19,6 +18,7 @@ function navigation(current?: Written) {
       const links =
         guides
           .filter((entry) => entry.group === group)
+          .toSorted((a, b) => Number(a.slug === 'faq') - Number(b.slug === 'faq'))
           .map((entry) =>
             item(entry.title, entry.line, entry.state === 'written' ? `/docs/${entry.slug}/` : undefined),
           )
@@ -48,7 +48,7 @@ ${items?.length ? `<ul>${items.map((item) => `<li>${escapeText(item)}</li>`).joi
   )
   .join('')}
 <nav class="next" aria-label="Next page"><a class="card" href="/start/"><span class="label">Next</span><strong>Quick Start ${icon.arrow}</strong></a></nav></article>
-<nav class="toc" aria-label="On this page"><p class="label">On this page</p>${guide.body.map(({ id, short }) => (id ? `<a href="#${id}">${short}</a>` : '')).join('')}</nav></main>`
+<nav class="toc" aria-label="On this page"><p class="label">On this page</p>${guide.body.map(({ id, short }) => (id ? `<a href="#${id}">${escapeText(short ?? '')}</a>` : '')).join('')}</nav></main>`
 }
 export function guideText(guide: Written) {
   return [

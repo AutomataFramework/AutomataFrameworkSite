@@ -6,6 +6,16 @@ test('Search traps focus and restores each opener', async ({ page }) => {
   await page.goto('/docs/')
   const input = page.locator('#site-search')
   await expect(page.locator('.search-open')).toBeVisible()
+  await expect(page.locator('.search-wide')).toHaveAccessibleName(
+    /^Search the docs, the API and the examples/,
+  )
+  for (const key of ['Meta+k', 'Control+k']) {
+    await page.keyboard.press(key)
+    await expect(input).toBeFocused()
+    await page.keyboard.press(key)
+    await expect(page.locator('dialog')).toBeHidden()
+    await expect(page.locator('.search-open')).toBeFocused()
+  }
   for (const key of ['Meta+k', 'Control+k', 'click']) {
     if (key === 'click') await page.locator('.search-wide').click()
     else await page.keyboard.press(key)
@@ -44,6 +54,17 @@ test('Search finds pages, guides, examples and API names and opens the pick', as
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/record-and-replay\/$/)
+  await page.goto('/api/')
+  await page.locator('.search-open').click()
+  await input.fill('replayPlay')
+  await expect(page.locator('.results a').first()).toContainText('@automataframework/core')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/#replayPlay$/)
+  await expect(page.locator('#replayPlay')).toBeFocused()
+  await page.keyboard.press('Control+k')
+  await expect(input).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.search-open')).toBeFocused()
 })
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: SIZES[0] })
@@ -51,5 +72,10 @@ test.describe('touch', () => {
     await page.goto('/agents/')
     await page.locator('.search-open').click()
     await expect(page.locator('.search-foot')).toHaveCSS('display', 'none')
+    await page.setViewportSize({ width: 640, height: 360 })
+    await page.keyboard.press('ArrowUp')
+    await expect(page.locator('.results a').last()).toBeInViewport({ ratio: 0.99 })
+    await expect(page.locator('#site-search')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.search-top')).toBeInViewport({ ratio: 1 })
   })
 })
