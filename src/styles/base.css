@@ -67,7 +67,8 @@ a {
 
 /* ---- Top bar ---- */
 .top {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
   height: 64px;
   background: var(--ground);
@@ -176,10 +177,6 @@ h1 {
   margin-top: 16px;
 }
 
-.top {
-  position: sticky;
-  top: 0;
-}
 :focus,
 .files:has(#f-hud:focus-visible) [for="f-hud"],
 .files:has(#f-rules:focus-visible) [for="f-rules"] {

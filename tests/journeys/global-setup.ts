@@ -5,6 +5,9 @@ export default function seed() {
     ['migrations', 'apply', ...database],
     ['execute', ...database, '--file', 'tests/fixtures/waitlist-seed.sql'],
   ]) {
-    execFileSync('pnpm', ['exec', 'wrangler', 'd1', ...args], { stdio: 'inherit' })
+    execFileSync('pnpm', ['exec', 'wrangler', 'd1', ...args], {
+      stdio: ['ignore', 'inherit', 'inherit'],
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    })
   }
 }

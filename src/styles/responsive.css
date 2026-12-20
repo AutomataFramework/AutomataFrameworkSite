@@ -96,9 +96,11 @@
   .lede .long {
     display: none;
   }
-  .examples .actions,
-  .examples .actions .btn {
+  .examples .actions {
     width: 100%;
+  }
+  .examples .actions .btn {
+    flex: 1 1 220px;
   }
   .intro .heads .actions {
     display: none;

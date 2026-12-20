@@ -33,8 +33,10 @@ export function header(current: Route['current']) {
 </div></header>`
 }
 
-const column = (title: string, links: [string, string][]) =>
-  `<div><h3>${title}</h3>${links.map(([words, to]) => linkTo(to, words)).join('')}</div>`
+const column = (title: string, links: [string, string][]) => {
+  const items = links.map(([words, to]) => linkTo(to, words)).join('')
+  return items ? `<div><h3>${title}</h3>${items}</div>` : ''
+}
 export const footer = () => `<footer><div class="wrap">
   <div><a class="wordmark" href="/" aria-label="Automata Framework, home">automata</a><p>Automata Framework is free and MIT licensed.</p></div>
   <nav aria-label="More">

@@ -39,7 +39,12 @@ body.online .wrap {
 
 @media (max-width: 719px) and (orientation: portrait) {
   .examples [data-frame="picture"] iframe {
-    height: min(100svh, var(--sixteen-by-nine));
+    height: min(100vh, var(--sixteen-by-nine));
+  }
+  @supports (height: 100svh) {
+    .examples [data-frame="picture"] iframe {
+      height: min(100svh, var(--sixteen-by-nine));
+    }
   }
 }
 body:not(.online) .example-page:is(:has(.frame.pane), [data-example="wide-world"], .multiplayer) > .wrap {

@@ -592,8 +592,9 @@ The existing examples, multiplayer, hosting and not-found journeys stay, updated
 **Done when:**
 
 1. At 360 by 640, 640 by 360, 820 by 1180 and 1280 by 720, every home, example and Start board matches its approved
-   board within 8 px, apart from the named differences (the landscape lede, the phone frame, and links to pages of
-   later units). On `/start/` the Start button has `aria-current="page"`.
+   board within 8 px, apart from the named differences (the landscape lede, the phone frame, visible game actions
+   on small layouts, the real controls strip that adds 32 px on tablet, and links to pages of later units).
+   On `/start/` the Start button has `aria-current="page"`.
 2. On every page and size: no text under 4.5 to 1, no target under 44 px, no sideways scroll
    (`scrollWidth <= innerWidth`), nothing past the screen's edge. This is the mockups' `report.json` audit, run by
    the journeys on the real pages.
