@@ -98,3 +98,13 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | Every “Works today” on the home page names a proof that the proof page says holds | `tests/journeys/proof.journey.ts` | every “Works today” on the home page names a proof that the proof page says holds |
 | Llms.txt and llms-full.txt are plain text and link only to pages that are there | `tests/journeys/hosting.journey.ts` | llms.txt and llms-full.txt are plain text and link only to pages that are there |
 | Proof and API mark only the current destination in the bar and phone menu | `tests/journeys/nav.journey.ts` | Proof and API mark only the current destination in the bar and phone menu |
+
+## Agents, docs and search
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Agents lists starter skills and tools and opens the short map | `tests/journeys/agents.journey.ts` | Agents lists starter skills and tools and opens the short map |
+| Only written guides open and Overview links to its sections | `tests/journeys/docs.journey.ts` | Only written guides open and Overview links to its sections |
+| Search traps focus and restores each opener | `tests/journeys/search.journey.ts` | Search traps focus and restores each opener |
+| Search finds pages, guides, examples and API names and opens the pick | `tests/journeys/search.journey.ts` | Search finds pages, guides, examples and API names and opens the pick |
+| Touch search hides keyboard hints | `tests/journeys/search.journey.ts` | Touch search hides keyboard hints |

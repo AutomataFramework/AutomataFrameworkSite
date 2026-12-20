@@ -1,5 +1,7 @@
 import type { SiteFacts } from '../facts/site-facts.ts'
 import { API } from './api-list.ts'
+import { written } from './docs/guides.ts'
+import { guideText } from './docs/render.ts'
 import { ROUTES } from './routes.ts'
 
 function address(path: string) {
@@ -13,6 +15,11 @@ export function plainText(facts: SiteFacts) {
 
 ## Start
 - [Quick start](${address('/start/')}): Make a game with \`npm create automata my-game\`, change a file, and check it.
+
+## Docs
+- [Docs](${address('/docs/')})
+- [Agents and skills](${address('/agents/')})
+${written.map((guide) => `- [${guide.title}](${address(`/docs/${guide.slug}/`)}): ${guide.line}`).join('\n')}
 
 ## API reference
 ${API.map((group) => `- [@automataframework/${group.folder}](${address('/api/')}#${group.folder}): ${group.line}`).join('\n')}
@@ -31,5 +38,8 @@ ${group.line}
 
 ${group.entries.map((entry) => `- \`${entry.name}\`: ${entry.line}`).join('\n')}`,
   ).join('\n\n')
-  return { 'llms.txt': map, 'llms-full.txt': `${map}\n---\n\n${reference}\n` }
+  return {
+    'llms.txt': map,
+    'llms-full.txt': `${map}\n---\n\n${written.map(guideText).join('\n\n')}\n\n${reference}\n`,
+  }
 }

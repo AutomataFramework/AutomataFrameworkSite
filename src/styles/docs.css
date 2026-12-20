@@ -1,0 +1,196 @@
+.lede,
+.sub,
+.prose p,
+.prose li {
+  color: var(--quiet);
+}
+h1,
+h2,
+h3,
+h2.label,
+strong {
+  color: var(--words);
+}
+.cards.two {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 24px;
+}
+a.card strong,
+a.card b {
+  color: var(--touch);
+  font: 500 20px / 1.2 var(--title);
+}
+a.card b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font: 600 15px / 1 var(--label);
+}
+.hub {
+  padding-block: 40px 88px;
+}
+.hub section {
+  margin-top: 36px;
+}
+.hub h2 {
+  margin-bottom: 12px;
+}
+.skills li {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  align-items: baseline;
+  padding-block: 12px;
+  color: var(--quiet);
+  font-size: 16px;
+}
+.skills .head {
+  display: flex;
+}
+/* ---- A guide: the list of docs, the words, and what is on the page ---- */
+.doc {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 200px;
+  gap: 48px;
+  align-items: start;
+  padding-block: 40px 88px;
+}
+.side.fold {
+  display: none;
+}
+nav.side,
+.toc {
+  position: sticky;
+  top: 88px;
+  display: grid;
+}
+.side .label {
+  margin: 16px 0 4px;
+}
+.side .label:first-child {
+  margin-top: 0;
+}
+.side a,
+.toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-left: -12px;
+  color: var(--quiet);
+  font-size: 16px;
+  text-decoration: none;
+}
+.side a[aria-current] {
+  background: var(--raised);
+  color: var(--words);
+  font-weight: 500;
+}
+.toc .label {
+  margin-bottom: 4px;
+}
+.prose h1 {
+  margin-top: 0;
+}
+.prose .lede {
+  margin-top: 16px;
+}
+.prose h2 {
+  margin: 40px 0 12px;
+  font-size: 28px;
+  line-height: 1.15;
+  scroll-margin-top: 88px;
+}
+.prose p,
+.prose li {
+  max-width: 66ch;
+}
+.prose ul {
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+.prose .term {
+  margin: 16px 0;
+  box-shadow: 6px 6px 0 var(--raised);
+}
+.next {
+  margin-top: 48px;
+}
+.next .card {
+  max-width: 320px;
+}
+@media (max-width: 1023px) {
+  .doc {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .toc {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  .cards.two {
+    grid-template-columns: 1fr;
+  }
+  .doc {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 16px;
+  }
+  .side.wide-only {
+    display: none;
+  }
+  .side.fold {
+    display: block;
+  }
+  .side.fold[open] nav {
+    display: grid;
+    padding: 8px 0 0;
+  }
+  .side summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--quiet);
+    color: var(--touch);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .side summary::after {
+    content: "▾";
+  }
+  .skills li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+.hub .cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.card .soon-tag {
+  align-self: flex-start;
+}
+.side [aria-disabled] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--quiet);
+  font-size: 16px;
+}
+nav.side {
+  max-height: calc(100svh - 100px);
+  overflow: auto;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+.tools-table {
+  min-width: 620px;
+}
+
+.side.fold:not([open]) nav {
+  display: none;
+}

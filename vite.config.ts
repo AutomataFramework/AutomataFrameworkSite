@@ -8,8 +8,11 @@ import { ENGINES } from './src/site/engines.ts'
 import { plainText } from './src/site/llms.ts'
 import { ROUTES } from './src/site/routes.ts'
 
+import { searchIndex } from './src/site/search.ts'
+
 const facts = siteFacts(snapshot, ENGINES)
 const config: UserConfig = defineConfig({
+  define: { __SITE_SEARCH__: JSON.stringify(searchIndex(ROUTES)) },
   plugins: [
     {
       name: 'site',

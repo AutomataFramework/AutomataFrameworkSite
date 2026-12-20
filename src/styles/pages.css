@@ -60,6 +60,8 @@ code {
   display: none;
 }
 .menu nav {
+  max-height: calc(100svh - 64px);
+  overflow-y: auto;
   position: absolute;
   top: 100%;
   right: 0;

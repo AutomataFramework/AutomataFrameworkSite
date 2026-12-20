@@ -2,8 +2,9 @@ import { expect, test } from 'vitest'
 import { footer, header, linkTo } from '../../src/site/chrome.ts'
 
 test('only registered destinations appear in navigation', () => {
-  for (const path of ['/docs/', '/agents/']) expect(linkTo(path, 'Later')).toBe('')
-  for (const path of ['/api/', '/proof/']) expect(header(null)).toContain(`href="${path}"`)
+  for (const path of ['/unregistered/']) expect(linkTo(path, 'Later')).toBe('')
+  for (const path of ['/api/', '/proof/', '/agents/', '/docs/'])
+    expect(header(null)).toContain(`href="${path}"`)
   expect(header('start')).toContain('class="btn small" aria-current="page"')
 })
 
