@@ -1,6 +1,9 @@
 import { EXAMPLES } from '../examples/list.ts'
 import type { SiteFacts } from '../facts/site-facts.ts'
+import { written } from './docs/guides.ts'
+import { docs, guidePage } from './docs/render.ts'
 import { example, home } from './home.ts'
+import { agents } from './pages/agents.ts'
 import { api } from './pages/api.ts'
 import { proof } from './pages/proof.ts'
 import { start } from './pages/start.ts'
@@ -51,6 +54,24 @@ export const ROUTES: Route[] = [
   ),
   page('/proof/', 'Proof: Automata Framework', 'Numbers you can check.', proof, 'proof'),
   page('/api/', 'API reference: Automata Framework', 'Every name, by package.', api, 'api'),
+  page(
+    '/agents/',
+    'Agents and skills: Automata Framework',
+    'Rules, skills and tools for a coding agent.',
+    agents,
+    'agents',
+  ),
+  page('/docs/', 'Docs: Automata Framework', 'Short guides in plain words.', docs, 'docs'),
+  ...written.map((guide) => ({
+    ...page(
+      `/docs/${guide.slug}/`,
+      `${guide.title}: Automata Framework`,
+      guide.line,
+      () => guidePage(guide),
+      'docs',
+    ),
+    listed: { kind: 'Doc' as const, title: guide.title, detail: guide.line },
+  })),
   ...EXAMPLES.map(({ slug, name, line }) => ({
     ...page(
       `/examples/${slug}/`,

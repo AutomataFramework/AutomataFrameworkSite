@@ -16,6 +16,9 @@ test('every page is sent with its safety headers, each once', async ({ request }
     '/start/',
     '/proof/',
     '/api/',
+    '/agents/',
+    '/docs/',
+    '/docs/overview/',
     '/llms.txt',
     '/llms-full.txt',
     '/share.png',
@@ -63,7 +66,8 @@ test('llms.txt and llms-full.txt are plain text and link only to pages that are 
     expect(response.status()).toBe(200)
     expect(response.headers()['content-type']).toContain('text/plain')
     const text = await response.text()
-    expect(text).not.toMatch(/\/docs\/|Soon/)
+    expect(text).not.toContain('Soon')
+    expect(text).toContain('/docs/overview/')
     const addresses = text.match(/https?:\/\/[^\s)]+/g) ?? []
     expect(addresses.length).toBeGreaterThan(0)
     for (const address of addresses) {

@@ -33,40 +33,72 @@ test('every route has shared navigation, no signup, readable text and full targe
     ).toHaveCount(0)
     for (const size of [...SIZES, { width: 640, height: 360 }]) {
       await page.setViewportSize(size)
-      const audit = await page.evaluate(async () => {
-        await document.fonts.ready
-        const small: string[] = [],
-          past: string[] = [],
-          tones = new Set<string>()
-        for (const node of document.querySelectorAll<HTMLElement>('body *')) {
-          const rect = node.getBoundingClientRect()
-          if (!rect.width || !rect.height || node.closest('svg,script')) continue
-          if (node.matches('a,button,summary,label') && Math.min(rect.width, rect.height) < 43.99)
-            small.push(node.outerHTML.slice(0, 80))
-          const scroller = node.parentElement?.closest('.panel.scroll,.chips')
-          if (
-            !node.closest('.examples nav,.code,.online-windows') &&
-            !(scroller && getComputedStyle(scroller).overflowX === 'auto') &&
-            (rect.right > innerWidth + 1 || rect.left < -1)
-          )
-            past.push(node.outerHTML.slice(0, 80))
-          if (![...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()))
-            continue
-          let ground = 'rgba(0, 0, 0, 0)'
-          for (
-            let parent: HTMLElement | null = node;
-            parent && ground === 'rgba(0, 0, 0, 0)';
-            parent = parent.parentElement
-          )
-            ground = getComputedStyle(parent).backgroundColor
-          tones.add(`${getComputedStyle(node).color}|${ground}`)
+      const states =
+        route.path === '/docs/' ? ['page', 'search', ...(size.width < 720 ? ['menu'] : [])] : ['page']
+      for (const state of states) {
+        if (state === 'search') await page.locator('.search-open').click()
+        if (state === 'menu') await page.locator('.menu summary').click()
+        const audit = await page.evaluate(async () => {
+          await document.fonts.ready
+          const small: string[] = [],
+            past: string[] = [],
+            tones = new Set<string>()
+          for (const node of document.querySelectorAll<HTMLElement>('body *')) {
+            const rect = node.getBoundingClientRect()
+            const tone = node.matches('h1,h2,h3')
+              ? '--words'
+              : node.matches('.lede,.sub,.prose p:not(.kicker)')
+                ? '--quiet'
+                : null
+            if (tone) {
+              const style = getComputedStyle(node)
+              const expected = style.getPropertyValue(tone).trim()
+              const rgb = expected
+                .match(/[a-f0-9]{2}/gi)
+                ?.map((pair) => Number.parseInt(pair, 16))
+                .join(', ')
+              if (style.color !== `rgb(${rgb})`)
+                throw Error(`${node.outerHTML.slice(0, 80)} should use ${tone} but uses ${style.color}`)
+            }
+            if (!rect.width || !rect.height || node.closest('svg,script')) continue
+            if (node.matches('a,button,summary,label') && Math.min(rect.width, rect.height) < 43.99)
+              small.push(node.outerHTML.slice(0, 80))
+            const scroller = node.parentElement?.closest('.panel.scroll,.chips')
+            if (
+              !node.closest('.examples nav,.code,.online-windows') &&
+              !(scroller && getComputedStyle(scroller).overflowX === 'auto') &&
+              (rect.right > innerWidth + 1 || rect.left < -1)
+            )
+              past.push(node.outerHTML.slice(0, 80))
+            if (![...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()))
+              continue
+            let ground = 'rgba(0, 0, 0, 0)'
+            for (
+              let parent: HTMLElement | null = node;
+              parent && ground === 'rgba(0, 0, 0, 0)';
+              parent = parent.parentElement
+            )
+              ground = getComputedStyle(parent).backgroundColor
+            tones.add(`${getComputedStyle(node).color}|${ground}`)
+          }
+          return {
+            small,
+            past,
+            tones: [...tones],
+            overflow: document.documentElement.scrollWidth - innerWidth,
+          }
+        })
+        expect([audit.small, audit.past, audit.overflow], route.path + size.width + state).toEqual([
+          [],
+          [],
+          0,
+        ])
+        for (const tone of audit.tones) {
+          const [words = '', ground = ''] = tone.split('|')
+          expect(contrast(words, ground), tone).toBeGreaterThanOrEqual(4.5)
         }
-        return { small, past, tones: [...tones], overflow: document.documentElement.scrollWidth - innerWidth }
-      })
-      expect([audit.small, audit.past, audit.overflow], route.path + size.width).toEqual([[], [], 0])
-      for (const tone of audit.tones) {
-        const [words = '', ground = ''] = tone.split('|')
-        expect(contrast(words, ground), tone).toBeGreaterThanOrEqual(4.5)
+        if (state === 'search') await page.keyboard.press('Escape')
+        if (state === 'menu') await page.locator('.menu summary').click()
       }
     }
   }

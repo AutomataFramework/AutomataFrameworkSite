@@ -23,7 +23,7 @@ function rowOf(address: string): { editor: string; status: string } | undefined 
 test('privacy explains how to leave and that sign-ups have stopped', async ({ page }) => {
   await page.goto('/privacy/')
   await expect(page.getByText(/We no longer take new sign-ups/)).toBeVisible()
-  await expect(page.locator('h2')).toHaveText([
+  await expect(page.locator('main h2')).toHaveText([
     'Who we are',
     'What we keep',
     'Why',

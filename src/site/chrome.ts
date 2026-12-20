@@ -21,19 +21,30 @@ const LINKS = [
   ['proof', 'Proof', '/proof/'],
 ] as const
 
+export function searchButton(wide = false) {
+  return `<button hidden type="button" class="search-${wide ? 'wide' : 'open'}" data-search${wide ? '' : ' aria-label="Search"'}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><span>${wide ? 'Search the docs, the API and the examples' : 'Search'}</span><kbd data-key></kbd></button>`
+}
 export function header(current: Route['current']) {
   const at = (name: string) => (current === name ? ' aria-current="page"' : '')
   return `<header class="top"><div class="wrap bar">
   <a class="wordmark" href="/" aria-label="Automata Framework, home">automata</a>
   <nav class="links" aria-label="Site">${LINKS.map(([name, words, to]) => linkTo(to, words, at(name))).join('')}</nav>
   <div class="tools">
+    ${searchButton()}
     <a class="gh" href="${GH}/" aria-label="GitHub">${icon.github}</a>
     ${linkTo('/start/', 'Start', ` class="btn small"${at('start')}`)}
     <details class="menu"><summary aria-label="Menu">${icon.menu}</summary>
       <nav aria-label="All pages">${linkTo('/start/', 'Start', at('start'))}${LINKS.map(([name, words, to]) => linkTo(to, words, at(name))).join('')}<a href="${GH}/">GitHub</a></nav>
     </details>
   </div>
-</div></header>`
+</div></header>
+<dialog hidden class="search" aria-labelledby="search-title">
+  <div class="search-top"><h2 id="search-title">Find your way</h2><button hidden type="button" class="btn quiet small" data-search-close>Close</button></div>
+  <label class="label" for="site-search">Search pages, docs, the API and examples
+  <input role="combobox" aria-expanded="true" aria-controls="results" id="site-search" type="search" autocomplete="off" autofocus placeholder="Try replay or startGame" /></label>
+  <div class="results" id="results" role="listbox" aria-label="Results"></div>
+  <p class="search-foot"><kbd data-key></kbd><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+</dialog>`
 }
 
 const column = (title: string, links: [string, string][]) => {

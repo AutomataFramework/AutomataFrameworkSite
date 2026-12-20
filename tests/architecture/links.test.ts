@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, globSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build } from 'vite'
@@ -11,6 +11,7 @@ test('generated links resolve in a fresh build', async () => {
   const outDir = join(root, 'dist')
   try {
     await build({ logLevel: 'silent', build: { outDir } })
+    expect(globSync('**/*.md', { cwd: outDir })).toEqual([])
     for (const path of GENERATED_TEXT) expect(existsSync(join(outDir, path)), path).toBe(true)
   } finally {
     rmSync(root, { recursive: true, force: true })

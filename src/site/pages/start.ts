@@ -1,7 +1,7 @@
 import { head, linkTo, term } from '../chrome.ts'
 import { icon } from '../icons.ts'
 
-const more = (words: string, to: string) => linkTo(to, `${words} ${icon.arrow}`)
+const more = (words: string, to: string) => linkTo(to, `${words} ${icon.arrow}`, ' class="more"')
 const step = (
   n: string,
   title: string,

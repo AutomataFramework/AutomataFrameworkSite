@@ -16,7 +16,7 @@ footer nav {
 }
 footer h3 {
   margin-bottom: 4px;
-  color: var(--quiet);
+  color: var(--words);
   font: 600 13px / 1.4 var(--label);
   letter-spacing: 0.08em;
   text-transform: uppercase;

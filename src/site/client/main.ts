@@ -1,3 +1,4 @@
+import './search.ts'
 import { smooth } from './smooth.ts'
 import { stamps } from './stamps.ts'
 
