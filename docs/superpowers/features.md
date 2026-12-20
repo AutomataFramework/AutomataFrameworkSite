@@ -7,20 +7,12 @@ no row. A new journey gets a row in the pull request that adds its test.
 
 Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox; small phone, tablet and computer).
 
-## The home page
-
-| Journey | Test file | Test |
-| --- | --- | --- |
-| The page says what Automata Framework is, and that it is coming soon | `tests/journeys/home.journey.ts` | the page says what Automata Framework is, and that it is coming soon |
-| The keyboard reaches every link and field, with a ring you can see | `tests/journeys/home.journey.ts` | the keyboard reaches every link and field, with a ring you can see |
-| The font licences link opens the licence notices | `tests/journeys/home.journey.ts` | the font licences link opens the licence notices |
-
 ## The examples
 
 | Journey | Test file | Test |
 | --- | --- | --- |
-| The home page shows the examples above the waitlist, the first one running | `tests/journeys/examples.journey.ts` | the home page shows the examples above the waitlist, the first one running |
-| Picking an example opens its own page with it picked; "Put your name on the waitlist" goes back to the form, with room above it | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
+| The home page shows the examples above the numbers, the first one running | `tests/journeys/examples.journey.ts` | the home page shows the examples above the numbers, the first one running |
+| Picking an example opens its own page with it picked and offers Quick start | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
 | On the smallest phone, upright and sideways, the example's frame gives the game a box it can fill (360 px tall or more upright, the 212 px box sideways). Upright, the picked name and the start of another name are visible | `tests/journeys/examples.journey.ts` | the example's frame gives the game a box it can fill |
 | Change it live keeps the selected file name and the full line 7 error visible on phones, tablets and computers | `tests/journeys/examples.journey.ts` | Change it live shows the whole file name and mistake |
 | Breaking the newest save keeps the status visible. The Deluxe note appears in frames at least 498 px wide and over 500 px tall | `tests/journeys/examples.journey.ts` | One more episode shows the save status and the Deluxe note when it fits |
@@ -36,21 +28,7 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | Every example has its page and its share picture | `tests/journeys/examples.journey.ts` | every example page is there, and its share picture |
 | Every full-screen example address returns HTTP 200 | `tests/journeys/examples.journey.ts` | every example answers at its full-screen address |
 | The keyboard reaches every example, with a ring you can see | `tests/journeys/examples.journey.ts` | the keyboard reaches every example with a ring you can see |
-
-## The waitlist
-
-| Journey | Test file | Test |
-| --- | --- | --- |
-| The form asks for an email and the first editor, plainly, nothing too small or too faint | `tests/journeys/waitlist.journey.ts` | the form asks for an email and the first editor, plainly, with nothing too small or too faint |
-| Join, confirm from the email, and leave again | `tests/journeys/waitlist.journey.ts` | join, confirm from the email, and leave again |
-| Join with the keyboard alone, with a ring on every stop | `tests/journeys/waitlist.journey.ts` | join with the keyboard alone, with a ring you can see on every stop |
-| No pick, or "Not sure yet", joins with no editor | `tests/journeys/waitlist.journey.ts` | no pick, or "Not sure yet", joins with no editor |
-| An address the browser lets through but that cannot be one says what to fix | `tests/journeys/waitlist.journey.ts` | an address the browser lets through but that cannot be one says what to fix |
-| A mail app's one-click unsubscribe takes the address off the list | `tests/journeys/waitlist.journey.ts` | a mail app's one-click unsubscribe takes the address off the list, even from the first of two emails |
-| A bot that fills the hidden field stores nothing and is sent nothing | `tests/journeys/waitlist.journey.ts` | a filled hidden field stores nothing and sends nothing, and says the same as any other post |
-| The waitlist's pages carry the safety headers and keep their tokens to themselves | `tests/journeys/waitlist.journey.ts` | the waitlist's pages and answers carry the safety headers, and keep their tokens to themselves |
-| On a narrow phone you can still tap the privacy link as the title font loads | `tests/journeys/waitlist.journey.ts` | the privacy link stays under the pointer when the editor titles change font |
-| The privacy page says who keeps the email, what, why, where, for how long, and how to leave | `tests/journeys/waitlist.journey.ts` | the privacy page says who keeps the email, what, why, where, for how long, and how to leave |
+| Every game fills its phone frame with readable controls | `tests/journeys/examples.journey.ts` | the phone picture fills the game box before and during play |
 
 ## Hosting
 
@@ -61,3 +39,50 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | The licence notices of both fonts are served as plain text | `tests/journeys/hosting.journey.ts` | the licence notices of both fonts are served as plain text |
 | The build says which commit it was made from | `tests/journeys/hosting.journey.ts` | the build says which commit it was made from |
 | The live address serves this build | `tests/journeys/live.journey.ts` | the live address serves this build |
+
+## Home
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The home page shows the claim and sections in order | `tests/journeys/home.journey.ts` | the home page shows the claim and sections in order |
+| The numbers come from the facts | `tests/journeys/home.journey.ts` | the numbers come from the facts |
+| The keyboard reaches every link and control, with a ring you can see | `tests/journeys/home.journey.ts` | the keyboard reaches every link and control, with a ring you can see |
+| The font licences link opens the licence notices | `tests/journeys/home.journey.ts` | the font licences link opens the licence notices |
+
+## Motion
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The wheel eases 100 pixels until motion is reduced | `tests/journeys/motion.journey.ts` | the wheel eases 100 pixels until motion is reduced |
+| Anchors hand focus to the section below the bar and stamps land once | `tests/journeys/motion.journey.ts` | anchors hand focus to the section below the bar and stamps land once |
+| Every page works without scripts | `tests/journeys/motion.journey.ts` | every page works without scripts |
+
+## Nav
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Start opens from the bar, intro, closing and example | `tests/journeys/nav.journey.ts` | Start opens from the bar, intro, closing and example |
+| The phone menu opens Start and Examples and marks the current page | `tests/journeys/nav.journey.ts` | the phone menu opens Start and Examples and marks the current page |
+| Every route has shared navigation, no signup, readable text and full targets | `tests/journeys/nav.journey.ts` | every route has shared navigation, no signup, readable text and full targets |
+
+## Share
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| The share picture is 1200 by 630 and each page names one picture | `tests/journeys/share.journey.ts` | the share picture is 1200 by 630 and each page names one picture |
+
+## Start
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Four steps use real starter commands | `tests/journeys/start.journey.ts` | four steps use real starter commands |
+
+## Waitlist
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Privacy explains how to leave and that sign-ups have stopped | `tests/journeys/waitlist.journey.ts` | privacy explains how to leave and that sign-ups have stopped |
+| A confirm link still confirms, and an old one says it expired | `tests/journeys/waitlist.journey.ts` | a confirm link still confirms, and an old one says it expired |
+| A leave link removes the address | `tests/journeys/waitlist.journey.ts` | a leave link removes the address |
+| One-click unsubscribe removes the address | `tests/journeys/waitlist.journey.ts` | one-click unsubscribe removes the address |
+| The kept pages and redirects protect tokens | `tests/journeys/waitlist.journey.ts` | the kept pages and redirects protect tokens |

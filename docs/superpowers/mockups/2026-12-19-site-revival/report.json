@@ -1,0 +1,128 @@
+{
+  "index-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "index-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "example-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "example-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "start-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "start-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "api-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "api-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "agents-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "agents-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "docs-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "docs-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "docs-overview-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "docs-overview-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "proof-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "proof-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "index-tablet-820x1180": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "index-landscape-640x360": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "docs+search-computer-1280x720": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "index+search-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  },
+  "index+menu-phone-360x640": {
+    "lowContrast": [],
+    "smallTargets": [],
+    "sideways": 0,
+    "past": []
+  }
+}

@@ -1,9 +1,7 @@
 // The site's side of the waitlist: what each form post and page does, for the thin files in functions/ to call.
 import type { Context } from './env.ts'
 import { guarded, seeOther } from './headers.ts'
-import { confirmation } from './message.ts'
-import { limitsFrom } from './rules.ts'
-import { canConfirm, confirm, join, leave, unsent } from './store.ts'
+import { canConfirm, confirm, leave } from './store.ts'
 
 const field = (form: FormData, name: string): string => {
   const value = form.get(name)
@@ -16,32 +14,6 @@ const formOf = async (request: Request): Promise<FormData> => {
   } catch {
     return new FormData()
   }
-}
-
-export async function postJoin({ request, env }: Context, now: number): Promise<Response> {
-  const form = await formOf(request)
-  const result = await join(
-    env.DB,
-    now,
-    { email: field(form, 'email'), editor: field(form, 'editor'), trap: field(form, 'website') },
-    // Cloudflare sets this header itself at its edge, so a visitor cannot choose it.
-    { secret: env.WAITLIST_SECRET, ip: request.headers.get('CF-Connecting-IP') ?? '' },
-    limitsFrom(env),
-  )
-  if (result.kind === 'invalid') return seeOther('/waitlist/try-again/')
-  if (result.kind === 'busy') return seeOther('/waitlist/busy/')
-  if (result.kind === 'send') {
-    const origin = new URL(request.url).origin
-    try {
-      await env.MAILER.send(confirmation(result.email, origin, result.confirmToken, result.leaveToken))
-    } catch (error) {
-      // Let the person try again at once, rather than wait out the 10 minutes for an email that never left.
-      await unsent(env.DB, result.email)
-      console.error('The confirmation email did not send', error)
-      return seeOther('/waitlist/busy/')
-    }
-  }
-  return seeOther('/waitlist/check-email/')
 }
 
 export async function postConfirm({ request, env }: Context, now: number): Promise<Response> {

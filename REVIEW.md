@@ -35,7 +35,7 @@ Use the base branch guidance. Read the requested outcome and inspect the current
   For playable content target 60 fps and keep at least 30 fps.
 - Check the examples frame on a small phone, tablet and computer. Try scrolling from the controls strip,
   tabbing to offscreen names and entering and leaving full screen. Check enlarged text in both languages.
-- Verify waitlist journeys against local stand-ins. Keep submissions, addresses and mail out of previews and logs.
+- Verify existing confirmation and leave links with local seed data. Keep addresses and tokens out of previews and logs.
 - Check that PR edits rerun `commit-authors` independently and cannot replace a failed `gate`.
 - Verify all three browser projects run once on main with local services. Keep browser runs out of PR CI.
 - Keep `--disable-quic` scoped to Chromium Playwright options for concurrent cross-origin Worker loads; frame `100svh` bordered captures to include all four borders and check fractional container heights separately.

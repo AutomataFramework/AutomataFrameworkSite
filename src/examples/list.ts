@@ -14,6 +14,7 @@ const FILES = 'https://github.com/AutomataFramework/AutomataFrameworkExamples/tr
 
 export interface Example {
   /** Its address on the site, `/examples/<slug>/`, and its folder on the examples Worker. */
+  phoneFrame: 'picture' | 'tall'
   slug: string
   /** Its folder in the Examples repo, under `examples/`. */
   folder: string
@@ -35,18 +36,21 @@ export const GROUPS: Group[] = [
     label: 'Start here',
     examples: [
       {
+        phoneFrame: 'picture',
         slug: 'page-around-the-game',
         folder: 'core/page-around-the-game',
         name: 'The page around the game',
         line: 'Everything a player meets around a game: pick a language, then the menu, pause, settings and the sound mixer. Inside, three dots bounce.',
       },
       {
+        phoneFrame: 'picture',
         slug: 'open-a-window',
         folder: 'core/open-a-window',
         name: 'Open a window',
         line: 'The smallest game: a window that plays by itself. Three balls bounce and the seconds count up.',
       },
       {
+        phoneFrame: 'tall',
         slug: 'move-with-anything',
         folder: 'core/move-with-anything',
         name: 'Move with anything',
@@ -58,36 +62,42 @@ export const GROUPS: Group[] = [
     label: 'Menus and screens',
     examples: [
       {
+        phoneFrame: 'tall',
         slug: 'settings-for-everyone',
         folder: 'core/settings-for-everyone',
         name: 'Settings for everyone',
         line: 'Walk, jump and run, then make it yours: change any key, pick easier controls, colours for eyes that mix them up, and letters that are easier to read.',
       },
       {
+        phoneFrame: 'picture',
         slug: 'save-and-come-back',
         folder: 'core/save-and-come-back',
         name: 'Save and come back',
         line: 'Collect stars, then close the page and come back: the game kept your play. Keep a few saves of your own from pause.',
       },
       {
+        phoneFrame: 'picture',
         slug: 'music-and-sounds',
         folder: 'core/music-and-sounds',
         name: 'Music and sounds',
         line: 'Walk from the garden into the cave and hear the music change. Stars chime. Turn each kind of sound up or down in Sound.',
       },
       {
+        phoneFrame: 'picture',
         slug: 'say-hello',
         folder: 'core/say-hello',
         name: 'Say hello',
         line: 'Pick from six languages and every word changes, even in the middle of a game. Walk the square to collect the stars.',
       },
       {
+        phoneFrame: 'picture',
         slug: 'record-and-replay',
         folder: 'core/record-and-replay',
         name: 'Record and replay',
         line: 'Walk through three gates to the flag, then watch your round again: pause it, jump anywhere, or play it slow or fast.',
       },
       {
+        phoneFrame: 'tall',
         slug: 'change-it-live',
         folder: 'core/change-it-live',
         pane: true,
@@ -95,6 +105,7 @@ export const GROUPS: Group[] = [
         line: 'Pick a level from the list, or type in its file, and the game changes as you play. A mistake shows which line it is on.',
       },
       {
+        phoneFrame: 'tall',
         slug: 'one-more-episode',
         folder: 'core/one-more-episode',
         pane: true,
@@ -102,18 +113,21 @@ export const GROUPS: Group[] = [
         line: 'Play Morning, then Night, and your stars come with you. Switch editions to see what each one gets, or break a save and take the one before it.',
       },
       {
+        phoneFrame: 'tall',
         slug: 'wide-world',
         folder: 'core/wide-world',
         name: 'Wide world',
         line: 'The game fills whatever screen it gets. Turn your phone or stretch the window to see more of the world, and press Lines to see the part every screen shows.',
       },
       {
+        phoneFrame: 'picture',
         slug: 'game-rules',
         folder: 'core/game-rules',
         name: 'Game rules',
         line: 'Walk to the key, bell and gate to see which rule wins. Save after opening the gate, then load your save. Rules that run once won’t run again.',
       },
       {
+        phoneFrame: 'tall',
         slug: 'little-helpers',
         folder: 'core/little-helpers',
         name: 'Little helpers',
@@ -125,12 +139,14 @@ export const GROUPS: Group[] = [
     label: 'Multiplayer',
     examples: [
       {
+        phoneFrame: 'tall',
         slug: 'play-together',
         folder: 'core/play-together',
         name: 'Play together',
         line: 'Race to the golden star with up to three friends on one screen. The first to reach it scores a point.',
       },
       {
+        phoneFrame: 'tall',
         slug: 'play-online',
         folder: 'core/play-online',
         twoWindows: true,

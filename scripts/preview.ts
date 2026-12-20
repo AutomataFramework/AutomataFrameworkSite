@@ -3,8 +3,7 @@
 // the alias `pr-<number>`, and keeps one comment on the pull request with the link. The link stays the same on every
 // push and always shows the newest one. A merge to `main` deploys the Worker, so its own link shows `main`.
 //
-// Only the pages: the waitlist's functions, its database and the mailer are not part of a preview, so a sign-up there
-// goes nowhere and never touches real sign-ups.
+// Previews serve static pages without functions or a database.
 //
 //   node scripts/preview.ts link <log>       prints the link from wrangler's upload output, or fails
 //   node scripts/preview.ts comment          writes or updates the comment (GH_TOKEN, GITHUB_REPOSITORY, PR, SHA, LINK)
@@ -61,7 +60,7 @@ export function commentBody(link: string, sha: string): string {
     marker,
     headline(link),
     '',
-    `Built from \`${sha.slice(0, 7)}\`. The link stays the same and shows the newest push. The waitlist form does not send anything here.`,
+    `Built from \`${sha.slice(0, 7)}\`. The link stays the same and shows the newest push.`,
   ].join('\n')
 }
 

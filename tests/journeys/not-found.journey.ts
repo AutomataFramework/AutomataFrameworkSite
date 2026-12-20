@@ -20,11 +20,11 @@ for (const size of SIZES) {
 
       const home = page.getByRole('link', { name: 'Go to the home page', exact: true })
       expect(Math.round((await home.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
-      const { words, ground } = await colours(page, '.btn')
+      const { words, ground } = await colours(page, 'main .btn')
       expect(contrast(words, ground)).toBeGreaterThanOrEqual(4.5)
       await home.click()
       await expect(page).toHaveURL(/\/$/)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Coming soon.')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finish the game your agent started.')
       expect(trouble()).toEqual([])
     })
   })

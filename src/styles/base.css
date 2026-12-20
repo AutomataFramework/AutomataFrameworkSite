@@ -1,0 +1,200 @@
+:root {
+  color-scheme: dark;
+  --ground: #112f2c;
+  --raised: #1f3a33;
+  --words: #fbe6a0;
+  --quiet: #b5af7d;
+  --touch: #e2b540;
+  --mark: #da525d;
+  --title: "Fraunces Variable", Georgia, serif;
+  --label: "Onest Variable", system-ui, sans-serif;
+  --measure: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --corner: 2px;
+  --gutter: 24px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--words);
+  font: 400 18px / 1.5 var(--label);
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--title);
+  font-weight: 500;
+  text-wrap: balance;
+}
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+a {
+  color: var(--touch);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.label {
+  color: var(--quiet);
+  font: 600 13px / 1.4 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---- Top bar ---- */
+.top {
+  position: relative;
+  z-index: 10;
+  height: 64px;
+  background: var(--ground);
+  border-bottom: 1px solid var(--raised);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--words);
+  font: 600 24px / 1 var(--title);
+  text-decoration: none;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--corner);
+  background: var(--touch);
+  color: var(--ground);
+  font: 600 16px / 1 var(--label);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.quiet {
+  border: 1px solid var(--quiet);
+  background: transparent;
+  color: var(--words);
+}
+.btn.small {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+/* ---- The opening: two lines, then straight into the examples ---- */
+.intro {
+  position: relative;
+  padding: 36px 0 0;
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--raised) 1px, transparent 1px),
+    linear-gradient(90deg, var(--raised) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(#000, transparent);
+}
+.intro .heads {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 16px 56px;
+  align-items: end;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--quiet);
+  border-radius: var(--corner);
+  background: var(--ground);
+  font-size: 16px;
+  text-decoration: none;
+}
+.tag b {
+  padding: 3px 8px;
+  border: 1px solid var(--mark);
+  border-radius: var(--corner);
+  color: var(--words);
+  font: 600 13px / 1.2 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h1 {
+  margin-top: 16px;
+  font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+}
+.lede {
+  color: var(--quiet);
+  font-size: 19px;
+  text-wrap: pretty;
+}
+.intro .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+}
+:focus,
+.files:has(#f-hud:focus-visible) [for="f-hud"],
+.files:has(#f-rules:focus-visible) [for="f-rules"] {
+  outline: 3px solid var(--words);
+  outline-offset: 2px;
+}
+.examples nav a:focus-visible {
+  outline-offset: -3px;
+}
+.examples nav:focus-within {
+  mask-image: none;
+}
+.code.more-right {
+  mask-image: linear-gradient(to left, transparent, black 24px);
+}
+section[id] {
+  scroll-margin-top: 80px;
+}

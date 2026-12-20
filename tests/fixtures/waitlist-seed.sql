@@ -1,0 +1,26 @@
+DELETE FROM signups WHERE email IN (
+'chromium-confirm@example.test',
+'chromium-expired@example.test',
+'chromium-leave@example.test',
+'chromium-one-click@example.test',
+'webkit-confirm@example.test',
+'webkit-expired@example.test',
+'webkit-leave@example.test',
+'webkit-one-click@example.test',
+'firefox-confirm@example.test',
+'firefox-expired@example.test',
+'firefox-leave@example.test',
+'firefox-one-click@example.test');
+INSERT INTO signups (email,status,confirm_hash,confirm_expires,leave_hash,created_at,last_sent_at,joined_at) VALUES
+('chromium-confirm@example.test', 'waiting', '8ebbb281047e6200e9e7e3065ba82bb54ef8ab46a1644b4a967b3d816c890b79', unixepoch() * 1000 + 3600000, '86ae2323ed96a1a62890635f779349a7b6ed5bf28b789d0706708e47a7ba61b6', unixepoch() * 1000, unixepoch() * 1000, NULL),
+('chromium-expired@example.test', 'waiting', '4e9c8b379171c22aead48107a84d8c6d6c2acbdfbd0ffd0051ba2199539d7c6c', unixepoch() * 1000 - 3600000, 'de0819a147b4cd835db07509a041fc18918baa52d7f4115eee900452d1dea9bc', unixepoch() * 1000 - 86400000, unixepoch() * 1000 - 86400000, NULL),
+('chromium-leave@example.test', 'joined', NULL, NULL, '549b77ab0c4d44f62ab169b24f861efa51909168f52c8ded98194917bbb948ee', unixepoch() * 1000, unixepoch() * 1000, unixepoch() * 1000),
+('chromium-one-click@example.test', 'joined', NULL, NULL, '23e454eeee8611736d6b25369adcacc4a534e15a121e4e02048050ae0f80e7d7', unixepoch() * 1000, unixepoch() * 1000, unixepoch() * 1000),
+('webkit-confirm@example.test', 'waiting', 'da204bde08d2e6a0038d9d444a5ddbfec70a2ae225228b67410199810d7d33b2', unixepoch() * 1000 + 3600000, '577aa698d1599cc3d6c560e0e9ced3bb5093b26c93685a9c17c9dd9bbb01f041', unixepoch() * 1000, unixepoch() * 1000, NULL),
+('webkit-expired@example.test', 'waiting', '3fea2aac5ea0f926e744e80c60cd93a1844f20aeae0862d82059243564c7d2d2', unixepoch() * 1000 - 3600000, '8a6e6d86ef2625322bd495706a0f6cb51f331335712071d2265fa9fa6322c63d', unixepoch() * 1000 - 86400000, unixepoch() * 1000 - 86400000, NULL),
+('webkit-leave@example.test', 'joined', NULL, NULL, 'a28147adbf979af975279d858a36d5b174754420de74008c6d7190a56fe84213', unixepoch() * 1000, unixepoch() * 1000, unixepoch() * 1000),
+('webkit-one-click@example.test', 'joined', NULL, NULL, '4c122f5b1b8db35b4f07f24891a34bc00d9dbb6c5af0a515f041fc6deae5b1a3', unixepoch() * 1000, unixepoch() * 1000, unixepoch() * 1000),
+('firefox-confirm@example.test', 'waiting', '674628a241ce4ab59e5db4d0008eef9d369dd472f4992cd160c415e5a2531981', unixepoch() * 1000 + 3600000, '005def4df4df4cf20b8aa0c3aa3051cda9f2b00b6e328407c9daf5a36457a88e', unixepoch() * 1000, unixepoch() * 1000, NULL),
+('firefox-expired@example.test', 'waiting', 'c521f543f6ffc7cd2ad0fc8c9562bc74e28fb81212f8a84c96d032b24f16ba95', unixepoch() * 1000 - 3600000, '3e29ab39ec1c556de5616ae2378dfb1dccdcf88c7e3fc83fe22ccbf97a8764b1', unixepoch() * 1000 - 86400000, unixepoch() * 1000 - 86400000, NULL),
+('firefox-leave@example.test', 'joined', NULL, NULL, 'b25d005441b507c7a567412c004ebcf96f916fc7c60b882c1321833b254f17bd', unixepoch() * 1000, unixepoch() * 1000, unixepoch() * 1000),
+('firefox-one-click@example.test', 'joined', NULL, NULL, '5baf87817d1f97e1e8291fa7ff74505b07f7ccd3fe766cbb272d7e85b1e85a5d', unixepoch() * 1000, unixepoch() * 1000, unixepoch() * 1000);

@@ -1,6 +1,4 @@
-// The examples block (the owner's mockup; the owner moved the waitlist below it): above the waitlist, a list of examples
-// grouped as the roadmap groups them, and the picked one running in a frame with its name, one line, its address,
-// "Play full screen" and "See its files". Each example has its own page, /examples/<name>/, that opens with it picked.
+// The home page and individual examples share a playable block.
 // With scripts off: every pick is a link.
 import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { EXAMPLES, EXAMPLES_HOST, GROUPS, playAddress } from '../../src/examples/list.ts'
@@ -59,12 +57,7 @@ const stripFor = (width: number): number => (width >= 720 ? 64 : 96)
 /** The shell hides the strip when the game's box would be shorter than this with it. */
 const smallestGame = 120
 
-/**
- * How tall the example's frame is (step 10c, criterion 20). The game fills whatever box it gets, so the frame no longer
- * holds a fixed 16 by 9 game. On a phone (the page's narrow layout) it is as tall as the bar, a 16 by 9 game and the
- * strip, or 80% of the screen's height, whichever is more. On a tablet or a computer it is the bar, the 16 by 9 game
- * and the strip, as before. It is never taller than the screen.
- */
+// Tall layouts and sideways phones reserve at least 80% of the screen. Picture layouts use the game ratio.
 function frameHeight(width: number, screen: number, phone: boolean): number {
   const sixteenByNine = (width * 9) / 16 + exampleBar + stripFor(width)
   const wanted = phone ? Math.max(sixteenByNine, screen * 0.8) : sixteenByNine
@@ -79,14 +72,22 @@ async function frameFits(page: Page): Promise<{ width: number; height: number }>
   const inside = await page
     .locator('#examples iframe')
     .evaluate((frame) => ({ width: frame.clientWidth, height: frame.clientHeight }))
-  const column = await page.locator('#examples .picked .above').boundingBox()
+  const column = await page.locator('#examples .picked .frame').boundingBox()
+  const picture = (await page.locator('[data-frame=picture]').count()) > 0
   expect(
     Math.abs(inside.width + 2 - (column?.width ?? 0)),
     'the example is as wide as its column',
   ).toBeLessThanOrEqual(1)
   const screen = page.viewportSize()?.height ?? 0
   expect(
-    Math.abs(inside.height - frameHeight(inside.width, screen, narrow(page))),
+    Math.abs(
+      inside.height -
+        frameHeight(
+          inside.width,
+          screen,
+          narrow(page) && (!picture || (page.viewportSize()?.width ?? 0) > screen),
+        ),
+    ),
     `the frame's height at ${inside.width} wide on a ${screen} px tall screen`,
   ).toBeLessThanOrEqual(2)
   const game = inside.height - exampleBar - stripFor(inside.width)
@@ -94,7 +95,7 @@ async function frameFits(page: Page): Promise<{ width: number; height: number }>
   return { width: inside.width, height: game }
 }
 
-const narrow = (page: Page): boolean => (page.viewportSize()?.width ?? 0) <= 700
+const narrow = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 720
 
 // Firefox can report the new URL and title before the stylesheet has laid out the page.
 async function waitForLayout(page: Page): Promise<void> {
@@ -138,10 +139,10 @@ for (const size of SIZES) {
       const example = await realExample(page, '/')
       await expect(example.getByRole('button', { name: /^(Click|Tap) to try$/ })).toBeVisible()
       await page.keyboard.press('Tab')
-      await expect(page.getByRole('link', { name: 'Automata Framework, home' })).toBeFocused()
+      await expect(page.locator('header .wordmark')).toBeFocused()
     })
 
-    test('the home page shows the examples above the waitlist, the first one running', async ({ page }) => {
+    test('the home page shows the examples above the numbers, the first one running', async ({ page }) => {
       const trouble = watchForTrouble(page)
       await page.goto('/')
       await showsPicked(page, EXAMPLES[0]?.slug ?? '', 2)
@@ -149,16 +150,15 @@ for (const size of SIZES) {
       await expect(page.locator('#examples .picked')).toHaveCSS('user-select', 'none')
       await expect(page.locator('#examples .title')).toHaveCSS('user-select', 'none')
       await expect(page.locator('#examples .line')).toHaveCSS('user-select', 'none')
-      await expect(page.locator('#join')).not.toHaveCSS('user-select', 'none')
-      await expect(page.locator('#join input[type="email"]')).not.toHaveCSS('user-select', 'none')
-      const join = await page.locator('#join').boundingBox()
+      await expect(page.locator('.numbers')).not.toHaveCSS('user-select', 'none')
+      const numbers = await page.locator('.numbers').boundingBox()
       const block = await page.locator('#examples').boundingBox()
-      expect(join?.y ?? 0, 'the waitlist starts below the examples').toBeGreaterThanOrEqual(
-        (block?.y ?? 0) + (block?.height ?? 0),
+      expect(Math.round(numbers?.y ?? 0)).toBeGreaterThanOrEqual(
+        Math.round((block?.y ?? 0) + (block?.height ?? 0)),
       )
-      await expect(page.getByRole('link', { name: 'Put your name on the waitlist' })).toHaveAttribute(
+      await expect(page.getByRole('link', { name: 'Start with one command' })).toHaveAttribute(
         'href',
-        '/#join',
+        '/start/',
       )
 
       // Wide: the list on the left of the example. Narrow: the names in one row right above it.
@@ -219,14 +219,9 @@ for (const size of SIZES) {
         `https://automataframework.com/examples/${last.slug}.png`,
       )
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
-      // The way back: the waitlist on the home page.
-      await page.getByRole('link', { name: 'Put your name on the waitlist' }).click()
-      await expect(page).toHaveURL(/\/#join$/)
-      await waitForLayout(page)
-      // It lands with room above "Be first in line.", not flush against the top of the screen.
-      await expect(page.getByRole('heading', { name: 'Be first in line.' })).toBeInViewport()
-      const landed = await page.getByRole('heading', { name: 'Be first in line.' }).boundingBox()
-      expect(landed?.y ?? 0, 'room above the waitlist heading').toBeGreaterThanOrEqual(32)
+      await page.getByRole('link', { name: 'Start with one command' }).click()
+      await expect(page).toHaveURL(/\/start\/$/)
+      await expect(page.locator('h1')).toHaveText('From nothing to a game you can change.')
       expect(trouble()).toEqual([])
     })
   })
@@ -238,7 +233,7 @@ const SMALLEST = [
     name: 'smallest phone upright',
     width: 360,
     height: 640,
-    game: (box: { height: number }) => box.height >= 360,
+    game: (box: { height: number }) => Math.abs(box.height - (326 * 9) / 16) < 2,
   },
   // Sideways the frame is the whole screen and the game gets the 212 px box the framework fits its controls in.
   {
@@ -271,7 +266,7 @@ for (const size of SMALLEST) {
 
 // Viewport width and height, then the frame's client width, height with a pane and height without one.
 const FRAME_SIZES = [
-  [360, 640, 310, 594, 512],
+  [360, 640, 310, 640, 512],
   [390, 844, 340, 675, 675],
   [640, 360, 590, 360, 360],
   [820, 1180, 522, 714, 442],
@@ -608,9 +603,95 @@ test('the keyboard reaches every example with a ring you can see', async ({ page
   const first = page.getByRole('navigation', { name: 'Pick an example' }).getByRole('link').first()
   await first.focus()
   for (const example of EXAMPLES) {
-    const row = page.getByRole('link', { name: example.name, exact: true })
+    const row = page.locator('#examples nav').getByRole('link', { name: example.name, exact: true })
     await expect(row).toBeFocused()
     expect(await row.evaluate((link) => getComputedStyle(link).outlineStyle)).toBe('solid')
     await page.keyboard.press('Tab')
   }
 })
+
+async function pictureFits(frame: FrameLocator) {
+  const box = frame.locator('[data-automata="box"]')
+  await expect
+    .poll(() =>
+      box.evaluate((element) => {
+        const area = element.getBoundingClientRect()
+        const canvases = [...element.querySelectorAll('canvas')].map((canvas) =>
+          canvas.getBoundingClientRect(),
+        )
+        return (
+          Math.abs(area.width - innerWidth) <= 2 &&
+          canvases.some(
+            (canvas) =>
+              Math.abs(canvas.width - area.width) <= 2 &&
+              Math.abs(canvas.top - area.top) <= 8 &&
+              Math.abs(canvas.bottom - area.bottom) <= 8,
+          )
+        )
+      }),
+    )
+    .toBe(true)
+  const small = await box.evaluate((element) =>
+    [...element.querySelectorAll('*')]
+      .filter(
+        (node) =>
+          node.getBoundingClientRect().width &&
+          [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()) &&
+          parseFloat(getComputedStyle(node).fontSize) < 12,
+      )
+      .map((node) => node.textContent),
+  )
+  expect(small).toEqual([])
+}
+for (const { slug } of EXAMPLES) {
+  test.describe(slug, () => {
+    test.use({ viewport: { width: 360, height: 640 }, hasTouch: true })
+    test('the phone picture fills the game box before and during play', async ({ page }) => {
+      test.setTimeout(60000)
+      await page.unroute(`${EXAMPLES_HOST}/**`)
+      await page.goto(`/examples/${slug}/`)
+      const frame = page.frameLocator('#examples iframe').first()
+      const button = (name: RegExp) => frame.getByRole('button', { name })
+      const enter = button(/^(Tap|Click) to try$/)
+      await expect(enter).toBeVisible({ timeout: 15000 })
+      await pictureFits(frame)
+      await enter.tap()
+      const pause = button(/^Pause$/)
+      const action = button(/^(Go on|OK|Play upright anyway|New game|Play|Single player)$/)
+      for (let step = 0; step < 6; step++) {
+        await expect(action.or(pause).first()).toBeVisible({ timeout: 12000 })
+        if ((await pause.isVisible()) && !(await action.first().isVisible())) break
+        if (await button(/^(New game|Play|Single player)$/).isVisible()) {
+          await expect
+            .poll(() =>
+              frame.locator('[data-automata="box"] button:visible').evaluateAll((nodes) =>
+                nodes
+                  .filter((node) => {
+                    const rect = node.getBoundingClientRect()
+                    const bounds = node.closest('[data-automata="box"]')?.getBoundingClientRect()
+                    return (
+                      !bounds ||
+                      rect.bottom > bounds.bottom + 1 ||
+                      rect.top < bounds.top - 1 ||
+                      rect.left < bounds.left - 1 ||
+                      rect.right > bounds.right + 1
+                    )
+                  })
+                  .map((node) => node.textContent),
+              ),
+            )
+            .toEqual([])
+        }
+        await action.first().tap()
+      }
+      await expect(pause).toBeVisible()
+      await pictureFits(frame)
+      const hint = frame
+        .locator('.slide[aria-current=true] .line')
+        .filter({ hasText: 'Use the buttons on the screen' })
+        .first()
+      if (await hint.isVisible())
+        expect(await hint.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+    })
+  })
+}

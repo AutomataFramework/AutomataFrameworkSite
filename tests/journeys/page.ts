@@ -24,9 +24,9 @@ export const test: typeof base = base.extend<{ examplesStandIn: undefined }>({
 
 /** Small phone, tablet and computer (the device matrix). */
 export const SIZES = [
-  { name: 'small phone', width: 390, height: 844 },
+  { name: 'small phone', width: 360, height: 640 },
   { name: 'tablet', width: 820, height: 1180 },
-  { name: 'computer', width: 1440, height: 900 },
+  { name: 'computer', width: 1280, height: 720 },
 ] as const
 
 /**

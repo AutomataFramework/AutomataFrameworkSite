@@ -5,7 +5,7 @@ import { EXAMPLES, EXAMPLES_HOST } from '../../src/examples/list.ts'
 
 // One policy on every page, so no host has to take one off to put another on (Cloudflare's edge sent both on `/` when
 // a rule tried). Frames come only from the examples' one address, the only thing any page frames.
-const POLICY = `default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src ${EXAMPLES_HOST}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
+const POLICY = `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src ${EXAMPLES_HOST}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
 
 test('every page is sent with its safety headers, each once', async ({ request }) => {
   const pages = [
@@ -13,6 +13,8 @@ test('every page is sent with its safety headers, each once', async ({ request }
     ...EXAMPLES.map((example) => `/examples/${example.slug}/`),
     '/no-such-page',
     '/privacy/',
+    '/start/',
+    '/share.png',
     '/licences.txt',
   ]
   for (const address of pages) {
