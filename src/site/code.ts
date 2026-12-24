@@ -1,6 +1,6 @@
 import { escapeText, icon } from './icons.ts'
 
-export type Language = 'term' | 'prompt' | 'json'
+export type Language = 'term' | 'listing' | 'prompt' | 'json'
 
 export const commandText = (words: string) =>
   escapeText(words).replace(/\bmy-game\b|(?:-- )?--2d\b/g, '<span class="nowrap">$&</span>')

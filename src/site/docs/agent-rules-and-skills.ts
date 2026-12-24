@@ -26,8 +26,14 @@ export const agents: Section[] = [
       `After npm install, an agent can use .mcp.json to find the ${facts.mcpTools.length} tools. Match the command on the left to the MCP name on the right.`,
       'Ask before deleting files, adding packages or sharing the game. The link tool makes the whole folder public.',
     ],
-    panelTitle: 'Starter commands and MCP names',
-    panel: tools.map((one) => `${command(one.command).padEnd(20)} ${mcpTool(one.tool)}`),
+    blocks: [
+      {
+        kind: 'panel',
+        title: 'Starter commands and MCP names',
+        language: 'listing',
+        lines: tools.map((one) => `${command(one.command).padEnd(20)} ${mcpTool(one.tool)}`),
+      },
+    ],
   },
   {
     id: 'restore',

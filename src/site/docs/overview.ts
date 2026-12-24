@@ -14,15 +14,21 @@ export const overview: Section[] = [
     paragraphs: [
       'A game is a folder of small files with plain names. One file lists the rest, so nothing loads by surprise.',
     ],
-    panelTitle: 'my-game/',
-    panel: [
-      'public/automata.json   # every file the game loads',
-      'public/config/         # controls and the page around',
-      'public/screens/        # menus, their flow, the HUD',
-      'public/content/        # levels and the game’s data',
-      'messages/              # words, one file a language',
-      'src/                   # code: things and rules',
-      'AGENTS.md              # the guide your AI reads first',
+    blocks: [
+      {
+        kind: 'panel',
+        title: 'my-game/',
+        language: 'listing',
+        lines: [
+          'public/automata.json   # every file the game loads',
+          'public/config/         # controls and the page around',
+          'public/screens/        # menus, their flow, the HUD',
+          'public/content/        # levels and the game’s data',
+          'messages/              # words, one file a language',
+          'src/                   # code: things and rules',
+          'AGENTS.md              # the guide your AI reads first',
+        ],
+      },
     ],
   },
   {

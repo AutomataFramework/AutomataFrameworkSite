@@ -1,5 +1,5 @@
 import type { SiteFacts } from '../../facts/site-facts.ts'
-import { code, tabs, term } from '../code.ts'
+import { code, panel, tabs } from '../code.ts'
 import { type IconName, icon } from '../icons.ts'
 import { bandHead, eyebrow, more, startAndPlay, ticks } from '../parts.ts'
 import { CHANGE, PREVIEW_NOTE, yardLine } from '../starter.ts'
@@ -100,6 +100,10 @@ function kit(facts: SiteFacts) {
     if (!facts.commands.includes(command) || !facts.mcpTools.includes(tool))
       throw Error(`Unknown tool ${command} / ${tool}`)
   const count = NUMBERS[tools.length] ?? tools.length
+  const rows = [
+    '# name               what it does',
+    ...tools.map(({ tool, plain }) => `  ${tool.padEnd(18)} ${plain}`),
+  ]
   return `<section class="band" id="kit" aria-labelledby="kit-title"><div class="wrap">
   ${bandHead(
     'kit-title',
@@ -114,7 +118,7 @@ function kit(facts: SiteFacts) {
       <p class="layers-note">The last one puts your game on a public web link. Your AI is told to ask you first.</p>
       <p class="layers-note">The guide also points to ${facts.skills.length} short how-to notes in <code>.agents/skills/</code>, and <code>.mcp.json</code> tells your AI where the tools are. ${PREVIEW_NOTE}</p>
       <p class="layers-note">It can read about this kit too. <a href="/llms.txt"><code>llms.txt</code></a> is a short map of this site, and <a href="/llms-full.txt"><code>llms-full.txt</code></a> has every guide on one page.</p></div>
-    ${term(`The ${String(count).toLowerCase()} tools`, ['# name               what it does', ...tools.map(({ tool, plain }) => `  ${tool.padEnd(18)} ${plain}`)])}
+    ${panel(`The ${String(count).toLowerCase()} tools`, code(rows.join('\n'), 'listing'))}
   </div>
 </div></section>`
 }

@@ -29,7 +29,13 @@ export const capabilities: Section[] = [
       'Every package below is MIT. You can use, copy, change and distribute the software and its documentation. You can sell copies and grant others permission to use them.',
       'Include the copyright and permission notices with copies or substantial portions of the software. The licence gives no warranty.',
     ],
-    panelTitle: 'Licences from package.json',
-    panel: facts.packages.map((pkg) => `${pkg.name.padEnd(32)} ${pkg.license}`),
+    blocks: [
+      {
+        kind: 'panel',
+        title: 'Licences from package.json',
+        language: 'listing',
+        lines: facts.packages.map((pkg) => `${pkg.name.padEnd(32)} ${pkg.license}`),
+      },
+    ],
   },
 ]

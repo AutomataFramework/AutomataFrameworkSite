@@ -29,6 +29,7 @@ test('Search traps focus and restores each opener', async ({ page }) => {
     else await page.keyboard.press(key)
     const keyHint = await page.evaluate(() => (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'))
     await expect(page.locator('.search-foot [data-key]')).toHaveText(keyHint)
+    await expect(page.locator('.search-foot')).toContainText(`${keyHint} to search`)
     await expect(page.locator('.search-foot')).toBeVisible()
     await expect(input).toBeFocused()
     await page.keyboard.press('Tab')

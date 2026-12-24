@@ -56,6 +56,15 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | Start free stays in view on a landscape phone and tablet | `tests/journeys/home.journey.ts` | a primary action fits above the fold in landscape |
 | The font licences link opens the licence notices | `tests/journeys/home.journey.ts` | the font licences link opens the licence notices |
 
+## Responsive layout
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Read every tab on Home and How AI Uses It and see the active art style on a phone | `tests/journeys/layout.journey.ts` | phone tabs stay in view and the selected look sits inside its track |
+| Scroll sideways to read file descriptions and tool names without losing row alignment | `tests/journeys/layout.journey.ts` | wide listings keep their columns and signal more text to the right |
+| Scroll to the end of the edit in Step 03 and see the fade disappear | `tests/journeys/layout.journey.ts` | the quick start fades a clipped edit after the fonts load |
+| Find Play now, Copy remix prompt and Source together on a tablet | `tests/journeys/layout.journey.ts` | tablet gallery actions share one row on every card |
+
 ## Motion
 
 | Journey | Test file | Test |

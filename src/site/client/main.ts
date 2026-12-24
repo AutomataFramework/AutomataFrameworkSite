@@ -21,4 +21,5 @@ for (const panel of document.querySelectorAll('.code, .scroll, .packages')) {
   panel.addEventListener('scroll', update)
   new ResizeObserver(update).observe(panel)
   update()
+  void document.fonts.ready.then(update)
 }

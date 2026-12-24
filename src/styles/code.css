@@ -37,7 +37,7 @@
 .doc .tab-root {
   container-type: inline-size;
 }
-.doc .tab-root .win-bar {
+.tab-root .win-bar {
   flex-wrap: wrap;
 }
 @container (max-width: 520px) {
@@ -103,6 +103,9 @@
 }
 .code[data-lang="prompt"] {
   font-size: 14.5px;
+}
+.code[data-lang="listing"] {
+  white-space: pre;
 }
 .code[data-lang="prompt"],
 .doc .code[data-lang="term"] {

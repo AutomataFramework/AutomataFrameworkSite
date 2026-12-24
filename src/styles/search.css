@@ -97,6 +97,7 @@ dialog.search label {
 .search-foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 20px;
   margin-top: 12px;
   padding-top: 12px;

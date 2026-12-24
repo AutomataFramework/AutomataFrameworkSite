@@ -61,7 +61,7 @@ export function header(route: Pick<Route, 'path' | 'current'>) {
   <label class="label" for="site-search">Search pages, guides, demos and the API
   <input role="combobox" aria-expanded="true" aria-controls="results" id="site-search" type="search" autocomplete="off" autofocus placeholder="Try replay or startGame" /></label>
   <div class="results" id="results" role="listbox" aria-label="Results"></div>
-  <p class="search-foot"><kbd data-key></kbd><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+  <p class="search-foot"><span><kbd data-key></kbd> to search</span><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
 </dialog>`
 }
 
