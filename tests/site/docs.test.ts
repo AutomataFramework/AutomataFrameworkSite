@@ -1,35 +1,69 @@
+import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { api, command, mcpTool } from '../../src/site/docs/checked.ts'
 import { written } from '../../src/site/docs/guides.ts'
-import { docs, guideText } from '../../src/site/docs/render.ts'
+import { docs, FIRST, guideText } from '../../src/site/docs/render.ts'
+import { guideList } from '../../src/site/docs/sidebar.ts'
 import { plainText } from '../../src/site/llms.ts'
-import { facts } from '../architecture/pages.ts'
+import { facts, pages } from '../architecture/pages.ts'
 
-test('five inert guide cards follow the board groups', () => {
-  const cards = [...docs().matchAll(/<div class="card" aria-disabled="true">(.*?)<\/div>/g)]
-  expect(cards.map((card) => card[1]?.split('</strong>')[0]?.slice(8).replace('&amp;', '&'))).toEqual([
-    'From Unity',
-    'From Godot',
-    'From Unreal',
-    'From GameMaker',
-    'From Web',
+/** One group of the guide list, as [words, address] pairs. A plan has no address. */
+function groupOf(html: string, name: string) {
+  const group = html.match(new RegExp(`<summary>${name}<.*?</details>`, 's'))?.[0] ?? ''
+  return [...group.matchAll(/<li><(?:a href="([^"]+)"[^>]*|span)>([^<]+)/g)].map(([, to, words]) => [
+    words,
+    to,
   ])
-  for (const [card] of cards) {
-    expect(card).toContain('>Soon<')
-    expect(card).not.toMatch(/<a |<button|tabindex/)
+}
+const list = guideList(FIRST, '/docs/', '0.0.1')
+
+test('the five guides for other engines are plain text marked Soon', () => {
+  expect(groupOf(list, 'Coming from another engine')).toEqual([
+    ['From Unity', undefined],
+    ['From Godot', undefined],
+    ['From Unreal', undefined],
+    ['From GameMaker', undefined],
+    ['From Web', undefined],
+  ])
+  for (const [line] of list.matchAll(/<li><span>[\s\S]*?<\/li>/g)) {
+    expect(line).toMatch(/class="soon">(Soon|next)</)
+    expect(line).not.toMatch(/<a |<button|tabindex/)
   }
   expect(plainText(facts)['llms-full.txt']).toContain('What a game is made of')
+})
+
+test('the first link under "How it\'s built" is its overview, and no group repeats its own name', () => {
+  expect(groupOf(list, "How it's built")[0]).toEqual(['Overview', '/architecture/'])
+  for (const [, name = ''] of list.matchAll(/<summary>([^<]+)</g))
+    expect(groupOf(list, name).map(([words]) => words)).not.toContain(name)
+})
+
+test('the guide list reaches every written guide, Quick start, Proof and the API', () => {
+  for (const path of [
+    '/docs/',
+    '/start/',
+    '/proof/',
+    '/api/',
+    ...written.map(({ slug }) => `/docs/${slug}/`),
+  ])
+    expect(list).toContain(`href="${path}"`)
+  expect(list.match(/aria-current="page"/g)).toHaveLength(1)
+})
+
+test('each guide links to the file it is written in', () => {
+  for (const { route, html } of pages.filter(({ route }) => route.path.startsWith('/docs/'))) {
+    const file = html.match(/blob\/main\/(src\/site\/docs\/[^"]+)/)?.[1] ?? ''
+    expect(existsSync(file), route.path).toBe(true)
+  }
+  expect(docs(facts)).toContain('<h1>Make your first game.</h1>')
 })
 
 test.each([
   ['Determinism & Replay', ['recordPlay', 'replayPlay', 'hashState', ...facts.frameworkEngines]],
   ['Agent Rules & Skills', [...facts.skills.map((skill) => skill.name), ...facts.mcpTools, 'check -- --fix']],
-  ['FAQ', ['Being built', 'Firefox', 'Framework on GitHub']],
-  ['Mobile & Accessibility Shell', ['touchStick', `${facts.languages.length} languages`, 'contrast']],
-  [
-    'Capabilities & MIT License',
-    ['Being built', 'GPL-3.0-or-later', ...facts.packages.map((pkg) => pkg.name)],
-  ],
+  ['FAQ', ['Firefox', 'GitHub']],
+  ['Phone controls and the settings menu', ['touchStick', `${facts.languages.length} languages`, 'contrast']],
+  ['Capabilities & MIT License', ['MIT', ...facts.packages.map((pkg) => pkg.name)]],
 ] as const)('%s has a page and readable text in the reference', (title, words) => {
   const guide = written.find((entry) => entry.title === title)
   if (!guide) throw Error(`Missing guide: ${title}`)

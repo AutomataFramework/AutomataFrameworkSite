@@ -11,8 +11,8 @@ test('public text contains no local paths, retired names or outside repositories
     ...pages.map((page) => page.html),
     ...files.map((path) =>
       readFileSync(path, 'utf8')
-        .replace('github.com/undercasetype/Fraunces', '')
-        .replace('github.com/simpals/onest', ''),
+        .replace('github.com/googlefonts/zen-kakugothic', '')
+        .replace('github.com/SorkinType/SplineSansMono', ''),
     ),
   ]) {
     expect(namesHidden(text)).toBe(false)

@@ -1,66 +1,128 @@
-import { head, searchButton, term } from '../chrome.ts'
-import { escapeText, icon } from '../icons.ts'
-import { groups, guides, written } from './guides.ts'
+import type { SiteFacts } from '../../facts/site-facts.ts'
+import { code, copyButton, panel, tabs } from '../code.ts'
+import { escapeText, GH, icon } from '../icons.ts'
+import { previewVersion } from '../starter.ts'
+import { firstGame } from './first-game.ts'
+import { type Block, type Page, type Section, written } from './guides.ts'
+import { guideList } from './sidebar.ts'
 
-type Written = (typeof written)[number]
-function navigation(current?: Written) {
-  return groups
-    .map((group) => {
-      const title = current ? `<p class="label">${group}</p>` : `<h2 class="label">${group}</h2>`
-      function item(name: string, line: string, path?: string) {
-        const label = escapeText(name)
-        const content = current ? label : `<strong>${label}</strong><span>${escapeText(line)}</span>`
-        const style = current ? '' : ' class="card"'
-        return path
-          ? `<a${style} href="${path}"${current?.title === name ? ' aria-current="page"' : ''}>${content}</a>`
-          : `<div${style} aria-disabled="true">${content}<span class="soon-tag">Soon</span></div>`
-      }
-      const links =
-        guides
-          .filter((entry) => entry.group === group)
-          .toSorted((a, b) => Number(a.slug === 'faq') - Number(b.slug === 'faq'))
-          .map((entry) =>
-            item(entry.title, entry.line, entry.state === 'written' ? `/docs/${entry.slug}/` : undefined),
-          )
-          .join('') +
-        (group === 'Start' ? item('Quick Start', 'Make a game, change a file, check it.', '/start/') : '')
-      return current ? title + links : `<section>${title}<div class="cards">${links}</div></section>`
-    })
-    .join('')
+export const FIRST: Page = {
+  title: 'Make your first game',
+  slug: 'first-game',
+  group: 'Get started',
+  line: "You'll have a small game running in about five minutes. Your AI does the typing.",
+  body: firstGame,
 }
-export function docs() {
-  return `<main>${head('Docs', 'Read your way in.', 'Short guides in plain words. <span data-shortcut hidden>Press <span data-key></span> anywhere to search them, the API and the examples.</span>')}
-<div class="wrap hub">${searchButton(true)}${navigation()}</div></main>`
+
+/** The older guides name their parts, and the first page lists its blocks. Both read as one list of blocks here. */
+const blocksOf = ({ paragraphs = [], panel, panelTitle, items, blocks = [] }: Section): Block[] => [
+  ...paragraphs.map((words) => ({ kind: 'words' as const, words })),
+  ...(panel ? [{ kind: 'panel' as const, title: panelTitle, lines: panel }] : []),
+  ...(items ? [{ kind: 'list' as const, items }] : []),
+  ...blocks,
+]
+
+function html(block: Block): string {
+  switch (block.kind) {
+    case 'words':
+      return `<p class="words">${escapeText(block.words)}</p>`
+    case 'list':
+      return `<ul class="list">${block.items.map((item) => `<li>${escapeText(item)}</li>`).join('')}</ul>`
+    case 'panel':
+      return panel(block.title, code(block.lines.join('\n'), block.language), block.copied)
+    case 'note':
+      return `<div class="note">${icon(block.mark)}<div><b>${block.title}</b><p>${escapeText(block.words)}</p></div></div>`
+    case 'links':
+      return `<div class="next">${block.links.map(({ small, words, to }) => `<a href="${to}"><small>${small}</small><b>${escapeText(words)}</b></a>`).join('')}</div>`
+    case 'tabs': {
+      const { picks, labels } = tabs(
+        block.name,
+        block.tabs.map((tab) => tab.title),
+      )
+      const buttons = block.tabs.map((tab, at) =>
+        copyButton(tab.copied, 'Copy', `copy pane pane-${at + 1}`, tab.copyLabel),
+      )
+      const panes = block.tabs.map(
+        (tab, at) =>
+          `<div class="pane pane-${at + 1}">${code(tab.lines.join('\n'), tab.language ?? 'term')}</div>`,
+      )
+      return `<div class="block dark tab-root" role="group" aria-label="${block.label}">${picks}<div class="win-bar">${labels}${buttons.join('')}</div>${panes.join('')}</div>`
+    }
+  }
 }
-export function guidePage(guide: Written) {
-  const next = written[written.indexOf(guide) + 1]
-  const links = navigation(guide)
-  return `<main class="wrap doc">
-<nav class="side wide-only" aria-label="Docs">${links}</nav>
-<details class="side fold"><summary>All docs</summary><nav aria-label="Docs">${links}</nav></details>
-<article class="prose"><p class="kicker label">Docs · ${guide.group}</p><h1>${escapeText(guide.title)}</h1>
-${guide.body
-  .map(
-    ({ id, title, paragraphs, panel, panelTitle, items }) => `
-${title ? `<h2 id="${id}">${escapeText(title)}</h2>` : ''}
-${paragraphs.map((words) => `<p${title ? '' : ' class="lede"'}>${escapeText(words)}</p>`).join('')}
-${panel ? term(panelTitle ?? 'my-game/', panel) : ''}
-${items?.length ? `<ul>${items.map((item) => `<li>${escapeText(item)}</li>`).join('')}</ul>` : ''}`,
-  )
-  .join('')}
-<nav class="next" aria-label="Next page"><a class="card" href="${next ? `/docs/${next.slug}/` : '/start/'}"><span class="label">Next</span><strong>${escapeText(next?.title ?? 'Quick Start')} ${icon.arrow}</strong></a></nav></article>
-<nav class="toc" aria-label="On this page"><p class="label">On this page</p>${guide.body.map(({ id, short }) => (id ? `<a href="#${id}">${escapeText(short ?? '')}</a>` : '')).join('')}</nav></main>`
+
+const fence = (lines: string[]) => ['```', ...lines, '```'].join('\n')
+function text(block: Block): string {
+  switch (block.kind) {
+    case 'words':
+      return block.words
+    case 'list':
+      return block.items.map((item) => `- ${item}`).join('\n')
+    case 'panel':
+      return `${block.title}\n\n${fence(block.lines)}`
+    case 'note':
+      return `**${block.title}** ${block.words}`
+    case 'links':
+      return block.links.map(({ words, to }) => `- [${words}](https://automataframework.com${to})`).join('\n')
+    case 'tabs':
+      return block.tabs.map((tab) => `${tab.title}\n\n${fence(tab.lines)}`).join('\n\n')
+  }
 }
-export function guideText(guide: Written) {
-  return [
+
+/** The page as Markdown, for the copy button and `llms-full.txt`. */
+export const guideText = (guide: Page) =>
+  [
     `## ${guide.title}`,
-    ...guide.body.flatMap(({ title, paragraphs, panel, panelTitle, items }) => [
-      title,
-      ...paragraphs,
-      panel && [panelTitle ?? 'my-game/', ...panel].join('\n'),
-      items?.map((item) => `- ${item}`).join('\n'),
+    ...(guide === FIRST ? [guide.line] : []),
+    ...guide.body.flatMap((section) => [
+      ...(section.title ? [`### ${section.title}`] : []),
+      ...blocksOf(section).map(text),
     ]),
-  ]
-    .filter(Boolean)
-    .join('\n\n')
+  ].join('\n\n')
+
+function layout(facts: SiteFacts, guide: Page, path: string, tags: string[], after = '') {
+  const version = previewVersion(facts)
+  const title = escapeText(guide.title)
+  const list = guideList(guide, path, version)
+  const [opening, ...rest] = guide.body
+  const lede = opening?.title === undefined ? (opening?.paragraphs?.join(' ') ?? '') : guide.line
+  const sections = opening?.title === undefined ? rest : guide.body
+  const headings = sections.flatMap(({ id, title, short }) => (id ? [{ id, short: short ?? title }] : []))
+  return `<details class="docs-bar"><summary>${icon('book')}<span>${guide.group}</span>${icon('next')}<b>${title}</b>${icon('next', 'drop')}</summary>${list}</details>
+<div class="docs">${list}
+<main class="doc"><article class="doc-in">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Guides</a>/<span>${guide.group}</span>/<span>${title}</span></nav>
+  <h1>${title}${guide === FIRST ? '.' : ''}</h1>
+  <p class="lede">${escapeText(lede)}</p>
+  <div class="meta"><span class="tag dot">Preview ${version}</span>${tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div>
+  ${sections
+    .map(
+      (section, at) =>
+        `<h2 id="${section.id}"><span class="no">${String(at + 1).padStart(2, '0')}</span>${escapeText(section.title ?? '')}</h2>${blocksOf(section).map(html).join('\n')}`,
+    )
+    .join('\n')}${after}
+</article></main>
+<aside class="toc" aria-label="On this page">
+  <h2>ON THIS PAGE</h2>
+  <ol>${headings.map(({ id, short }) => `<li><a href="#${id}">${escapeText(short ?? '')}</a></li>`).join('')}</ol>
+  <h2>FOR YOUR AI</h2>
+  <div class="acts">${copyButton(guideText(guide), 'Copy as Markdown', 'first')}
+    <a href="/llms.txt">${icon('file')}Open llms.txt</a>
+    <a href="${GH}/AutomataFrameworkSite/blob/main/src/site/docs/${guide.slug}.ts">${icon('edit')}Edit this page</a></div>
+  <p class="hint">Every guide is also plain text your AI can read. <code>llms.txt</code> lists them all.</p>
+</aside></div>`
+}
+
+export const docs = (facts: SiteFacts) => layout(facts, FIRST, '/docs/', ['Node 24+', 'About 5 min'])
+
+export function guidePage(facts: SiteFacts, guide: (typeof written)[number]) {
+  const next = written[written.indexOf(guide) + 1]
+  const to = next ? `/docs/${next.slug}/` : '/start/'
+  return layout(
+    facts,
+    guide,
+    `/docs/${guide.slug}/`,
+    [],
+    `<nav class="next" aria-label="Next page"><a href="${to}"><small>Next</small><b>${escapeText(next?.title ?? 'Quick start, by hand')}</b></a></nav>`,
+  )
 }

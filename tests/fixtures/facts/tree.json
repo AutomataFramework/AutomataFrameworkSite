@@ -7,16 +7,16 @@
   "packages/create-automata/template/.mcp.json": "{}",
   "packages/create-automata/template/AGENTS.md": "Start",
   "packages/create-automata/template/messages/en.json": "{}",
-  "packages/create-automata/template/public/content/level.json": "{}",
+  "packages/create-automata/template/public/content/yard.json": "{\"objects\":[{\"id\":\"coin\",\"position2D\":{\"x\":1,\"y\":2}}]}",
+  "packages/create-automata/template-3d/.agents/skills/build/SKILL.md": "description: build a piece",
+  "packages/sample/package.json": "{\"private\":true,\"dependencies\":{\"demo\":\"workspace:*\"}}",
   "packages/create-automata/template/public/screens/hud.json": "{}",
   "packages/create-automata/template/public/config/page.json": "{}",
   "packages/shell/package.json": "{\"name\":\"shell\",\"license\":\"MIT\",\"exports\":{}}",
   "packages/shell/messages/en.json": "{}",
   "packages/tools/package.json": "{\"name\":\"tools\",\"license\":\"MIT\",\"exports\":{}}",
-  "packages/tools/src/features/commands/registry.ts": "tool: 'check_game'",
+  "packages/tools/src/commands/builtins.ts": "tool: 'check_game'",
   "docs/superpowers/features.md": "## Checks\n| Play |",
   "playwright.config.ts": "chromium",
-  "examples/core/game-rules/public/automata.json": "{\"name\":\"Rules\",\"size\":[320,180]}",
-  "examples/core/game-rules/public/screens/hud.json": "{}",
-  "examples/core/game-rules/public/content/rules.json": "{}"
+  "examples/core/game-rules/public/automata.json": "{\"name\":\"Rules\",\"size\":[320,180]}"
 }

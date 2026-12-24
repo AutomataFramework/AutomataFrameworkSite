@@ -15,12 +15,12 @@ importers:
       '@biomejs/biome':
         specifier: 2.5.15
         version: 2.5.15
-      '@fontsource-variable/fraunces':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/onest':
+      '@fontsource/spline-sans-mono':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource/zen-kaku-gothic-new':
+        specifier: 5.3.2
+        version: 5.3.2
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
@@ -326,11 +326,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/fraunces@5.3.0':
-    resolution: {integrity: sha512-9BYGySn4AHEJdgp9Z28tQ3X+laJMEOITXkQarZXeloWQZDq5oOvXJ3kDA8c7MGIfpogIaZfjrQBqmda8POOCKA==}
+  '@fontsource/spline-sans-mono@5.3.1':
+    resolution: {integrity: sha512-kGJcjGXhQKNucQFak0HWIxjFynoc6dRHb9TOzzSdRYdOXsH3/dWxGnLQHk+iobY1VL1g4gezux6tpyIOBn8g3w==}
 
-  '@fontsource-variable/onest@5.3.1':
-    resolution: {integrity: sha512-xaaw6G4HDB2/RczsWLD/2bnib4ykmQlTlBUN3GOEOiyErilZukQWVJG95h9zwAy0i8KY+QzDa+COPfqhI72Acw==}
+  '@fontsource/zen-kaku-gothic-new@5.3.2':
+    resolution: {integrity: sha512-D4UUDvElaDcuuMmVooVkwfYOOsEl56T/W2DG7hj0YhM8telEXJVULVIzAg3ZEMkTHfN4QOVEvfrn47GOeSsmpQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1630,9 +1630,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.1':
     optional: true
 
-  '@fontsource-variable/fraunces@5.3.0': {}
+  '@fontsource/spline-sans-mono@5.3.1': {}
 
-  '@fontsource-variable/onest@5.3.1': {}
+  '@fontsource/zen-kaku-gothic-new@5.3.2': {}
 
   '@img/colour@1.1.0': {}
 

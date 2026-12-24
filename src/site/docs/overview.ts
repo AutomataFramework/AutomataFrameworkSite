@@ -4,24 +4,31 @@ import type { Section } from './guides.ts'
 export const overview: Section[] = [
   {
     paragraphs: [
-      'Automata Framework is a small, agent-first framework for web games. It is a preview, so formats may change.',
+      'A game made with Automata is a folder of small files, so you and your AI can change one part and leave the rest alone. It is a preview, so formats may change.',
     ],
   },
   {
     id: 'made-of',
-    title: 'What a game is made of',
-    short: 'What a game is made of',
+    title: 'The files in a game folder',
+    short: 'The files',
     paragraphs: [
       'A game is a folder of small files with plain names. One file lists the rest, so nothing loads by surprise.',
     ],
-    panel: [
-      'public/automata.json   # every file the game loads',
-      'public/config/         # controls and the page around',
-      'public/screens/        # menus, their flow, the HUD',
-      'public/content/        # levels and the game’s data',
-      'messages/              # words, one file a language',
-      'src/                   # code: things and rules',
-      'AGENTS.md              # your rules for helpers',
+    blocks: [
+      {
+        kind: 'panel',
+        title: 'my-game/',
+        language: 'listing',
+        lines: [
+          'public/automata.json   # every file the game loads',
+          'public/config/         # controls and the page around',
+          'public/screens/        # menus, their flow, the HUD',
+          'public/content/        # levels and the game’s data',
+          'messages/              # words, one file a language',
+          'src/                   # code: things and rules',
+          'AGENTS.md              # the guide your AI reads first',
+        ],
+      },
     ],
   },
   {
@@ -44,7 +51,6 @@ export const overview: Section[] = [
     id: 'built-in',
     title: 'What comes built in',
     short: 'What comes built in',
-    paragraphs: [],
     items: [
       'Saves, menus, pause and settings.',
       'Touch, gamepad, keyboard and mouse, with buttons a player can change.',
@@ -60,7 +66,7 @@ export const overview: Section[] = [
     title: 'Where it stands',
     short: 'Where it stands',
     paragraphs: [
-      'Work is on the core game systems now. The 2D packages are available, with further 2D work on hold. Being built — browser editors and support for 3D games.',
+      'You can make and share a 2D game today. The 3D starter works in the repository, and its packages are not on npm yet. Automata Studio, a desktop app for editing the same files, is being built.',
     ],
   },
 ]

@@ -7,18 +7,19 @@ no row. A new journey gets a row in the pull request that adds its test.
 
 Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox; small phone, tablet and computer).
 
-## The examples
+## The demos
 
 | Journey | Test file | Test |
 | --- | --- | --- |
-| The home page shows the examples above the numbers, the first one running | `tests/journeys/examples.journey.ts` | the home page shows the examples above the numbers, the first one running |
-| Picking an example opens its own page with it picked and offers Quick start | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
+| The gallery lists every demo, filters them by kind, finds one by name and opens it | `tests/journeys/examples.journey.ts` | the gallery plays, filters and finds every demo |
+| A demo's page shows it playing beside the names of the others, with big targets and readable words | `tests/journeys/examples.journey.ts` | a demo page shows its demo beside the names of the others |
+| Picking an example opens its own page with it picked and offers Get Started | `tests/journeys/examples.journey.ts` | picking an example opens its own page, with it picked |
 | On the smallest phone, upright and sideways, the example's frame gives the game a box it can fill (360 px tall or more upright, the 212 px box sideways). Upright, the picked name and the start of another name are visible | `tests/journeys/examples.journey.ts` | the example's frame gives the game a box it can fill |
 | Change it live keeps the selected file name and the full line 7 error visible on phones, tablets and computers | `tests/journeys/examples.journey.ts` | Change it live shows the whole file name and mistake |
 | Breaking the newest save keeps the status visible. The Deluxe note appears in frames at least 498 px wide and over 500 px tall | `tests/journeys/examples.journey.ts` | One more episode shows the save status and the Deluxe note when it fits |
 | Wide world keeps the original frame dimensions at the same eight screen sizes | `tests/journeys/examples.journey.ts` | Wide world keeps its original frame size without a pane |
 | Wide world, played for real in its frame, fills the game box the frame gives it, on every size | `tests/journeys/examples.journey.ts` | Wide world fills the game box its frame gives it |
-| The first Tab on the home page reaches the wordmark with the real example ready to try | `tests/journeys/examples.journey.ts` | the first Tab reaches the wordmark after the real example loads |
+| The first Tab on a demo page reaches the wordmark with the real example ready to try | `tests/journeys/examples.journey.ts` | the first Tab reaches the wordmark after the real example loads |
 | On the smallest phone, upright and sideways, dragging up on Wide world's top bar or controls strip scrolls the page | `tests/journeys/examples.journey.ts` | swiping up on the top bar or controls strip scrolls the page |
 | In both phone orientations, dragging up on the game itself leaves the page in place | `tests/journeys/examples.journey.ts` | swiping up on the game leaves the page still |
 | On the smallest upright phone, Wide world shows "Use the buttons on the screen" without clipping | `tests/journeys/examples.journey.ts` | the whole touch hint fits in the 310 px frame during play |
@@ -45,25 +46,41 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | Journey | Test file | Test |
 | --- | --- | --- |
 | The home page shows the claim and sections in order | `tests/journeys/home.journey.ts` | the home page shows the claim and sections in order |
-| The numbers come from the facts | `tests/journeys/home.journey.ts` | the numbers come from the facts |
+| The home page offers four real demos and the count of the rest | `tests/journeys/home.journey.ts` | the home page offers four real demos and the count of the rest |
+| One request reads as three steps, by mouse and by keyboard | `tests/journeys/home.journey.ts` | one request reads as three steps, by mouse and by keyboard |
+| The art style switch redraws the picture, which also turns with the arrow keys or a drag | `tests/journeys/home.journey.ts` | the art style switch redraws the picture, and the picture turns with the keys |
+| The prompt copies whole, with the command that works | `tests/journeys/home.journey.ts` | the prompt copies whole, with the command that works |
 | The keyboard reaches every link and control, with a ring you can see | `tests/journeys/home.journey.ts` | the keyboard reaches every link and control, with a ring you can see |
+| The hero canvas has a visible focus ring on every side | `tests/journeys/home.journey.ts` | the hero focus ring clears every clipping ancestor |
+| File paths leave room for editor names at intermediate widths | `tests/journeys/home.journey.ts` | file paths and editor names never overlap on tablets or landscape phones |
+| Start free stays in view on a landscape phone and tablet | `tests/journeys/home.journey.ts` | a primary action fits above the fold in landscape |
 | The font licences link opens the licence notices | `tests/journeys/home.journey.ts` | the font licences link opens the licence notices |
+
+## Responsive layout
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Read every tab on Home and How AI Uses It and see the active art style on a phone | `tests/journeys/layout.journey.ts` | phone tabs stay in view and the selected look sits inside its track |
+| Scroll sideways to read file descriptions and tool names without losing row alignment | `tests/journeys/layout.journey.ts` | wide listings keep their columns and signal more text to the right |
+| Scroll to the end of the edit in Step 03 and see the fade disappear | `tests/journeys/layout.journey.ts` | the quick start fades a clipped edit after the fonts load |
+| Find Play now, Copy remix prompt and Source together on a tablet | `tests/journeys/layout.journey.ts` | tablet gallery actions share one row on every card |
 
 ## Motion
 
 | Journey | Test file | Test |
 | --- | --- | --- |
 | The wheel eases 100 pixels until motion is reduced | `tests/journeys/motion.journey.ts` | the wheel eases 100 pixels until motion is reduced |
-| Anchors hand focus to the section below the bar and stamps land once | `tests/journeys/motion.journey.ts` | anchors hand focus to the section below the bar and stamps land once |
+| Anchors hand focus to the section below the bar, and Back returns | `tests/journeys/motion.journey.ts` | anchors hand focus to the section below the bar, and Back returns |
+| Stamps land once, and are plain when motion is reduced | `tests/journeys/motion.journey.ts` | stamps land once, and are plain when motion is reduced |
 | Every page works without scripts | `tests/journeys/motion.journey.ts` | every page works without scripts |
 
 ## Nav
 
 | Journey | Test file | Test |
 | --- | --- | --- |
-| Start opens from the bar, intro, closing and example | `tests/journeys/nav.journey.ts` | Start opens from the bar, intro, closing and example |
-| The phone menu opens Start and Examples and marks the current page | `tests/journeys/nav.journey.ts` | the phone menu opens Start and Examples and marks the current page |
-| Every route has shared navigation, no signup, readable text and full targets | `tests/journeys/nav.journey.ts` | every route has shared navigation, no signup, readable text and full targets |
+| Start free opens Get Started from the bar, the hero, the closing and a demo | `tests/journeys/nav.journey.ts` | Start free opens Get Started from the bar, the hero, the closing and a demo |
+| The phone menu opens every page, marks the current one and closes | `tests/journeys/nav.journey.ts` | the phone menu opens every page, marks the current one and closes |
+| Every route has shared navigation, no signup, readable text and full targets, on phones, tablets and computers | `tests/journeys/nav.journey.ts` | every route has shared navigation, no signup, readable text and full targets |
 
 ## Share
 
@@ -75,7 +92,7 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 
 | Journey | Test file | Test |
 | --- | --- | --- |
-| Four steps use real starter commands | `tests/journeys/start.journey.ts` | four steps use real starter commands |
+| Five steps use real starter commands | `tests/journeys/start.journey.ts` | five steps use real starter commands |
 
 ## Waitlist
 
@@ -95,18 +112,30 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | On a 360 by 640 phone the first name is in the first screen, and the placeholder is easy to read | `tests/journeys/api.journey.ts` | on a 360 by 640 phone the first name is in the first screen, and the placeholder is easy to read |
 | All API names are readable without a filter | `tests/journeys/api.journey.ts` | all API names are readable without a filter |
 | The proof page shows each fact with where it is read from, and the toolkit's commit | `tests/journeys/proof.journey.ts` | the proof page shows each fact with where it is read from, and the toolkit's commit |
-| Every “Works today” on the home page names a proof that the proof page says holds | `tests/journeys/proof.journey.ts` | every “Works today” on the home page names a proof that the proof page says holds |
+| The proof page stamps the claims that name a proof, and no others | `tests/journeys/proof.journey.ts` | the proof page stamps the claims that name a proof, and no others |
 | Llms.txt and llms-full.txt are plain text and link only to pages that are there | `tests/journeys/hosting.journey.ts` | llms.txt and llms-full.txt are plain text and link only to pages that are there |
-| Proof and API mark only the current destination in the bar and phone menu | `tests/journeys/nav.journey.ts` | Proof and API mark only the current destination in the bar and phone menu |
+| A page under another marks its part of the site in the bar and the phone menu | `tests/journeys/nav.journey.ts` | a page under another marks its part of the site in the bar and the phone menu |
 
 ## Agents, docs and search
 
 | Journey | Test file | Test |
 | --- | --- | --- |
-| Agents lists starter skills and tools and opens the short map | `tests/journeys/agents.journey.ts` | Agents lists starter skills and tools and opens the short map |
-| Only written guides open and Overview links to its sections | `tests/journeys/docs.journey.ts` | Only written guides open and Overview links to its sections |
+| How AI Uses It shows one checked change, lists every tool and opens the short map | `tests/journeys/agents.journey.ts` | How AI Uses It shows one checked change, lists every tool and opens the short map |
+| Get Started offers one prompt or three package managers, and every written guide | `tests/journeys/docs.journey.ts` | Get Started offers one prompt or three package managers, and every written guide |
+| Copy puts the selected prompt or commands on the clipboard | `tests/journeys/docs.journey.ts` | Copy follows the selected setup tab and omits shell prompts |
+| The list beside a guide marks the part being read and jumps below the bar | `tests/journeys/docs.journey.ts` | the list beside a guide marks the part being read and jumps below the bar |
 | Search traps focus and restores each opener | `tests/journeys/search.journey.ts` | Search traps focus and restores each opener |
-| Search finds pages, guides, examples and API names and opens the pick | `tests/journeys/search.journey.ts` | Search finds pages, guides, examples and API names and opens the pick |
+| Search finds pages, guides, demos and API names and opens the pick | `tests/journeys/search.journey.ts` | Search finds pages, guides, demos and API names and opens the pick |
+| Closing phone search restores keyboard focus | `tests/journeys/search.journey.ts` | phone search returns keyboard focus to a visible control |
 | Touch search hides keyboard hints | `tests/journeys/search.journey.ts` | Touch search hides keyboard hints |
 | Each guide links to its sections and the next page and fades wide code on phones | `tests/journeys/docs.journey.ts` | Each guide links to its sections and the next page and fades wide code on phones |
 | Short desktop screens show the full current guide and separate paragraphs | `tests/journeys/docs.journey.ts` | Short desktop screens show the full current guide and separate paragraphs |
+
+## Studio, How it's built and Showcase
+
+| Journey | Test file | Test |
+| --- | --- | --- |
+| Studio is a preview, compares with the free kit, and its closed list takes nothing | `tests/journeys/studio.journey.ts` | Studio is a preview, compares with the free kit, and its closed list takes nothing |
+| How it's built shows the pins, the layers, six decisions, both front doors and the credits | `tests/journeys/architecture.journey.ts` | How it's built shows the pins, the layers, six decisions, both front doors and the credits |
+| Showcase and the studio logos show only when the address asks for them | `tests/journeys/showcase.journey.ts` | Showcase and the studio logos show only when the address asks for them |
+| The logo strip can be paused, and the placeholder games filter but cannot be played or sent | `tests/journeys/showcase.journey.ts` | the logo strip can be paused, and the placeholder games filter but cannot be played or sent |

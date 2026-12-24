@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { CLAIMS } from '../../src/facts/claims.ts'
 import { proof } from '../../src/site/pages/proof.ts'
 import { facts, pages } from '../architecture/pages.ts'
 
@@ -17,10 +18,26 @@ test('new packages follow the known ones', () => {
     description: 'Extra',
     bin: [],
     entries: [],
+    uses: {},
   }
   const html = proof({ ...facts, packages: [extra, ...facts.packages] })
   expect(html.indexOf('extra-package')).toBeGreaterThan(html.indexOf('@automataframework/art'))
 })
 test('every page uses plain wording for the art package', () => {
   for (const { html } of pages) expect(html).not.toContain('DUEL')
+})
+test('the ledger stamps only the claims that name a proof', () => {
+  const rows =
+    proof(facts)
+      .match(/<ol class="ledger">.*?<\/ol>/s)?.[0]
+      .split('<li>')
+      .slice(1) ?? []
+  expect(rows).toHaveLength(CLAIMS.length)
+  for (const [at, claim] of CLAIMS.entries()) {
+    const row = rows[at] ?? ''
+    expect(row).toContain(`<h3>${claim.title}</h3>`)
+    if (claim.state === 'works') expect(row).toContain(`Proof: <code>${claim.proof}</code>`)
+    expect(row.includes('>Holds<')).toBe(claim.state === 'works')
+    expect(row.includes('>Being built<')).toBe(claim.state === 'building')
+  }
 })

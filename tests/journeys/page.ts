@@ -29,6 +29,24 @@ export const SIZES = [
   { name: 'computer', width: 1280, height: 720 },
 ] as const
 
+/** The other screens the pages must fit: a tall phone upright and sideways, a tablet both ways and a large computer. */
+export const MORE_SIZES = [
+  { name: 'small phone sideways', width: 640, height: 360 },
+  { name: 'tall phone', width: 390, height: 844 },
+  { name: 'tall phone sideways', width: 844, height: 390 },
+  { name: 'large tablet', width: 834, height: 1194 },
+  { name: 'large tablet sideways', width: 1194, height: 834 },
+  { name: 'large computer', width: 1440, height: 900 },
+] as const
+
+/** The families whose files arrived. `document.fonts.check` answers yes for a font that no rule names. */
+export const fontsLoaded = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    await document.fonts.ready
+    const loaded = [...document.fonts].filter((font) => font.status === 'loaded')
+    return [...new Set(loaded.map((font) => font.family.replaceAll('"', '')))].sort()
+  })
+
 /**
  * Every console error and uncaught error from now on, as a list to check at the end. A file the safety header blocks
  * (a font, a style) shows up here as a console error. `expected` leaves out the one error a journey means to cause,

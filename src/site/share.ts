@@ -1,21 +1,20 @@
 import { EXAMPLES } from '../examples/list.ts'
 import type { SiteFacts } from '../facts/site-facts.ts'
-export function shareWords(facts: SiteFacts) {
-  return {
-    brand: 'automata',
-    tag: 'Being built',
-    title: 'Finish the game your agent started.',
-    line: `${facts.liveSlugs.length} small games you can play, and the toolkit that made them.`,
-    games: EXAMPLES.filter((one) => ['page-around-the-game', 'move-with-anything'].includes(one.slug)).map(
-      ({ name, slug }) => ({ name, slug }),
-    ),
-  }
-}
+
+export const shareWords = (facts: SiteFacts) => ({
+  brand: 'Automata',
+  tag: 'Free & MIT',
+  title: ['Make a browser game with AI and', 'actually finish it.'],
+  line: `A free game kit for Claude, ChatGPT, and Gemini, with ${facts.liveSlugs.length} demos to play.`,
+  games: EXAMPLES.filter((one) => ['page-around-the-game', 'move-with-anything'].includes(one.slug)).map(
+    ({ name, slug }) => ({ name, slug }),
+  ),
+})
 export function sharePage(facts: SiteFacts, style: string) {
-  const words = shareWords(facts)
+  const { brand, tag, title, line, games } = shareWords(facts)
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="${style}"></head><body><div class="share">
- <div class="share-top"><span class="wordmark">${words.brand}</span><span class="tag"><b>${words.tag}</b></span></div>
- <h1>${words.title}</h1><p class="share-line">${words.line}</p>
- <div class="share-row">${words.games.map((game) => `<div class="frame"><div class="shell-bar"><span>${game.name}</span></div><img class="shell-game" src="/examples/${game.slug}.png" alt=""></div>`).join('')}</div>
+ <div class="share-top"><span class="brand"><i></i>${brand}</span><span class="tag solid">${tag.replace('&', '&amp;')}</span></div>
+ <h1>${title[0]} <em>${title[1]}</em></h1><p class="share-line">${line}</p>
+ <div class="share-row">${games.map(({ name, slug }) => `<div class="thumb"><img src="/examples/${slug}.png" alt="${name}"></div>`).join('')}</div>
  </div></body></html>`
 }

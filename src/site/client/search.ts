@@ -1,13 +1,17 @@
 import { matches, type Result } from '../search.ts'
 
 declare const __SITE_SEARCH__: Result[]
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target.matches('input, textarea, select')
+
 function enable(dialog: HTMLDialogElement) {
   const input = dialog.querySelector('input')
   const results = dialog.querySelector('.results')
   const close = dialog.querySelector('button')
   const primary = document.querySelector<HTMLButtonElement>('.search-open')
   if (!input || !results || !close || !primary) return
-  let opener = primary
+  const menu = document.querySelector<HTMLElement>('.menu > summary')
+  let opener: HTMLElement = primary
   let selected = 0
   let links: HTMLAnchorElement[] = []
   const select = (position: number) => {
@@ -53,7 +57,14 @@ function enable(dialog: HTMLDialogElement) {
   const open = (button: HTMLButtonElement) => {
     if (dialog.open) return
     dialog.returnValue = ''
-    opener = button
+    const active = document.activeElement
+    opener =
+      !button.checkVisibility() &&
+      active instanceof HTMLElement &&
+      active.tabIndex >= 0 &&
+      active.checkVisibility()
+        ? active
+        : button
     input.value = ''
     update()
     dialog.showModal()
@@ -63,7 +74,9 @@ function enable(dialog: HTMLDialogElement) {
   close.hidden = false
   close.onclick = () => dialog.close()
   dialog.onclose = () => {
-    if (dialog.returnValue !== 'navigate') opener.focus({ preventScroll: true })
+    if (dialog.returnValue === 'navigate') return
+    const target = opener.checkVisibility() ? opener : primary.checkVisibility() ? primary : menu
+    target?.focus({ preventScroll: true })
   }
   results.addEventListener('click', (event) => {
     if (event.target instanceof Element && event.target.closest('a')) dialog.close('navigate')
@@ -93,6 +106,9 @@ function enable(dialog: HTMLDialogElement) {
       event.preventDefault()
       if (dialog.open) dialog.close()
       else open(primary)
+    } else if (event.key === '/' && !dialog.open && !typing(event.target)) {
+      event.preventDefault()
+      open(primary)
     }
   })
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-search]')) {
@@ -101,7 +117,6 @@ function enable(dialog: HTMLDialogElement) {
   }
   for (const hint of document.querySelectorAll('[data-key]'))
     hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
-  document.querySelector('[data-shortcut]')?.removeAttribute('hidden')
 }
 const dialog = document.querySelector<HTMLDialogElement>('dialog.search')
 if (dialog) enable(dialog)

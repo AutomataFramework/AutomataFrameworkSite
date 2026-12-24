@@ -1,8 +1,8 @@
 {
-  "brand": "automata",
-  "tag": "Being built",
-  "title": "Finish the game your agent started.",
-  "line": "15 small games you can play, and the toolkit that made them.",
+  "brand": "Automata",
+  "tag": "Free & MIT",
+  "title": ["Make a browser game with AI and", "actually finish it."],
+  "line": "A free game kit for Claude, ChatGPT, and Gemini, with 15 demos to play.",
   "games": [
     { "name": "The page around the game", "slug": "page-around-the-game" },
     { "name": "Move with anything", "slug": "move-with-anything" }

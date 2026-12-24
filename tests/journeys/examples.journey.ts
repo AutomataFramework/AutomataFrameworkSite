@@ -1,4 +1,4 @@
-// The home page and individual examples share a playable block.
+// The gallery of demos, and the page of each one with the demo playing beside the names of the others.
 // With scripts off: every pick is a link.
 import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { EXAMPLES, EXAMPLES_HOST, GROUPS, playAddress } from '../../src/examples/list.ts'
@@ -8,7 +8,7 @@ import { colours, SIZES, test, watchForTrouble } from './page.ts'
 const FILES = 'https://github.com/AutomataFramework/AutomataFrameworkExamples/tree/main/examples'
 
 /** Checks the block shows `slug` picked, everything about it right, and nothing the safety header blocked. */
-async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<void> {
+async function showsPicked(page: Page, slug: string): Promise<void> {
   const example = EXAMPLES.find((one) => one.slug === slug)
   if (!example) throw new Error(`No example ${slug} in the list.`)
   const list = page.getByRole('navigation', { name: 'Pick an example' })
@@ -36,7 +36,7 @@ async function showsPicked(page: Page, slug: string, heading: 1 | 2): Promise<vo
     await expect(frames.nth(index)).toHaveAttribute('title', title)
     await expect.poll(() => page.frames().some((one) => one.url() === address)).toBe(true)
   }
-  await expect(page.getByRole('heading', { level: heading, name: example.name })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: example.name })).toBeVisible()
   await expect(page.getByText(example.line, { exact: true })).toBeVisible()
   await expect(page.getByText(`automataframework.com/examples/${slug}/`, { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Play full screen' })).toHaveAttribute(
@@ -130,36 +130,52 @@ async function realExample(page: Page, path: string): Promise<FrameLocator> {
   return example
 }
 
+test('the gallery plays, filters and finds every demo', async ({ page }) => {
+  const trouble = watchForTrouble(page)
+  await page.goto('/examples/')
+  const cards = page.locator('.card:visible')
+  await expect(cards.getByRole('heading', { level: 2 })).toHaveText(EXAMPLES.map((example) => example.name))
+  for (const group of GROUPS) {
+    await page.getByRole('radio', { name: `${group.label} ${group.examples.length}` }).check({ force: true })
+    await expect(cards.getByRole('heading', { level: 2 })).toHaveText(
+      group.examples.map((example) => example.name),
+    )
+  }
+  await page.getByRole('radio', { name: `All ${EXAMPLES.length}` }).focus()
+  await page.keyboard.press('Space')
+  await expect(cards).toHaveCount(EXAMPLES.length)
+  await page.getByRole('button', { name: 'Find a demo' }).click()
+  await page.locator('#site-search').fill('little helpers')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/examples\/little-helpers\/$/)
+  await page.goBack()
+  await page.getByRole('link', { name: 'Play Open a window now' }).click()
+  await expect(page).toHaveURL(/\/examples\/open-a-window\/$/)
+  expect(trouble()).toEqual([])
+})
+
 for (const size of SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } })
 
     test('the first Tab reaches the wordmark after the real example loads', async ({ page, browserName }) => {
       test.skip(browserName === 'webkit', 'Safari moves Tab to links only with Option held')
-      const example = await realExample(page, '/')
+      const example = await realExample(page, `/examples/${EXAMPLES[0]?.slug}/`)
       await expect(example.getByRole('button', { name: /^(Click|Tap) to try$/ })).toBeVisible()
       await page.keyboard.press('Tab')
-      await expect(page.locator('header .wordmark')).toBeFocused()
+      await expect(page.locator('header .brand')).toBeFocused()
     })
 
-    test('the home page shows the examples above the numbers, the first one running', async ({ page }) => {
+    test('a demo page shows its demo beside the names of the others', async ({ page }) => {
       const trouble = watchForTrouble(page)
-      await page.goto('/')
-      await showsPicked(page, EXAMPLES[0]?.slug ?? '', 2)
+      const first = EXAMPLES[0]?.slug ?? ''
+      await page.goto(`/examples/${first}/`)
+      await showsPicked(page, first)
       await expect(page.locator('#examples')).toHaveCSS('user-select', 'none')
       await expect(page.locator('#examples .picked')).toHaveCSS('user-select', 'none')
       await expect(page.locator('#examples .title')).toHaveCSS('user-select', 'none')
-      await expect(page.locator('#examples .line')).toHaveCSS('user-select', 'none')
-      await expect(page.locator('.numbers')).not.toHaveCSS('user-select', 'none')
-      const numbers = await page.locator('.numbers').boundingBox()
-      const block = await page.locator('#examples').boundingBox()
-      expect(Math.round(numbers?.y ?? 0)).toBeGreaterThanOrEqual(
-        Math.round((block?.y ?? 0) + (block?.height ?? 0)),
-      )
-      await expect(page.getByRole('link', { name: 'Start with one command' })).toHaveAttribute(
-        'href',
-        '/start/',
-      )
+      await expect(page.locator('#examples .line').first()).toHaveCSS('user-select', 'none')
+      await expect(page.locator('main .band')).not.toHaveCSS('user-select', 'none')
 
       // Wide: the list on the left of the example. Narrow: the names in one row right above it.
       const list = await page.getByRole('navigation', { name: 'Pick an example' }).boundingBox()
@@ -174,7 +190,7 @@ for (const size of SIZES) {
       }
       await frameFits(page)
       // Every row and button is big enough for a thumb.
-      for (const target of await page.locator('#examples nav a, #examples .actions a').all()) {
+      for (const target of await page.locator('#examples nav a, #examples .ctas a').all()) {
         await expect(target).toHaveCSS('user-select', 'none')
         expect(Math.round((await target.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
       }
@@ -184,10 +200,11 @@ for (const size of SIZES) {
         ...(size.width > 700 ? ['nav p'] : []),
         'nav a[aria-current]',
         'nav a:not([aria-current])',
-        'h2',
-        '.line',
+        'h1',
+        'p.line',
         '.address',
-        '.more',
+        '.button',
+        '.button.line',
       ]
       for (const selector of words) {
         const seen = await colours(page, `#examples ${selector}`)
@@ -200,28 +217,28 @@ for (const size of SIZES) {
       const trouble = watchForTrouble(page)
       const last = EXAMPLES.at(-1)
       if (!last) throw new Error('The list is empty.')
-      await page.goto('/')
+      await page.goto(`/examples/${EXAMPLES[0]?.slug}/`)
       await page
         .getByRole('navigation', { name: 'Pick an example' })
         .getByRole('link', { name: last.name })
         .click()
       await expect(page).toHaveURL(new RegExp(`/examples/${last.slug}/$`))
-      await expect(page).toHaveTitle(`${last.name}: an Automata example`)
+      await expect(page).toHaveTitle(`${last.name}: an Automata demo`)
       await waitForLayout(page)
-      await showsPicked(page, last.slug, 1)
+      await showsPicked(page, last.slug)
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
         'content',
-        `${last.name}: an Automata example`,
+        `${last.name}: an Automata demo`,
       )
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
         `https://automataframework.com/examples/${last.slug}.png`,
       )
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
-      await page.getByRole('link', { name: 'Start with one command' }).click()
-      await expect(page).toHaveURL(/\/start\/$/)
-      await expect(page.locator('h1')).toHaveText('From nothing to a game you can change.')
+      await page.locator('main').getByRole('link', { name: 'Start free' }).click()
+      await expect(page).toHaveURL(/\/docs\/$/)
+      await expect(page.locator('h1')).toHaveText('Make your first game.')
       expect(trouble()).toEqual([])
     })
   })
@@ -233,14 +250,14 @@ const SMALLEST = [
     name: 'smallest phone upright',
     width: 360,
     height: 640,
-    game: (box: { height: number }) => Math.abs(box.height - (326 * 9) / 16) < 2,
+    game: (box: { width: number; height: number }) => Math.abs(box.height - (box.width * 9) / 16) < 2,
   },
   // Sideways the frame is the whole screen and the game gets the 212 px box the framework fits its controls in.
   {
     name: 'smallest phone sideways',
     width: 640,
     height: 360,
-    game: (box: { height: number }) => box.height === 212,
+    game: (box: { width: number; height: number }) => box.height === 212,
   },
 ] as const
 
@@ -250,7 +267,7 @@ for (const size of SMALLEST) {
 
     test("the example's frame gives the game a box it can fill", async ({ page }) => {
       const trouble = watchForTrouble(page)
-      await page.goto('/')
+      await page.goto(`/examples/${EXAMPLES[0]?.slug}/`)
       if (size.width === 360) {
         await page.evaluate(() => document.fonts.ready)
         await rowShowsPickedAndMore(page)
@@ -419,7 +436,7 @@ for (const size of [...SIZES, ...SMALLEST]) {
       )
       const example = await realExample(page, `/examples/${wideWorld}/`)
       const box = example.locator('[data-automata="box"]')
-      await showsPicked(page, wideWorld, 1)
+      await showsPicked(page, wideWorld)
       const game = await frameFits(page)
       const measure = () =>
         box.evaluate((one) => {
@@ -599,7 +616,7 @@ test('every example answers at its full-screen address', async ({ request }) => 
 
 test('the keyboard reaches every example with a ring you can see', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari moves Tab to links only with Option held')
-  await page.goto('/')
+  await page.goto(`/examples/${EXAMPLES[0]?.slug}/`)
   const first = page.getByRole('navigation', { name: 'Pick an example' }).getByRole('link').first()
   await first.focus()
   for (const example of EXAMPLES) {

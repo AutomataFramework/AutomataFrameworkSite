@@ -21,28 +21,34 @@ test('the wheel eases 100 pixels until motion is reduced', async ({ page }) => {
   await page.mouse.wheel(0, 100)
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(200)
 })
-test('anchors hand focus to the section below the bar and stamps land once', async ({ page }) => {
+test('anchors hand focus to the section below the bar, and Back returns', async ({ page }) => {
   const trouble = watchForTrouble(page)
-  await page.goto('/')
-  const stamp = page.locator('.works').first()
-  await expect(stamp).toHaveAttribute('data-landing', 'waiting')
-  await page.locator('.tag').click()
-  await expect(page).toHaveURL(/#today$/)
-  await expect(page.locator('#today')).toBeFocused()
+  await page.goto('/architecture/')
+  await page.locator('.jump a[href="#decisions"]').click()
+  await expect(page).toHaveURL(/#decisions$/)
+  await expect(page.locator('#decisions')).toBeFocused()
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        Math.abs((document.querySelector('#today')?.getBoundingClientRect().top ?? 0) - 80),
-      ),
+      page.evaluate(() => {
+        const bar = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+        return Math.abs((document.querySelector('#decisions')?.getBoundingClientRect().top ?? 0) - bar - 16)
+      }),
     )
     .toBeLessThan(8)
-  await expect(stamp).toHaveAttribute('data-landing', 'landed')
   await page.goBack()
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  expect(trouble()).toEqual([])
+})
+test('stamps land once, and are plain when motion is reduced', async ({ page }) => {
+  await page.goto('/proof/')
+  const stamp = page.locator('.stamp.works').last()
+  await expect(stamp).toHaveAttribute('data-landing', 'waiting')
+  await stamp.scrollIntoViewIfNeeded()
+  await expect(stamp).toHaveAttribute('data-landing', 'landed')
+  await page.evaluate(() => scrollTo(0, 0))
   await expect(stamp).toHaveAttribute('data-landing', 'landed')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(stamp).toHaveCSS('opacity', '1')
-  expect(trouble()).toEqual([])
 })
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false })
@@ -51,12 +57,17 @@ test.describe('without scripts', () => {
     for (const { path } of ROUTES) {
       await page.goto(path === '/404.html' ? '/missing' : path)
       await expect(page.locator('h1')).toBeVisible()
-      await expect(page.locator('header .btn')).toBeVisible()
+      await expect(page.locator('header .button').first()).toBeVisible()
+      await expect(page.locator('button:visible:not([type=submit])'), path).toHaveCount(0)
       if (path === '/') {
-        await page.locator('[for=f-rules]').click()
-        await expect(page.locator('.p-rules')).toBeVisible()
-        await expect(page.locator('.works').first()).toHaveCSS('opacity', '1')
+        await page.locator('.switcher .tab-2').click()
+        await expect(page.locator('.switcher .pane-2').first()).toBeVisible()
       }
+      if (path === '/examples/') {
+        await page.getByText(/^Multiplayer \d+$/).click()
+        await expect(page.locator('.card:visible')).toHaveCount(2)
+      }
+      if (path === '/proof/') await expect(page.locator('.works').first()).toHaveCSS('opacity', '1')
     }
   })
 })

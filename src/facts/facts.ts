@@ -17,15 +17,21 @@ export interface Facts {
     bin: string[]
     /** Each entry point with the names it exports: at the recorded commit, and in the published version. */
     entries: { path: string; atCommit: string[]; published: string[] }[]
+    /** What it depends on, with the version each manifest names. Peers count. */
+    uses: Record<string, string>
   }[]
+  /** Folders that are never published: games made with the packages. */
+  samples: { folder: string; uses: Record<string, string> }[]
   extensions: string[]
   commands: string[]
   mcpTools: string[]
   skills: { name: string; use: string }[]
+  /** The skills of the 3D starter. */
+  skills3D: string[]
   mcp: boolean
   featureRows: number
   featureGroups: number
   frameworkEngines: string[]
-  /** The two real files the home page shows part of, whole, so a shown line can be checked. */
-  shownFiles: Record<string, string>
+  /** Where things stand in the 2D starter, from its public/content/yard.json. */
+  yard: { id: string; position2D: { x: number; y: number } }[]
 }

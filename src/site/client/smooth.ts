@@ -8,7 +8,7 @@ export function smooth(reduced: MediaQueryList) {
       : new Lenis({
           autoRaf: true,
           lerp: 0.25,
-          prevent: (node) => node.matches('dialog,.code,.scroll,nav.side,.examples nav'),
+          prevent: (node) => node.matches('dialog,.code,.scroll,.docs-nav,.toc,.drawer,.examples nav'),
           virtualScroll: ({ deltaX, deltaY, event }) =>
             !event.ctrlKey && Math.abs(deltaX) <= Math.abs(deltaY),
         })
@@ -39,7 +39,7 @@ export function smooth(reduced: MediaQueryList) {
     const target = document.getElementById(link.hash.slice(1))
     if (!target) return
     event.preventDefault()
-    link.closest('details')?.removeAttribute('open')
+    link.closest('.menu, .docs-bar')?.removeAttribute('open')
     if (location.hash !== link.hash) {
       history.replaceState({ ...history.state, siteScroll: scrollY }, '')
       history.pushState(null, '', link.hash)
@@ -50,6 +50,7 @@ export function smooth(reduced: MediaQueryList) {
       target.getBoundingClientRect().top +
       scrollY -
       (document.querySelector('header')?.offsetHeight ?? 0) -
+      (document.querySelector<HTMLElement>('.docs-bar')?.offsetHeight ?? 0) -
       16
     if (wheel) wheel.scrollTo(top)
     else scrollTo(0, top)

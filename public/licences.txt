@@ -5,18 +5,18 @@ The words on these pages are set in two fonts. Each comes with a licence, and th
 travel with every copy. Here they are.
 
 
-Fraunces (the titles and the wordmark; package @fontsource-variable/fraunces 5.3.0)
------------------------------------------------------------------------------------
+Zen Kaku Gothic New (the titles and the words; package @fontsource/zen-kaku-gothic-new 5.3.2)
+---------------------------------------------------------------------------------------------
 
-Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1. The licence is copied below.
 
 
-Onest (the words; package @fontsource-variable/onest 5.3.1)
------------------------------------------------------------
+Spline Sans Mono (code and commands; package @fontsource/spline-sans-mono 5.3.1)
+--------------------------------------------------------------------------------
 
-Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
+Copyright 2022 The Spline Sans Mono Project Authors (https://github.com/SorkinType/SplineSansMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1. The licence is copied below.
 

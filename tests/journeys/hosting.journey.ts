@@ -14,6 +14,10 @@ test('every page is sent with its safety headers, each once', async ({ request }
     '/no-such-page',
     '/privacy/',
     '/start/',
+    '/examples/',
+    '/studio/',
+    '/architecture/',
+    '/showcase/',
     '/proof/',
     '/api/',
     '/agents/',
@@ -46,8 +50,8 @@ test('the licence notices of both fonts are served as plain text', async ({ requ
   expect(response.headers()['content-type'] ?? '').toContain('text/plain')
   const text = await response.text()
   for (const notice of [
-    'Copyright 2020 The Fraunces Project Authors',
-    'Copyright 2021 The Onest Project Authors',
+    'Copyright 2022 The Zen Project Authors',
+    'Copyright 2022 The Spline Sans Mono Project Authors',
     'SIL OPEN FONT LICENSE Version 1.1',
   ])
     expect(text, notice).toContain(notice)
@@ -68,7 +72,8 @@ test('llms.txt and llms-full.txt are plain text and link only to pages that are 
     const text = await response.text()
     expect(text).not.toContain('Soon')
     expect(text).toContain('/docs/overview/')
-    const addresses = text.match(/https?:\/\/[^\s)]+/g) ?? []
+    // What a command prints is not a link.
+    const addresses = text.replace(/```[\s\S]*?```/g, '').match(/https?:\/\/[^\s)]+/g) ?? []
     expect(addresses.length).toBeGreaterThan(0)
     for (const address of addresses) {
       const url = new URL(address)
