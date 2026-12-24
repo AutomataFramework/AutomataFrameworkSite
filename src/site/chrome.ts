@@ -1,97 +1,104 @@
 import type { SiteFacts } from '../facts/site-facts.ts'
+import { type Feature, waitsFor } from './features.ts'
 import { escapeText, GH, icon } from './icons.ts'
-import { ROUTES, type Route } from './routes.ts'
+import type { Route } from './routes.ts'
+
 export const GENERATED_TEXT = new Set(['/llms.txt', '/llms-full.txt', '/version.txt'])
 
-export function linkTo(path: string, words: string, attributes = '') {
-  if (
-    !path.startsWith(`${GH}/`) &&
-    path !== '/licences.txt' &&
-    !GENERATED_TEXT.has(path) &&
-    !ROUTES.some((route) => route.path === path.split('#')[0])
-  )
-    return ''
-  return `<a href="${path}"${attributes}>${words}</a>`
+interface Place {
+  name: NonNullable<Route['current']>
+  words: string
+  to: string
+  feature?: Feature
 }
-const LINKS = [
-  ['examples', 'Examples', '/#examples'],
-  ['docs', 'Docs', '/docs/'],
-  ['api', 'API', '/api/'],
-  ['agents', 'Agents', '/agents/'],
-  ['proof', 'Proof', '/proof/'],
-] as const
+const NAV: Place[] = [
+  { name: 'examples', words: 'Play Demos', to: '/examples/' },
+  { name: 'agents', words: 'How AI Uses It', to: '/agents/' },
+  { name: 'studio', words: 'Studio', to: '/studio/' },
+  { name: 'docs', words: 'Get Started', to: '/docs/' },
+  { name: 'architecture', words: "How it's built", to: '/architecture/' },
+  { name: 'showcase', words: 'Showcase', to: '/showcase/', feature: 'showcase' },
+]
 
-export function searchButton(wide = false) {
-  return `<button hidden type="button" class="search-${wide ? 'wide' : 'open'}" data-search${wide ? '' : ' aria-label="Search"'}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><span>${wide ? 'Search the docs, the API and the examples' : 'Search'}</span><kbd data-key></kbd></button>`
-}
-export function header(current: Route['current']) {
-  const at = (name: string) => (current === name ? ' aria-current="page"' : '')
-  return `<header class="top"><div class="wrap bar">
-  <a class="wordmark" href="/" aria-label="Automata Framework, home">automata</a>
-  <nav class="links" aria-label="Site">${LINKS.map(([name, words, to]) => linkTo(to, words, at(name))).join('')}</nav>
+/** The page itself, or the part of the site that a deeper page belongs to. */
+const marks = (route: Pick<Route, 'path' | 'current'>, place: Place) =>
+  route.path === place.to
+    ? ' aria-current="page"'
+    : route.current === place.name
+      ? ' aria-current="true"'
+      : ''
+
+const searchButton = (words: string) =>
+  `<button hidden type="button" class="hold search-open" data-search aria-label="Search">${icon('search')}<span>${words}</span><kbd>/</kbd></button>`
+
+const brand = '<a class="brand" href="/" aria-label="Automata, home"><i></i>Automata</a>'
+
+export function header(route: Pick<Route, 'path' | 'current'>) {
+  const links = (end = '') =>
+    NAV.map(
+      (place) =>
+        `<a href="${place.to}"${marks(route, place)}${waitsFor(place.feature)}>${place.words}${end}</a>`,
+    ).join('')
+  return `<header class="top"><div class="bar">
+  ${brand}
+  <nav class="nav" aria-label="Main">${links()}</nav>
   <div class="tools">
-    ${searchButton()}
-    <a class="gh" href="${GH}/" aria-label="GitHub">${icon.github}</a>
-    ${linkTo('/start/', 'Start', ` class="btn small"${at('start')}`)}
-    <details class="menu"><summary aria-label="Menu">${icon.menu}</summary>
-      <nav aria-label="All pages">${linkTo('/start/', 'Start', at('start'))}${LINKS.map(([name, words, to]) => linkTo(to, words, at(name))).join('')}<a href="${GH}/">GitHub</a></nav>
+    ${searchButton('Search')}
+    <a class="icon-link" href="${GH}/" aria-label="GitHub">${icon('github')}</a>
+    <a class="button small" href="/docs/">Start free</a>
+    <details class="menu"><summary aria-label="Menu">${icon('menu', 'open')}${icon('close', 'close')}</summary>
+      <div class="drawer">
+        <nav aria-label="Menu">${links(icon('next'))}</nav>
+        ${searchButton('Search the guides and demos')}
+        <div class="drawer-ctas"><a class="button line" href="${GH}/">${icon('github')}GitHub</a><a class="button" href="/docs/">Start free ${icon('arrow')}</a></div>
+        <p class="fine">Free under MIT. It's a preview, so things can still change.</p>
+      </div>
     </details>
   </div>
 </div></header>
 <dialog hidden class="search" aria-labelledby="search-title">
-  <div class="search-top"><h2 id="search-title">Find your way</h2><button hidden type="button" class="btn quiet small" data-search-close>Close</button></div>
-  <label class="label" for="site-search">Search pages, docs, the API and examples
+  <div class="search-top"><h2 id="search-title">Find your way</h2><button hidden type="button" class="button line small" data-search-close>Close</button></div>
+  <label class="label" for="site-search">Search pages, guides, demos and the API
   <input role="combobox" aria-expanded="true" aria-controls="results" id="site-search" type="search" autocomplete="off" autofocus placeholder="Try replay or startGame" /></label>
   <div class="results" id="results" role="listbox" aria-label="Results"></div>
   <p class="search-foot"><kbd data-key></kbd><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
 </dialog>`
 }
 
-const column = (title: string, links: [string, string][]) => {
-  const items = links.map(([words, to]) => linkTo(to, words)).join('')
-  return items ? `<div><h3>${title}</h3>${items}</div>` : ''
-}
-export const footer = () => `<footer><div class="wrap">
-  <div><a class="wordmark" href="/" aria-label="Automata Framework, home">automata</a><p>Automata Framework is free and MIT licensed.</p></div>
-  <nav aria-label="More">
-    ${column('Make', [
-      ['Quick start', '/start/'],
-      ['Examples', '/#examples'],
-      ['Agents and skills', '/agents/'],
+const column = (title: string, links: [string, string, Feature?][]) =>
+  `<div><h2>${title}</h2><ul>${links.map(([words, to, feature]) => `<li${waitsFor(feature)}><a href="${to}">${words}</a></li>`).join('')}</ul></div>`
+
+export const footer = () => `<footer class="foot"><div class="wrap">
+  <div class="foot-in">
+    <div class="about">${brand}<p>A free, open source kit for making 2D and 3D web games with Claude, ChatGPT, and Gemini.</p></div>
+    ${column('Make a game', [
+      ['Get Started', '/docs/'],
+      ['Play Demos', '/examples/'],
+      ['How AI Uses It', '/agents/'],
+      ['Showcase', '/showcase/', 'showcase'],
     ])}
-    ${column('Read', [
-      ['Docs', '/docs/'],
+    ${column('Studio', [
+      ['What it is', '/studio/'],
+      ['Free kit vs Studio', '/studio/#matrix'],
+      ['Studio waitlist', '/studio/#waitlist'],
+    ])}
+    ${column('For engineers', [
+      ["How it's built", '/architecture/'],
       ['API reference', '/api/'],
-      ['Proof and what’s inside', '/proof/'],
-      ['llms.txt', '/llms.txt'],
+      ['Proof', '/proof/'],
+      ['<code>llms.txt</code>', '/llms.txt'],
+      ['Credits', '/architecture/#credits'],
     ])}
-    ${column('Look inside', [
-      ['Framework on GitHub', `${GH}/AutomataFramework`],
-      ['Examples on GitHub', `${GH}/AutomataFrameworkExamples`],
-      ['Editors on GitHub', `${GH}/AutomataFrameworkEditors`],
-    ])}
-    ${column('About', [
-      ['What works today', '/#today'],
-      ['Privacy', '/privacy/'],
+    ${column('Project', [
+      ['GitHub', `${GH}/AutomataFramework`],
+      ['npm', 'https://www.npmjs.com/package/create-automata'],
+      ['MIT License', `${GH}/AutomataFramework/blob/main/LICENSE`],
       ['Font licences', '/licences.txt'],
+      ['Privacy', '/privacy/'],
     ])}
-  </nav>
+  </div>
+  <div class="legal"><span>© 2026 Automata Framework contributors. Free under the MIT License.</span><span>The games you make are yours.</span></div>
 </div></footer>`
-
-/** A panel of commands or a file: `$ ` starts a line the reader types, `# ` a quiet note. */
-export function term(title: string, lines: string[], foot = '') {
-  const rows = lines.map((line) =>
-    line.startsWith('$ ')
-      ? `<span class="q">$ </span>${escapeText(line.slice(2))}`
-      : line.startsWith('# ')
-        ? `<span class="q">${escapeText(line.slice(2))}</span>`
-        : escapeText(line),
-  )
-  return `<div class="panel term"><p class="panel-head">${escapeText(title)}</p><pre class="code" tabindex="0">${rows.join('\n')}</pre>${foot ? `<p class="panel-foot">${foot}</p>` : ''}</div>`
-}
-
-export const head = (kicker: string, title: string, sub: string) =>
-  `<div class="page-head"><div class="wrap"><p class="kicker label">${kicker}</p><h1>${title}</h1><p class="lede">${sub}</p></div></div>`
 
 export function metadata(route: Route) {
   const origin = 'https://automataframework.com'
@@ -100,10 +107,10 @@ export function metadata(route: Route) {
     description = escapeText(route.description)
   return `<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#112F2C" />
-<link rel="icon" href="/icon.svg?v=a" type="image/svg+xml" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" href="/icon.svg?v=b" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-${path.startsWith('/waitlist/') ? '<meta name="robots" content="noindex" />' : ''}
+${route.hidden ? '<meta name="robots" content="noindex" />' : ''}
 <title>${title}</title>
 <meta name="description" content="${description}" />
 <meta property="og:type" content="website" />
@@ -112,14 +119,14 @@ ${path.startsWith('/waitlist/') ? '<meta name="robots" content="noindex" />' : '
 <meta property="og:url" content="${origin}${path}" />
 <meta property="og:image" content="${origin}${picture.address}" />
 <meta property="og:image:alt" content="${escapeText(picture.alt)}" />
-${picture.width ? `<meta property="og:image:width" content="${picture.width}" /><meta property="og:image:height" content="${picture.height}" />` : ''}
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />`
 }
 
 export function renderPage(shell: string, route: Route, facts: SiteFacts) {
   return shell
     .replace('<!-- site:head -->', () => metadata(route))
-    .replace('<!-- site:top -->', () => header(route.current))
+    .replace('<!-- site:top -->', () => header(route))
     .replace('<!-- site:main -->', () => route.main(facts))
     .replace('<!-- site:foot -->', footer)
 }

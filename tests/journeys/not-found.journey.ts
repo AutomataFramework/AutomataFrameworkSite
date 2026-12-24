@@ -13,18 +13,20 @@ for (const size of SIZES) {
       const trouble = watchForTrouble(page, /404/)
       const response = await page.goto('/no-such-page')
       expect(response?.status()).toBe(404)
-      await expect(page).toHaveTitle('Page not found: Automata Framework')
+      await expect(page).toHaveTitle('Page not found · Automata')
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist.')
       await expect(page.getByText('The address may be mistyped, or the page may have moved.')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
 
       const home = page.getByRole('link', { name: 'Go to the home page', exact: true })
       expect(Math.round((await home.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
-      const { words, ground } = await colours(page, 'main .btn')
+      const { words, ground } = await colours(page, 'main .button')
       expect(contrast(words, ground)).toBeGreaterThanOrEqual(4.5)
       await home.click()
       await expect(page).toHaveURL(/\/$/)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finish the game your agent started.')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Make a browser game with AI and actually finish it.',
+      )
       expect(trouble()).toEqual([])
     })
   })

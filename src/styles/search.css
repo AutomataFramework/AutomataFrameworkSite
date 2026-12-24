@@ -1,31 +1,11 @@
-.search-open,
-.search-wide {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--quiet);
-  border-radius: var(--corner);
-  background: var(--ground);
-  color: var(--quiet);
-  font: 400 15px / 1 var(--label);
-  cursor: pointer;
-}
 kbd {
   padding: 3px 6px;
-  border: 1px solid var(--quiet);
-  border-radius: var(--corner);
-  color: var(--quiet);
-  font: 600 12px / 1 var(--label);
-}
-.search-wide {
-  width: 100%;
-  min-height: 56px;
-  font-size: 17px;
-}
-.search-wide kbd {
-  margin-left: auto;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 dialog.search input {
   display: block;
@@ -33,10 +13,10 @@ dialog.search input {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
-  border: 1px solid var(--quiet);
-  border-radius: var(--corner);
-  background: var(--ground);
-  color: var(--words);
+  border: 0;
+  border-radius: var(--r-button);
+  background: var(--raised);
+  color: var(--ink);
   font: 400 18px / 1 var(--label);
 }
 dialog.search {
@@ -46,17 +26,18 @@ dialog.search {
   max-height: min(560px, calc(100vh - 32px));
   margin: 72px auto auto;
   padding: 20px;
-  border: 1px solid var(--words);
+  border: 0;
+  border-radius: var(--r-stage);
   background: var(--ground);
-  color: var(--words);
-  box-shadow: 10px 10px 0 #0a1d1b;
+  color: var(--ink);
+  box-shadow: 0 24px 48px -28px rgba(13, 43, 82, 0.26);
 }
 dialog.search[open] {
   display: flex;
   flex-direction: column;
 }
 dialog.search::backdrop {
-  background: rgb(6 18 17 / 0.78);
+  background: rgba(0, 8, 49, 0.56);
 }
 .search-top {
   display: flex;
@@ -85,34 +66,33 @@ dialog.search label {
   align-items: center;
   min-height: 52px;
   padding: 6px 10px;
-  border-top: 1px solid var(--raised);
+  border-top: 1px solid var(--hair);
   text-decoration: none;
 }
 .results .kind {
   grid-row: span 2;
-  color: var(--quiet);
-  font: 600 12px / 1 var(--label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--muted);
+  font: 600 12px / 1 var(--measure);
 }
 .results strong {
-  color: var(--words);
+  color: var(--ink);
   font-weight: 500;
 }
 .results .detail {
-  color: var(--quiet);
+  color: var(--muted);
   font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .results a[aria-selected="true"] {
+  border-radius: var(--r-button);
   background: var(--raised);
-  box-shadow: inset 2px 0 0 var(--touch);
+  box-shadow: inset 3px 0 0 var(--touch);
 }
 .none {
   padding: 16px 10px;
-  color: var(--quiet);
+  color: var(--muted);
 }
 .search-foot {
   display: flex;
@@ -120,32 +100,12 @@ dialog.search label {
   gap: 8px 20px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--raised);
-  color: var(--quiet);
+  border-top: 1px solid var(--hair);
+  color: var(--muted);
   font-size: 14px;
 }
 .search-foot kbd {
   margin-right: 4px;
-}
-@media (max-width: 899px) {
-  .search-open span,
-  .search-open kbd {
-    display: none;
-  }
-  .search-open {
-    width: 44px;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    color: var(--touch);
-  }
-  .search-open .icon {
-    width: 24px;
-    height: 24px;
-  }
-  .links {
-    margin-left: 16px;
-  }
 }
 @media (max-width: 719px), (max-height: 640px) {
   dialog.search {
@@ -155,9 +115,6 @@ dialog.search label {
   .results a {
     grid-template-columns: 64px minmax(0, 1fr);
   }
-}
-[data-search][hidden] {
-  display: none;
 }
 .results strong {
   overflow-wrap: anywhere;
@@ -170,6 +127,6 @@ dialog.search label {
   }
 }
 dialog.search input::placeholder {
-  color: var(--quiet);
+  color: var(--muted);
   opacity: 1;
 }

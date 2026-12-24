@@ -1,6 +1,9 @@
 import { matches, type Result } from '../search.ts'
 
 declare const __SITE_SEARCH__: Result[]
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target.matches('input, textarea, select')
+
 function enable(dialog: HTMLDialogElement) {
   const input = dialog.querySelector('input')
   const results = dialog.querySelector('.results')
@@ -93,6 +96,9 @@ function enable(dialog: HTMLDialogElement) {
       event.preventDefault()
       if (dialog.open) dialog.close()
       else open(primary)
+    } else if (event.key === '/' && !dialog.open && !typing(event.target)) {
+      event.preventDefault()
+      open(primary)
     }
   })
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-search]')) {
@@ -101,7 +107,6 @@ function enable(dialog: HTMLDialogElement) {
   }
   for (const hint of document.querySelectorAll('[data-key]'))
     hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
-  document.querySelector('[data-shortcut]')?.removeAttribute('hidden')
 }
 const dialog = document.querySelector<HTMLDialogElement>('dialog.search')
 if (dialog) enable(dialog)

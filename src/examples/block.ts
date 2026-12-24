@@ -1,3 +1,4 @@
+import { icon } from '../site/icons.ts'
 import { EXAMPLES, type Example, filesAddress, GROUPS, playAddress } from './list.ts'
 
 const asText = (text: string): string =>
@@ -30,21 +31,21 @@ function frames(picked: Example, name: string): string {
     <div class="online-controls"><iframe src="${address}?controls=1&amp;theme=site&amp;channel=site-play-online" title="${name} controls"></iframe></div>`
 }
 
-/** The block, with `slug` picked and its name as a heading of `heading`'s level. */
-export function examplesBlock(slug: string, heading: 1 | 2, upcoming: { name: string }[] = []): string {
+/** The block, with `slug` picked. */
+export function examplesBlock(slug: string, upcoming: { name: string }[] = []): string {
   const picked = find(slug)
   const group = GROUPS.find((one) => one.examples.includes(picked))?.label ?? ''
   const rows = GROUPS.map((one) => {
     const links = one.examples.map((example) => {
       const current = example === picked ? ' aria-current="page"' : ''
-      const mark = example === picked ? '<span aria-hidden="true">▶</span>' : ''
+      const mark = example === picked ? icon('play') : ''
       return `<a class="row" href="/examples/${example.slug}/"${current}>${asText(example.name)}${mark}</a>`
     })
     return `<div class="group"><p class="label">${asText(one.label)}</p>${links.join('')}</div>`
   })
   if (upcoming.length)
     rows.push(
-      `<div class="group"><p class="label">Coming next</p>${upcoming.map((one) => `<span class="row soon">${asText(one.name)}<span class="soon-tag">Soon</span></span>`).join('')}</div>`,
+      `<div class="group"><p class="label">Coming next</p>${upcoming.map((one) => `<span class="row soon">${asText(one.name)}<span>Soon</span></span>`).join('')}</div>`,
     )
   const name = asText(picked.name)
   // On a phone the names scroll sideways, and Firefox would make that row a Tab stop of its own, with no ring the
@@ -56,16 +57,15 @@ export function examplesBlock(slug: string, heading: 1 | 2, upcoming: { name: st
     ${frames(picked, name)}
     <div class="about">
       <div>
-        <h${heading} class="title">${name}</h${heading}>
+        <h1 class="title">${name}</h1>
         <p class="line">${asText(picked.line)}</p>
         <p class="address">automataframework.com/examples/${picked.slug}/</p>
       </div>
-      <div class="actions">
-        <a class="btn" href="${playAddress(picked)}">Play full screen</a>
-        <a class="btn quiet" href="${filesAddress(picked)}">See its files</a>
+      <div class="ctas">
+        <a class="button" href="${playAddress(picked)}">Play full screen</a>
+        <a class="button line" href="${filesAddress(picked)}">See its files</a>
       </div>
     </div>
-    <p class="more">Want to make one like this? <a href="/start/">Start with one command</a></p>
   </div>
 </section>`
 }

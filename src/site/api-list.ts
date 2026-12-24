@@ -10,6 +10,7 @@ export const API: ApiGroup[] = [
     folder: 'core',
     line: 'What a game’s update uses: the tick, input, content files and their schemas. Runs in plain Node.',
     entries: [
+      { name: 'defineGame', line: 'Names a game’s shared state, its rules and how it draws.' },
       { name: 'loadGame', line: 'Reads the files a game lists and checks each one against its kind.' },
       { name: 'step', line: 'Moves the game on by one tick. There are 60 in a second.' },
       { name: 'content', line: 'Looks up a loaded content file by its id.' },
@@ -34,7 +35,7 @@ export const API: ApiGroup[] = [
     folder: '2d',
     line: 'Drawing for 2D games. Draw calls are immediate: call them from draw.',
     entries: [
-      { name: 'openStage2D', line: 'Opens the place a 2D game draws.' },
+      { name: 'module2D', line: 'Adds 2D drawing to a game. List it in defineGame.' },
       { name: 'clear2D', line: 'Fills the frame with one colour.' },
       { name: 'screenSize', line: 'The game’s size, [width, height].' },
       { name: 'view2D', line: 'What this screen shows, in the game’s own pixels.' },
@@ -100,6 +101,7 @@ export const API: ApiGroup[] = [
       { name: 'automata replay', line: 'Says which saved plays now end differently.' },
       { name: 'automata content', line: 'Lists each file, its kind and its shape.' },
       { name: 'automata shot', line: 'Saves a picture of the built game.' },
+      { name: 'automata bake', line: 'Builds the 3D figures from their recipes.' },
       { name: 'automata smooth', line: 'Measures frames in the built game.' },
       { name: 'automata link', line: 'Puts the game on a public link. Only on request.' },
     ],

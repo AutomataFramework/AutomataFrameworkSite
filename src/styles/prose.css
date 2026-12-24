@@ -1,0 +1,39 @@
+/* Plain reading: privacy, the page that is missing, and the list's own pages. */
+.prose {
+  max-width: 768px;
+  padding-block: 60px 96px;
+}
+.prose h1 {
+  font-size: clamp(34px, 4vw, 50px);
+}
+.prose h2 {
+  margin-top: 48px;
+  font-size: 27px;
+}
+.prose p,
+.prose ul {
+  max-width: 62ch;
+  margin-top: 18px;
+  color: var(--muted);
+}
+.prose ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.prose p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--touch);
+}
+.prose > .button,
+.prose form {
+  margin-top: 28px;
+}
+@media (max-width: 719px) {
+  .prose {
+    padding-block: 32px 72px;
+  }
+}

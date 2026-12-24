@@ -1,0 +1,288 @@
+/* ---- Tabs: a radio per tab, so they work without a script ---- */
+.tab-root {
+  position: relative;
+}
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.win-bar::-webkit-scrollbar {
+  display: none;
+}
+.win-bar > :is(label, span, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  font: 500 13px / 1 var(--measure);
+  white-space: nowrap;
+}
+.win-bar > label {
+  cursor: pointer;
+}
+.win-bar > :is(label, button):hover,
+.win-bar > span {
+  color: var(--ink);
+}
+/* The names of the tabs scroll sideways on a phone, under a copy button that stays in reach. */
+.win-bar .copy {
+  position: sticky;
+  right: 0;
+  margin-left: auto;
+  background: var(--ground);
+}
+.win-bar .icon {
+  width: 15px;
+  height: 15px;
+}
+.tab-root:has(> .pick-1:checked) .pane:not(.pane-1),
+.tab-root:has(> .pick-2:checked) .pane:not(.pane-2),
+.tab-root:has(> .pick-3:checked) .pane:not(.pane-3),
+.tab-root:has(> .pick-4:checked) .pane:not(.pane-4) {
+  display: none;
+}
+.tab-root:has(> .pick-1:checked) .tab-1,
+.tab-root:has(> .pick-2:checked) .tab-2,
+.tab-root:has(> .pick-3:checked) .tab-3,
+.tab-root:has(> .pick-4:checked) .tab-4 {
+  background: var(--raised);
+  color: var(--ink);
+}
+.ask:has(> .pick-1:checked) .tab-1,
+.ask:has(> .pick-2:checked) .tab-2 {
+  background: var(--ground);
+  font-weight: 700;
+}
+/* WebKit can drop :focus-visible when the arrow keys move between radios, so plain focus counts too. */
+.tab-root:has(> .pick-1:focus) .tab-1,
+.tab-root:has(> .pick-2:focus) .tab-2,
+.tab-root:has(> .pick-3:focus) .tab-3,
+.tab-root:has(> .pick-4:focus) .tab-4 {
+  outline: 3px solid var(--touch);
+  outline-offset: -3px;
+}
+
+/* ---- Code and terminals ---- */
+.code {
+  padding: 16px 22px 22px;
+  overflow-x: auto;
+  color: #dbe8f7;
+  font-size: 14px;
+  line-height: 1.72;
+  tab-size: 2;
+}
+.code:focus-visible {
+  outline-offset: -3px;
+}
+.code[data-lang="prompt"] {
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code.more-right,
+.scroll.more-right {
+  mask-image: linear-gradient(to left, transparent, black 24px);
+}
+.code .k {
+  color: #4f8fe6;
+  font-weight: 500;
+}
+.code :is(.s, .n) {
+  color: #96bfe6;
+}
+.code .c {
+  color: #7f9cc6;
+}
+.code .f {
+  color: #ffffff;
+  font-weight: 600;
+}
+.code .typed {
+  color: #ffffff;
+  font-weight: 600;
+}
+.code .mark {
+  color: #4f8fe6;
+  font-weight: 700;
+}
+.code .said {
+  color: #dbe8f7;
+}
+.code .dim {
+  color: #96bfe6;
+}
+.added {
+  border-radius: 3px;
+  background: #152b60;
+  color: #ffffff;
+}
+.removed {
+  color: #7f9cc6;
+  text-decoration: line-through;
+  text-decoration-color: rgba(150, 191, 230, 0.5);
+}
+.block {
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: var(--r-stage);
+}
+.block .code {
+  padding: 14px 20px 18px;
+}
+.term-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0 22px 18px;
+  color: var(--muted);
+  font: 500 12.5px / 1.4 var(--measure);
+}
+.term-foot b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.session .code {
+  min-height: 372px;
+  font-size: 13.5px;
+}
+
+/* ---- One request, start to finish ---- */
+.switcher {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px;
+  align-items: start;
+}
+.switcher .code {
+  font-size: 13.5px;
+}
+.chat {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 268px;
+  padding: 18px 22px 26px;
+}
+.chat .who {
+  margin-top: 6px;
+  color: var(--muted);
+  font: 600 12.5px / 1 var(--measure);
+}
+.chat .say {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.chat .you {
+  padding: 14px 16px;
+  border-radius: var(--r-stage);
+  background: var(--raised);
+  font-weight: 500;
+}
+.out {
+  --code-ground: #ffffff;
+  padding: 10px;
+  border-radius: var(--r-stage);
+  background: var(--raised);
+}
+.out-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  padding: 0 8px 8px;
+  color: var(--muted);
+  font: 500 13px / 1 var(--measure);
+}
+.out-bar b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.out .cap {
+  padding: 14px 8px 8px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.out .ticks {
+  gap: 14px;
+  margin: 0;
+  padding: 14px 12px 4px;
+}
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-stage);
+}
+
+@media (max-width: 1099px) {
+  .switcher {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 719px) {
+  .code {
+    padding: 14px 16px 18px;
+    font-size: 12.5px;
+  }
+  .code[data-lang="term"] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .session .code {
+    min-height: 0;
+  }
+  .chat {
+    min-height: 0;
+    padding: 14px 16px 20px;
+  }
+  .chat .say {
+    font-size: 16px;
+  }
+}
+.plot {
+  background: #ffffff;
+}
+.plot .grid {
+  stroke: #d6e4f3;
+  stroke-width: 0.8;
+}
+.plot text {
+  fill: var(--muted);
+  font: 500 9.5px var(--measure);
+}
+.plot .name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.plot .player {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.plot .coin {
+  fill: var(--accent);
+}
+.plot .moved {
+  fill: var(--touch);
+}
+.plot .was {
+  fill: none;
+  stroke: var(--salvia);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.plot .up {
+  fill: none;
+  stroke: var(--touch);
+  stroke-width: 1.4;
+}

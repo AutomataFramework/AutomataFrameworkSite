@@ -1,0 +1,50 @@
+/* The picture a link preview shows: 1200 by 630. */
+.share {
+  width: 1200px;
+  height: 630px;
+  padding: 56px 72px 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+.share-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.share .brand {
+  font-size: 36px;
+}
+.share .brand i {
+  width: 26px;
+  height: 26px;
+  border-width: 6px;
+}
+.share .tag {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 18px;
+}
+.share h1 {
+  max-width: 1000px;
+  margin-top: 34px;
+  font-size: 72px;
+  line-height: 1.04;
+}
+.share h1 em {
+  color: var(--touch);
+  font-style: normal;
+}
+.share-line {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 27px;
+}
+.share-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 36px;
+}
+.share .thumb img {
+  height: auto;
+}

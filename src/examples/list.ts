@@ -21,6 +21,8 @@ export interface Example {
   name: string
   /** One plain line: what you see when you open it. */
   line: string
+  /** What to ask an AI for after playing it: a small change to the 2D starter. */
+  remix: string
   /** Reserve room in the frame for controls alongside or below the game. */
   pane?: true
   twoWindows?: true
@@ -41,6 +43,7 @@ export const GROUPS: Group[] = [
         folder: 'core/page-around-the-game',
         name: 'The page around the game',
         line: 'Everything a player meets around a game: pick a language, then the menu, pause, settings and the sound mixer. Inside, three dots bounce.',
+        remix: 'give the game a title screen with my own words and colors.',
       },
       {
         phoneFrame: 'picture',
@@ -48,6 +51,7 @@ export const GROUPS: Group[] = [
         folder: 'core/open-a-window',
         name: 'Open a window',
         line: 'The smallest game: a window that plays by itself. Three balls bounce and the seconds count up.',
+        remix: 'add three balls that bounce around the square while I play.',
       },
       {
         phoneFrame: 'tall',
@@ -55,6 +59,7 @@ export const GROUPS: Group[] = [
         folder: 'core/move-with-anything',
         name: 'Move with anything',
         line: 'Move a square with a finger, a gamepad, the keys, the mouse or a trackpad. Change any button in Controls.',
+        remix: 'let me play it with a finger, the arrow keys or a gamepad.',
       },
     ],
   },
@@ -67,6 +72,7 @@ export const GROUPS: Group[] = [
         folder: 'core/settings-for-everyone',
         name: 'Settings for everyone',
         line: 'Walk, jump and run, then make it yours: change any key, pick easier controls, colours for eyes that mix them up, and letters that are easier to read.',
+        remix: 'add a jump button and let players change its key.',
       },
       {
         phoneFrame: 'picture',
@@ -74,6 +80,7 @@ export const GROUPS: Group[] = [
         folder: 'core/save-and-come-back',
         name: 'Save and come back',
         line: 'Collect stars, then close the page and come back: the game kept your play. Keep a few saves of your own from pause.',
+        remix: 'fill it with stars that stay collected when I close the page and come back.',
       },
       {
         phoneFrame: 'picture',
@@ -81,6 +88,7 @@ export const GROUPS: Group[] = [
         folder: 'core/music-and-sounds',
         name: 'Music and sounds',
         line: 'Walk from the garden into the cave and hear the music change. Stars chime. Turn each kind of sound up or down in Sound.',
+        remix: 'add a cave where the music changes when I walk in.',
       },
       {
         phoneFrame: 'picture',
@@ -88,6 +96,7 @@ export const GROUPS: Group[] = [
         folder: 'core/say-hello',
         name: 'Say hello',
         line: 'Pick from six languages and every word changes, even in the middle of a game. Walk the square to collect the stars.',
+        remix: 'add Spanish and Japanese for every word in the game.',
       },
       {
         phoneFrame: 'tall',
@@ -95,6 +104,7 @@ export const GROUPS: Group[] = [
         folder: 'core/record-and-replay',
         name: 'Record and replay',
         line: 'Walk through three gates to the flag, then watch your round again: pause it, jump anywhere, or play it slow or fast.',
+        remix: 'add three gates to walk through, then save a test play that reaches the last one.',
       },
       {
         phoneFrame: 'tall',
@@ -103,6 +113,7 @@ export const GROUPS: Group[] = [
         pane: true,
         name: 'Change it live',
         line: 'Pick a level from the list, or type in its file, and the game changes as you play. A mistake shows which line it is on.',
+        remix: 'add three levels in files of their own that I can switch between.',
       },
       {
         phoneFrame: 'tall',
@@ -111,6 +122,7 @@ export const GROUPS: Group[] = [
         pane: true,
         name: 'One more episode',
         line: 'Play Morning, then Night, and your stars come with you. Switch editions to see what each one gets, or break a save and take the one before it.',
+        remix: 'add a night level that opens after the first one and keeps my score.',
       },
       {
         phoneFrame: 'tall',
@@ -118,6 +130,7 @@ export const GROUPS: Group[] = [
         folder: 'core/wide-world',
         name: 'Wide world',
         line: 'The game fills whatever screen it gets. Turn your phone or stretch the window to see more of the world, and press Lines to see the part every screen shows.',
+        remix: 'make the world wider than the screen and let the picture follow the player.',
       },
       {
         phoneFrame: 'picture',
@@ -125,6 +138,7 @@ export const GROUPS: Group[] = [
         folder: 'core/game-rules',
         name: 'Game rules',
         line: 'Walk to the key, bell and gate to see which rule wins. Save after opening the gate, then load your save. Rules that run once won’t run again.',
+        remix: 'add a key and a locked gate that only opens when I have the key.',
       },
       {
         phoneFrame: 'tall',
@@ -132,6 +146,7 @@ export const GROUPS: Group[] = [
         folder: 'core/little-helpers',
         name: 'Little helpers',
         line: 'Hold to open a chest, switch actions near a signpost, dash past a spike and watch the timers, state stacks, heart count and nearby hints work together.',
+        remix: 'add a chest that opens when I hold a button next to it.',
       },
     ],
   },
@@ -144,6 +159,7 @@ export const GROUPS: Group[] = [
         folder: 'core/play-together',
         name: 'Play together',
         line: 'Race to the golden star with up to three friends on one screen. The first to reach it scores a point.',
+        remix: 'let two players race to the yellow square on one screen.',
       },
       {
         phoneFrame: 'tall',
@@ -152,6 +168,7 @@ export const GROUPS: Group[] = [
         twoWindows: true,
         name: 'Play online',
         line: 'Two windows of the same game, joined inside this page. Make a room in one and join it in the other. Nothing leaves your browser.',
+        remix: 'let a friend join my game with a room code.',
       },
     ],
   },

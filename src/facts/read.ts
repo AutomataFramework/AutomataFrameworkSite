@@ -12,9 +12,16 @@ export function readFacts(sources: Sources): Facts {
   const read = (path: string) => sources.read('framework', path)
   const template = 'packages/create-automata/template'
   const npm: Facts['sources']['npm'] = {}
-  const packages = sources.list('framework', 'packages').map((folder) => {
+  const manifests = sources
+    .list('framework', 'packages')
+    .map((folder) => ({ folder, manifest: JSON.parse(read(`packages/${folder}/package.json`)) }))
+  const uses = (manifest: { dependencies?: object; peerDependencies?: object }) => ({
+    ...manifest.dependencies,
+    ...manifest.peerDependencies,
+  })
+  const published = manifests.filter((one) => !one.manifest.private)
+  const packages = published.map(({ folder, manifest }) => {
     const root = `packages/${folder}/`
-    const manifest = JSON.parse(read(`${root}package.json`))
     const { name, license, description = '', bin = {} } = manifest
     const { version, integrity, files } = sources.published(name)
     if (version) npm[name] = { version, integrity }
@@ -38,23 +45,12 @@ export function readFacts(sources: Sources): Facts {
         },
       ]
     })
-    return { folder, name, license, description, bin: Object.keys(bin), entries }
+    return { folder, name, license, description, bin: Object.keys(bin), entries, uses: uses(manifest) }
   })
   const scripts = JSON.parse(read(`${template}/package.json`)).scripts
   const featureMap = read('docs/superpowers/features.md')
   const config = read('playwright.config.ts')
-  const shownFiles: Record<string, string> = {}
-  for (const file of ['screens/hud.json', 'content/rules.json']) {
-    const path = `examples/core/game-rules/public/${file}`
-    shownFiles[path] = sources.read('examples', path)
-  }
-  for (const path of [
-    'public/content/level.json',
-    'public/screens/hud.json',
-    'messages/en.json',
-    'AGENTS.md',
-  ])
-    read(`${template}/${path}`)
+  for (const path of ['public/screens/hud.json', 'messages/en.json', 'AGENTS.md']) read(`${template}/${path}`)
   if (!sources.list('framework', `${template}/public`).includes('config'))
     throw Error('Missing starter config')
   return {
@@ -69,7 +65,10 @@ export function readFacts(sources: Sources): Facts {
         return { slug, name, size }
       }),
     packages,
-    shownFiles,
+    samples: manifests
+      .filter((one) => one.manifest.private)
+      .map(({ folder, manifest }) => ({ folder, uses: uses(manifest) })),
+    yard: JSON.parse(read(`${template}/public/content/yard.json`)).objects,
     languages: sources.list('framework', 'packages/shell/messages').map((file) => file.replace('.json', '')),
     extensions:
       packages
@@ -77,13 +76,14 @@ export function readFacts(sources: Sources): Facts {
         ?.entries.filter((one) => !/^\.\/(ui|catalog)/.test(one.path))
         .map((one) => one.path.slice(2)) ?? [],
     commands: Object.keys(scripts),
-    mcpTools: [...read('packages/tools/src/features/commands/registry.ts').matchAll(/tool: '([^']+)'/g)].map(
-      (match) => String(match[1]),
+    mcpTools: [...read('packages/tools/src/commands/builtins.ts').matchAll(/tool: '([^']+)'/g)].map((match) =>
+      String(match[1]),
     ),
     skills: sources.list('framework', `${template}/.agents/skills`).map((name) => ({
       name,
       use: /^description: (.+)$/m.exec(read(`${template}/.agents/skills/${name}/SKILL.md`))?.[1] ?? '',
     })),
+    skills3D: sources.list('framework', `${template}-3d/.agents/skills`),
     mcp: sources.list('framework', template).includes('.mcp.json'),
     featureRows: featureMap.match(/^\| [A-Z]/gm)?.length ?? 0,
     featureGroups: featureMap.match(/^## /gm)?.length ?? 0,

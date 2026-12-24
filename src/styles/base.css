@@ -1,199 +1,354 @@
+/* Motif C, Porcelain Gallery: borderless, white space separates, deep-indigo stages float.
+   The colours are Sanzo Wada's blue and white. */
 :root {
-  color-scheme: dark;
-  --ground: #112f2c;
-  --raised: #1f3a33;
-  --words: #fbe6a0;
-  --quiet: #b5af7d;
-  --touch: #e2b540;
-  --mark: #da525d;
-  --title: "Fraunces Variable", Georgia, serif;
-  --label: "Onest Variable", system-ui, sans-serif;
-  --measure: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --corner: 2px;
+  --ground: #ffffff;
+  --raised: #f4f7fb;
+  --raised-hover: #d4e4f4;
+  --hair: #edf2f8;
+  --ink: #0d2b52;
+  --muted: #48607e;
+  --touch: #0057ba;
+  --touch-hover: #003e83;
+  --on-touch: #ffffff;
+  --line: #eaf2fa;
+  --line-hover: #dbe8f7;
+  --code-ground: #f4f7fb;
+  --deep: #000831;
+  --accent: #4f8fe6;
+  --salvia: #96bfe6;
+  --stage: radial-gradient(circle at 72% 28%, #1d4e9e 0%, #0d2b52 52%, #000831 100%);
+  --glass: rgba(0, 8, 49, 0.56);
+  --title: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --label: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --measure: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --track: -0.03em;
+  --r-button: 8px;
+  --r-stage: 10px;
   --gutter: 24px;
+  --page: 1240px;
+  --top: 68px;
+}
+.tint {
+  --code-ground: #dfebf6;
+}
+/* Deep-indigo surfaces: stages, code, terminals and the Studio window. */
+.dark {
+  --ground: #000831;
+  --raised: #121e47;
+  --hair: rgba(150, 191, 230, 0.14);
+  --ink: #f4f8fd;
+  --muted: #96bfe6;
+  --touch: #4f8fe6;
+  --touch-hover: #96bfe6;
+  --on-touch: #000831;
+  --code-ground: #121e47;
+  background: var(--ground);
+  color: var(--ink);
 }
 * {
   box-sizing: border-box;
 }
+[hidden]:not(.hold) {
+  /* biome-ignore lint/complexity/noImportantStyles: hidden must win over every display rule. */
+  display: none !important;
+}
+/* A control that waits for its script keeps its place, so nothing moves when it appears. */
+.hold[hidden] {
+  visibility: hidden;
+}
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--top) + 20px);
 }
 body {
   margin: 0;
   background: var(--ground);
-  color: var(--words);
-  font: 400 18px / 1.5 var(--label);
+  color: var(--ink);
+  font: 400 18px / 1.6 var(--label);
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
+  color: var(--ink);
   font-family: var(--title);
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: var(--track);
+  line-height: 1.12;
   text-wrap: balance;
 }
 p,
 ul,
+ol,
 dl,
-dd {
+dd,
+figure,
+pre {
   margin: 0;
 }
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
 a {
-  color: var(--touch);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
+  color: inherit;
+  text-decoration-color: var(--salvia);
   text-underline-offset: 3px;
+}
+/* A link inside a sentence is as big to a thumb as a button. Inline padding does not move the lines around it. */
+:is(p, dd) a:not([class]) {
+  margin-inline: -5px;
+  padding: 14px 5px;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+code,
+pre,
+kbd {
+  font-family: var(--measure);
+}
+p code,
+li code,
+td code,
+dd code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--code-ground);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 3px solid var(--touch);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 .icon {
   flex: none;
-  width: 1.25em;
-  height: 1.25em;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.fill {
   fill: currentColor;
+  stroke: none;
 }
 .wrap {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--page);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-.label {
-  color: var(--quiet);
-  font: 600 13px / 1.4 var(--label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
-/* ---- Top bar ---- */
-.top {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  height: 64px;
-  background: var(--ground);
-  border-bottom: 1px solid var(--raised);
-}
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-}
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--words);
-  font: 600 24px / 1 var(--title);
-  text-decoration: none;
-}
-.btn {
+/* ---- Buttons and links ---- */
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: var(--corner);
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-button);
   background: var(--touch);
-  color: var(--ground);
-  font: 600 16px / 1 var(--label);
+  color: var(--on-touch);
+  font: 700 16px / 1 var(--label);
   text-decoration: none;
-  cursor: pointer;
+  white-space: nowrap;
 }
-.btn.quiet {
-  border: 1px solid var(--quiet);
-  background: transparent;
-  color: var(--words);
+.button:hover {
+  background: var(--touch-hover);
 }
-.btn.small {
+.button.line {
+  background: var(--line);
+  color: var(--ink);
+}
+.button.line:hover {
+  background: var(--line-hover);
+}
+.button.small {
+  gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
-  font-size: 15px;
+  padding: 0 15px;
+  font-size: 14.5px;
+}
+.button:where(.small) .icon {
+  width: 15px;
+  height: 15px;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--touch);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.more:hover {
+  color: var(--touch-hover);
+}
+.more .icon {
+  width: 16px;
+  height: 16px;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
 }
 
-/* ---- The opening: two lines, then straight into the examples ---- */
-.intro {
-  position: relative;
-  padding: 36px 0 0;
-}
-.intro::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 420px;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--raised) 1px, transparent 1px),
-    linear-gradient(90deg, var(--raised) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(#000, transparent);
-}
-.intro .heads {
-  position: relative;
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 16px 56px;
-  align-items: end;
+/* ---- Tags and chips ---- */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
 }
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  height: 26px;
   padding: 0 10px;
-  border: 1px solid var(--quiet);
-  border-radius: var(--corner);
-  background: var(--ground);
-  font-size: 16px;
-  text-decoration: none;
+  border-radius: var(--r-button);
+  background: var(--raised);
+  color: var(--muted);
+  font: 500 12.5px / 1 var(--measure);
+  white-space: nowrap;
 }
-.tag b {
-  padding: 3px 8px;
-  border: 1px solid var(--mark);
-  border-radius: var(--corner);
-  color: var(--words);
-  font: 600 13px / 1.2 var(--label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.tag.dot {
+  color: var(--ink);
 }
-h1 {
-  margin-top: 16px;
-  font-size: clamp(2.1rem, 4.6vw, 3.5rem);
-  line-height: 1.03;
-  letter-spacing: -0.02em;
+.tag.dot::before,
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
 }
-.lede {
-  color: var(--quiet);
-  font-size: 19px;
-  text-wrap: pretty;
+.tag.solid {
+  background: var(--touch);
+  color: var(--on-touch);
+  font-weight: 600;
 }
-.intro .actions {
+.chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 6px;
+}
+.chips li {
+  padding: 6px 8px;
+  border-radius: var(--r-button);
+  background: var(--raised);
+  color: var(--muted);
+  font: 500 12px / 1 var(--measure);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font: 500 13px / 1 var(--measure);
+}
+/* What is decided but not shipping yet. */
+.next-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--touch);
+  color: var(--on-touch);
+  font: 600 11px / 1 var(--measure);
+  letter-spacing: 0;
+  vertical-align: 2px;
+}
+.soon {
+  color: var(--muted);
+  font: 500 12px / 1 var(--measure);
 }
 
-:focus,
-.files:has(#f-hud:focus-visible) [for="f-hud"],
-.files:has(#f-rules:focus-visible) [for="f-rules"] {
-  outline: 3px solid var(--words);
-  outline-offset: 2px;
+/* ---- Surfaces ---- */
+.panel {
+  overflow: hidden;
+  border-radius: var(--r-stage);
 }
-.examples nav a:focus-visible {
-  outline-offset: -3px;
+.float {
+  box-shadow: 0 24px 48px -28px rgba(13, 43, 82, 0.26);
 }
-.examples nav:focus-within {
-  mask-image: none;
+.fine {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 500;
 }
-.code.more-right,
-.scroll.more-right {
-  mask-image: linear-gradient(to left, transparent, black 24px);
+.lede {
+  max-width: 33em;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 19px;
 }
-section[id],
-.entry[id] {
-  scroll-margin-top: 80px;
+
+/* A radio that picks a tab or a filter. Its label is what people see and press. */
+.pick {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1099px) {
+  :root {
+    --top: 120px;
+  }
+}
+@media (max-width: 719px) {
+  :root {
+    --gutter: 20px;
+    --top: 60px;
+  }
+  body {
+    font-size: 17px;
+  }
+  .float {
+    box-shadow: 0 20px 40px -32px rgba(13, 43, 82, 0.26);
+  }
+  .badges {
+    gap: 6px;
+  }
+  .badges .tag {
+    height: auto;
+    min-height: 26px;
+    padding-block: 4px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .lede {
+    margin-top: 16px;
+    font-size: 17px;
+  }
+  .ctas .button {
+    flex: 1;
+    padding: 0 12px;
+  }
 }

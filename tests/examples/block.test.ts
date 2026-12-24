@@ -8,18 +8,17 @@ const [first, second] = EXAMPLES
 describe('the examples block', () => {
   test('marks only the picked example, and frames it', () => {
     if (!first || !second) throw new Error('The tests need two examples.')
-    const html = examplesBlock(second.slug, 2)
+    const html = examplesBlock(second.slug)
     expect(html.match(/aria-current="page"/g)).toHaveLength(1)
     expect(html).toContain(`<a class="row" href="/examples/${second.slug}/" aria-current="page">`)
     expect(html).toContain(`<a class="row" href="/examples/${first.slug}/">`)
     expect(html).toContain(`<iframe src="${EXAMPLES_HOST}/${second.slug}/" title="${second.name}"`)
-    expect(html).toContain(`<h2 class="title">${second.name}</h2>`)
-    expect(examplesBlock(second.slug, 1)).toContain(`<h1 class="title">${second.name}</h1>`)
+    expect(html).toContain(`<h1 class="title">${second.name}</h1>`)
   })
 
   test('only Change it live and One more episode get room for a pane', () => {
     for (const { slug, name } of EXAMPLES) {
-      const html = examplesBlock(slug, 1)
+      const html = examplesBlock(slug)
       const address = `${EXAMPLES_HOST}/${slug}/`
       if (slug === 'play-online') {
         expect(html.match(/<iframe /g)).toHaveLength(3)
@@ -48,18 +47,18 @@ describe('the examples block', () => {
 
   test('never says the example is running: it waits, dimmed, under its own "Click to try"', () => {
     if (!second) throw new Error('The tests need two examples.')
-    const html = examplesBlock(second.slug, 2)
+    const html = examplesBlock(second.slug)
     expect(html).not.toMatch(/running/i)
     expect(html).not.toContain('class="running"')
   })
 
   test('refuses an example that is not in the list', () => {
-    expect(() => examplesBlock('no-such-example', 2)).toThrow('no-such-example')
+    expect(() => examplesBlock('no-such-example')).toThrow('no-such-example')
   })
 })
 
 test('future examples are text only', () => {
-  const html = examplesBlock('wide-world', 1, [{ name: 'Future game' }])
+  const html = examplesBlock('wide-world', [{ name: 'Future game' }])
   expect(html).toContain('Coming next')
   expect(html).toContain('<span class="row soon">Future game')
 })
@@ -98,6 +97,8 @@ describe('the pages on disk', () => {
       expect(existsSync(`examples/${example.slug}/index.html`), example.slug).toBe(true)
       expect(existsSync(`public/examples/${example.slug}.png`), example.slug).toBe(true)
     }
-    expect(readdirSync('examples').sort()).toEqual(EXAMPLES.map((example) => example.slug).sort())
+    expect(readdirSync('examples').sort()).toEqual(
+      [...EXAMPLES.map((example) => example.slug), 'index.html'].sort(),
+    )
   })
 })

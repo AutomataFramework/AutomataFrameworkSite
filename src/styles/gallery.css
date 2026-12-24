@@ -1,0 +1,227 @@
+/* ---- Cards: a picture, a name, a line and what to do ---- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 44px 24px;
+}
+.cards.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px 32px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-stage);
+  background: var(--deep) var(--stage);
+  transition: transform 0.15s;
+}
+.card:hover .thumb {
+  transform: translateY(-3px);
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb .pill {
+  top: 14px;
+  height: 26px;
+  background: rgba(0, 8, 49, 0.78);
+}
+.go {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0057ba;
+}
+.go .icon {
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+}
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 2px 0;
+}
+.card h3 {
+  font-size: 20px;
+}
+.card p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.card-actions .source {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.card-actions .source:hover {
+  color: var(--touch);
+}
+
+/* ---- Filters: a radio per filter, so they work without a script ---- */
+.filters {
+  position: sticky;
+  top: var(--top);
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+}
+.filters .wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 62px;
+  padding-block: 12px;
+}
+.pills {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pills label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-button);
+  background: var(--raised);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pills label span {
+  color: var(--muted);
+  font: 500 12px / 1 var(--measure);
+}
+.pills label:hover {
+  background: var(--raised-hover);
+}
+.pills label:has(:checked) {
+  background: var(--touch);
+  color: var(--on-touch);
+  font-weight: 700;
+}
+.pills label:has(:checked) span {
+  color: var(--on-touch);
+}
+.pills label:has(:focus) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+main:has(.pills [value="start-here"]:checked) .card:not([data-kinds~="start-here"]),
+main:has(.pills [value="menus-and-screens"]:checked) .card:not([data-kinds~="menus-and-screens"]),
+main:has(.pills [value="multiplayer"]:checked) .card:not([data-kinds~="multiplayer"]),
+main:has(.pills [value="3d"]:checked) .card:not([data-kinds~="3d"]),
+main:has(.pills [value="2d"]:checked) .card:not([data-kinds~="2d"]),
+main:has(.pills [value="phone"]:checked) .card:not([data-kinds~="phone"]) {
+  display: none;
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: var(--r-button);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.gallery {
+  padding: 28px 0 112px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}
+@media (max-width: 1099px) {
+  .cards,
+  .cards.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 719px) {
+  .cards {
+    gap: 28px 14px;
+  }
+  .cards.three {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .cards:not(.three) .card-body {
+    padding-top: 12px;
+  }
+  .cards:not(.three) .card h3 {
+    font-size: 17px;
+  }
+  .cards:not(.three) .card p {
+    font-size: 13.5px;
+  }
+  .cards:not(.three) :is(.button.line, .source, .go) {
+    display: none;
+  }
+  .cards:not(.three) .card-actions .button {
+    flex: 1;
+  }
+  .card-actions .button.line .icon,
+  .find {
+    display: none;
+  }
+  .pills {
+    gap: 6px;
+  }
+  .pills label {
+    padding: 0 12px;
+    font-size: 14.5px;
+  }
+  .gallery {
+    padding: 20px 0 72px;
+  }
+}
+/* On a short screen the filters scroll away instead of covering the cards. */
+@media (max-height: 599px) {
+  .filters {
+    position: static;
+  }
+}

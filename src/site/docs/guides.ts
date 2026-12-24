@@ -1,28 +1,49 @@
+import type { Language } from '../code.ts'
+import type { IconName } from '../icons.ts'
 import { agents } from './agent-rules-and-skills.ts'
 import { capabilities } from './capabilities-and-mit-license.ts'
 import { replay } from './determinism-and-replay.ts'
 import { faq } from './faq.ts'
 import { mobile } from './mobile-and-accessibility-shell.ts'
 import { overview } from './overview.ts'
-export interface Section {
-  id?: string
-  title?: string
-  short?: string
-  paragraphs: string[]
-  items?: string[]
-  panelTitle?: string
-  panel?: string[]
+
+interface Tab {
+  title: string
+  language?: Language
+  lines: string[]
 }
-export const groups = ['Start', 'Coming from', 'How it works', 'Agents', 'Project'] as const
-type Guide = { title: string; slug: string; group: (typeof groups)[number]; line: string } & (
-  | { state: 'soon' }
-  | { state: 'written'; body: Section[] }
-)
+export type Block =
+  | { kind: 'words'; words: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'panel'; title: string; lines: string[]; language?: Language; copied?: string }
+  | { kind: 'tabs'; name: string; label: string; copied: string; tabs: Tab[] }
+  | { kind: 'note'; mark: IconName; title: string; words: string }
+  | { kind: 'links'; links: { small: string; words: string; to: string }[] }
+export type Section = { short?: string; paragraphs?: string[]; items?: string[]; blocks?: Block[] } & (
+  | { panel: string[]; panelTitle: string }
+  | { panel?: undefined; panelTitle?: undefined }
+) &
+  ({ id: string; title: string } | { id?: undefined; title?: undefined })
+export type GroupName =
+  | 'Get started'
+  | 'Make it yours'
+  | "How it's built"
+  | 'Game code'
+  | 'Commands and tools'
+export interface Page {
+  title: string
+  slug: string
+  /** Its place in the list of guides. */
+  group: GroupName
+  line: string
+  body: Section[]
+}
+type Guide = ({ state: 'written' } & Page) | { state: 'soon'; title: string; slug: string }
 export const guides: Guide[] = [
   {
-    title: 'Overview',
-    line: 'What Automata is and how a game is put together.',
-    group: 'Start',
+    title: 'What a game is made of',
+    line: 'The files in a game, and what each one is for.',
+    group: 'Get started',
     slug: 'overview',
     state: 'written',
     body: overview,
@@ -30,7 +51,7 @@ export const guides: Guide[] = [
   {
     title: 'Determinism & Replay',
     line: 'Why the same inputs always give the same game.',
-    group: 'How it works',
+    group: 'Game code',
     slug: 'determinism-and-replay',
     state: 'written',
     body: replay,
@@ -38,7 +59,7 @@ export const guides: Guide[] = [
   {
     title: 'Agent Rules & Skills',
     line: 'AGENTS.md, the starter skills and the tools.',
-    group: 'Agents',
+    group: 'Commands and tools',
     slug: 'agent-rules-and-skills',
     state: 'written',
     body: agents,
@@ -46,7 +67,7 @@ export const guides: Guide[] = [
   {
     title: 'FAQ',
     line: 'Short answers to common questions.',
-    group: 'Project',
+    group: 'Get started',
     slug: 'faq',
     state: 'written',
     body: faq,
@@ -54,51 +75,41 @@ export const guides: Guide[] = [
   {
     title: 'Mobile & Accessibility Shell',
     line: 'Touch, turning, safe areas and settings for everyone.',
-    group: 'How it works',
+    group: 'Make it yours',
     slug: 'mobile-and-accessibility-shell',
     state: 'written',
     body: mobile,
   },
   {
     title: 'Capabilities & MIT License',
-    line: 'What works, what is planned and what the licence covers.',
-    group: 'Project',
+    line: 'What works today, what comes next and what the licence covers.',
+    group: "How it's built",
     slug: 'capabilities-and-mit-license',
     state: 'written',
     body: capabilities,
   },
   {
     title: 'From Unity',
-    line: 'GameObjects, scenes and ScriptableObjects, as files and rules.',
-    group: 'Coming from',
     slug: 'from-unity',
     state: 'soon',
   },
   {
     title: 'From Godot',
-    line: 'Nodes, scenes and signals, as files and rules.',
-    group: 'Coming from',
     slug: 'from-godot',
     state: 'soon',
   },
   {
     title: 'From Unreal',
-    line: 'Actors and Blueprints, as files and rules.',
-    group: 'Coming from',
     slug: 'from-unreal',
     state: 'soon',
   },
   {
     title: 'From GameMaker',
-    line: 'Objects, events and rooms, as files and rules.',
-    group: 'Coming from',
     slug: 'from-gamemaker',
     state: 'soon',
   },
   {
     title: 'From Web',
-    line: 'State, components and frames, as a game loop.',
-    group: 'Coming from',
     slug: 'from-web',
     state: 'soon',
   },

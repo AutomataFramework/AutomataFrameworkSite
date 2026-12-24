@@ -29,7 +29,5 @@ export const PROOFS = {
   'extensions-are-opt-in': (facts: SiteFacts) =>
     facts.extensions.length > 0 ? undefined : 'the extensions package lists no features.',
   'skills-ship-with-the-starter': (facts: SiteFacts) =>
-    facts.skills.length === 4 && facts.mcp
-      ? undefined
-      : 'the starter lacks its four skills or its tools file.',
+    facts.skills.length > 0 && facts.mcp ? undefined : 'the starter lacks its skills or its tools file.',
 }

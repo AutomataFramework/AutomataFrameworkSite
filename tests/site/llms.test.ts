@@ -10,7 +10,8 @@ test('the map and full reference cover the same live packages and no unwritten g
   const full = files['llms-full.txt']
   expect(full.startsWith(files['llms.txt'])).toBe(true)
   expect(full).not.toMatch(/Soon|DUEL/)
-  for (const path of ['/docs/', '/docs/overview/', '/agents/']) expect(files['llms.txt']).toContain(path)
+  for (const path of ['/docs/', '/docs/overview/', '/agents/', '/examples/', '/architecture/'])
+    expect(files['llms.txt']).toContain(path)
   for (const group of API) {
     expect(files['llms.txt']).toContain(`/api/#${group.folder}`)
     for (const entry of group.entries) expect(full).toContain(`\`${entry.name}\`: ${entry.line}`)

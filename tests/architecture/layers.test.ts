@@ -2,7 +2,9 @@ import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 test('page rendering is pure and browser, facts and waitlist imports stay separate', () => {
-  for (const path of globSync('src/{site,waitlist,facts}/**/*.ts')) {
+  const paths = globSync('src/{site,waitlist,facts}/**/*.ts').map((path) => path.replaceAll('\\', '/'))
+  expect(paths).toContain('src/site/chrome.ts')
+  for (const path of paths) {
     const source = readFileSync(path, 'utf8')
     if (path.startsWith('src/site/') && !path.includes('/client/'))
       expect(source, path).not.toMatch(/node:|\b(document|window)\b/)

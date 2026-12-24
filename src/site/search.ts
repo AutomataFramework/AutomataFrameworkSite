@@ -8,9 +8,7 @@ export interface Result {
 }
 export function searchIndex(routes: Route[]): Result[] {
   return [
-    ...routes.flatMap(({ path, listed }) =>
-      listed ? [{ ...listed, title: listed.title.split(':')[0] ?? listed.title, path }] : [],
-    ),
+    ...routes.flatMap(({ path, listed }) => (listed ? [{ ...listed, path }] : [])),
     ...API.flatMap((group) =>
       group.entries.map(({ name, line }) => ({
         kind: 'API',

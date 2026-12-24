@@ -17,5 +17,7 @@ test('the snapshot records public sources, real files and all live sizes', () =>
   }
   expect(facts.mcpTools).toContain('check_game')
   expect(facts.featureRows).toBeGreaterThan(0)
-  expect(Object.values(facts.shownFiles)).toHaveLength(2)
+  expect(facts.yard.map((thing) => thing.id)).toContain('coin-2')
+  expect(facts.skills3D.length).toBeGreaterThan(0)
+  expect(facts.samples.map((sample) => sample.folder)).toEqual(['examples-3d', 'sample-3d'])
 })

@@ -1,14 +1,16 @@
 # Automata Framework: the website
 
 This repository contains the pages for [Automata Framework](https://automataframework.com), including the
-examples, quick start and privacy page. The live site is frozen. See the [working guide](AGENTS.md) before making changes.
+demos, the guides and the privacy page. The live site is frozen. See the [working guide](AGENTS.md) before making changes.
 
 - Vite builds the pages into `dist/`. Same-repository pull requests and pushes to `main` update static previews
   behind Cloudflare Access. Previews omit the waitlist functions, database and mailer. Merging does not publish
   to the live site.
-- **The site has its own look**: palette No. 325 (deep green ground, yellow words, ocher for what can be pressed) and
-  the fonts Fraunces and Onest. The colours and fonts are in `src/styles.css`. The fonts' licences are served at
-  `/licences.txt`.
+- **The site has its own look**: white and porcelain blue from Sanzo Wada's color combinations, with the fonts Zen Kaku
+  Gothic New and Spline Sans Mono served from this site. The colours are in `src/styles/base.css`. The fonts' licences
+  are served at `/licences.txt`.
+- **Showcase and the studio logos wait for real games.** Both are off in `src/site/features.ts`. To look at them, add
+  `?features=showcase,studio-logos` to an address.
 - Run the [local checks](AGENTS.md#local-verification) before pushing. Every PR runs lint, type checks,
   Knip, unit tests and a build in `gate`. The separate `commit-authors` check also runs on PR edits.
   After each merge, main runs `pnpm test:journeys` once in Chromium, WebKit and Firefox with a local database seeded with test addresses.

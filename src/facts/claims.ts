@@ -49,13 +49,13 @@ export const CLAIMS: Claim[] = [
     proof: 'skills-ship-with-the-starter',
   },
   {
-    title: 'Change it yourself, without another prompt',
-    line: 'Free editors in the browser that work on a tablet.',
+    title: 'Change it by eye',
+    line: 'Automata Studio, a paid desktop app that edits the same files as your AI.',
     state: 'building',
   },
   {
-    title: '3D games',
-    line: '2D works today. 3D is planned after the core game systems.',
+    title: 'A 3D game from one command',
+    line: 'The 3D starter works in the repository. Its packages reach npm next.',
     state: 'building',
   },
 ]

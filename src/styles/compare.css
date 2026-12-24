@@ -1,0 +1,165 @@
+/* ---- What it is for, and what each side does ---- */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+}
+.trio .no {
+  color: var(--touch);
+  font: 600 13px / 1 var(--measure);
+}
+.trio h3 {
+  margin-top: 14px;
+  font-size: 24px;
+}
+.trio p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.matrix :is(th, td) {
+  padding: 17px 22px;
+  border-bottom: 1px solid var(--hair);
+  text-align: left;
+  vertical-align: top;
+}
+.matrix thead th {
+  padding-block: 24px 20px;
+  font: 700 23px / 1.1 var(--title);
+  letter-spacing: var(--track);
+}
+.matrix small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font: 500 12.5px / 1.3 var(--measure);
+  letter-spacing: 0;
+}
+.matrix tbody th {
+  width: 30%;
+  font-weight: 700;
+}
+.matrix td {
+  width: 35%;
+  color: var(--muted);
+  font-weight: 500;
+}
+.matrix td b {
+  color: var(--ink);
+}
+.matrix .studio {
+  background: var(--raised);
+}
+.matrix thead .studio {
+  border-radius: var(--r-stage) var(--r-stage) 0 0;
+}
+.matrix tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.matrix tbody tr:last-child .studio {
+  border-radius: 0 0 var(--r-stage) var(--r-stage);
+}
+.matrix .icon {
+  margin-right: 8px;
+  color: var(--touch);
+  vertical-align: -3px;
+}
+/* ---- A form that is not open yet, on a dark stage ---- */
+.later {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  align-items: center;
+  padding: 56px;
+  border-radius: var(--r-stage);
+  background: var(--deep) var(--stage);
+}
+.later h2 {
+  font-size: clamp(29px, 3vw, 42px);
+}
+.later p {
+  margin-top: 14px;
+  color: #dbe8f7;
+}
+.later fieldset {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.later input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-button);
+  background: #ffffff;
+  color: #48607e;
+  font: 400 16px / 1 var(--label);
+  opacity: 1;
+}
+.later input::placeholder {
+  color: #48607e;
+  opacity: 1;
+}
+.later .button {
+  min-height: 52px;
+  background: var(--salvia);
+  cursor: default;
+}
+.later .note-line {
+  margin-top: 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.later .note-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+@media (max-width: 719px) {
+  .trio,
+  .later {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matrix .icon {
+    display: none;
+  }
+  .tile:has(.matrix) {
+    padding: 6px;
+  }
+  .matrix {
+    table-layout: fixed;
+    font-size: 13.5px;
+  }
+  .matrix :is(th, td) {
+    width: auto;
+    padding: 12px 8px;
+  }
+  .matrix thead th {
+    font-size: 15px;
+  }
+  .matrix small {
+    font-size: 11px;
+  }
+  .later {
+    gap: 24px;
+    padding: 30px 22px;
+  }
+  .later fieldset {
+    flex-direction: column;
+  }
+  .later input {
+    flex: none;
+  }
+}

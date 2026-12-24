@@ -2,89 +2,84 @@ import { expect } from '@playwright/test'
 import { written } from '../../src/site/docs/guides.ts'
 import { SIZES, test } from './page.ts'
 
-test('Only written guides open and Overview links to its sections', async ({ page, browserName }) => {
-  const nextLink = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
-  const groups = ['Start', 'Coming from', 'How it works', 'Agents', 'Project']
+const [phone, , computer] = SIZES
+const planned = ['From Unity', 'From Godot', 'From Unreal', 'From GameMaker', 'From Web']
+
+test('Get Started offers one prompt or three package managers, and every written guide', async ({ page }) => {
   await page.goto('/docs/')
-  await expect(page.locator('.hub h2')).toHaveText(groups)
-  await expect(page.locator('.hub section').nth(2).locator('strong')).toHaveText([
-    'Determinism & Replay',
-    'Mobile & Accessibility Shell',
-  ])
-  const titles = await page.locator('.hub .card strong').allTextContents()
-  await expect(page.locator('.card[aria-disabled=true]')).toHaveCount(5)
-  await page.locator('.hub a').first().focus()
-  await page.keyboard.press(nextLink)
-  await page.keyboard.press(nextLink)
-  for (const link of await page.locator('.hub section:nth-of-type(n+3) a').all()) {
-    await expect(link).toBeFocused()
-    await page.keyboard.press(nextLink)
+  await expect(page.locator('h1')).toHaveText('Make your first game.')
+  const ways = page.getByRole('group', { name: 'Ways to make a game' })
+  await expect(ways.locator('pre:visible')).toContainText('install it, read AGENTS.md')
+  for (const [name, command] of [
+    ['npm', 'npm create automata@preview my-game -- --2d'],
+    ['pnpm', 'pnpm create automata@preview my-game --2d'],
+    ['bun', 'bun create automata@preview my-game --2d'],
+  ] as const) {
+    await ways.getByText(name, { exact: true }).click()
+    await expect(ways.locator('pre:visible')).toHaveCount(1)
+    await expect(ways.locator('pre:visible')).toContainText(`$ ${command}`)
   }
+  const list = page.locator('.docs > .docs-nav')
+  await expect(list.locator('[aria-current="page"]')).toHaveText('Make your first game')
   for (const guide of written)
-    await expect(page.locator(`.hub a[href="/docs/${guide.slug}/"] strong`)).toHaveText(guide.title)
-  await expect(page.locator('.hub [aria-disabled] strong')).toHaveText([
-    'From Unity',
-    'From Godot',
-    'From Unreal',
-    'From GameMaker',
-    'From Web',
-  ])
-  await expect(page.locator('.hub [aria-disabled]:is(a,button,[tabindex])')).toHaveCount(0)
-  await expect(page.locator('footer .wordmark')).toBeFocused()
-  await page.getByText('Overview', { exact: true }).click()
-  for (const list of ['.wide-only', '.fold nav']) {
-    await expect(page.locator(`${list} .label`)).toHaveText(groups)
-    await expect(page.locator(`${list} :is(a,[aria-disabled])`)).toHaveText(
-      titles.map((title) => (title.startsWith('From ') ? `${title}Soon` : title)),
-    )
+    await expect(list.locator(`a[href="/docs/${guide.slug}/"]`)).toHaveText(guide.title)
+  // Plans are words, not links, and the keyboard passes over them.
+  await list.getByText('Coming from another engine', { exact: true }).click()
+  for (const title of planned) {
+    await expect(list.getByText(title)).toBeVisible()
+    await expect(list.getByRole('link', { name: title })).toHaveCount(0)
   }
-  await page.locator('.toc a').last().click()
-  await expect(page).toHaveURL(/#stands$/)
-  await page.setViewportSize(SIZES[0])
-  await page.locator('.side summary').click()
-  await expect(page.locator('.fold [aria-current]')).toHaveText('Overview')
-  await page.locator('.side summary').click()
-  const panel = page.locator('.code')
-  await expect(panel).toHaveClass(/more-right/)
-  await panel.evaluate((node) => {
-    node.scrollLeft = node.scrollWidth
-  })
-  await expect(panel).not.toHaveClass(/more-right/)
+  await list.getByText("How it's built", { exact: true }).click()
+  await list.getByRole('link', { name: 'Overview', exact: true }).click()
+  await expect(page).toHaveURL(/\/architecture\/$/)
 })
 
 test('Each guide links to its sections and the next page and fades wide code on phones', async ({ page }) => {
   await page.goto('/docs/overview/')
   for (const [index, guide] of written.entries()) {
-    await page.setViewportSize(SIZES[2])
+    await page.setViewportSize(computer)
     await expect(page.locator('h1')).toHaveText(guide.title)
-    for (const list of ['.wide-only', '.fold nav']) {
-      await expect(page.locator(`${list} [aria-current]`)).toHaveText(guide.title)
-      expect(
-        await page
-          .locator(`${list} a[href^="/docs/"]`)
-          .evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort()),
-      ).toEqual(written.map((entry) => `/docs/${entry.slug}/`).sort())
-    }
-    const ids = await page
-      .locator('.prose h2')
-      .evaluateAll((headings) => headings.map((node) => `#${node.id}`))
+    await expect(page.locator('.docs > .docs-nav [aria-current="page"]')).toHaveText(guide.title)
+    const ids = await page.locator('.doc h2').evaluateAll((headings) => headings.map((node) => `#${node.id}`))
+    expect(ids.length).toBeGreaterThan(0)
     expect(
-      await page.locator('.toc a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+      await page.locator('.toc ol a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
     ).toEqual(ids)
-    await page.setViewportSize(SIZES[0])
-    const panel = page.locator('.code')
-    await expect(panel).toHaveAttribute('tabindex', '0')
+    await page.setViewportSize(phone)
+    await page.locator('.docs-bar > summary').click()
+    await expect(page.locator('.docs-bar [aria-current="page"]')).toHaveText(guide.title)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.docs-bar .docs-nav')).toBeHidden()
     await page.evaluate(() => document.fonts.ready)
-    const overflows = await panel.evaluate((node) => node.scrollWidth > node.clientWidth + 1)
-    await expect(panel).toHaveClass(overflows ? /more-right/ : /^code$/)
-    await panel.evaluate((node) => {
-      node.scrollLeft = node.scrollWidth
-    })
-    await expect(panel).not.toHaveClass(/more-right/)
+    for (const panel of await page.locator('.doc .code').all()) {
+      await expect(panel).toHaveAttribute('tabindex', '0')
+      const overflows = await panel.evaluate((node) => node.scrollWidth > node.clientWidth + 1)
+      await expect(panel).toHaveClass(overflows ? /more-right/ : /^code$/)
+      await panel.evaluate((node) => {
+        node.scrollLeft = node.scrollWidth
+      })
+      await expect(panel).not.toHaveClass(/more-right/)
+    }
     const next = written[index + 1]
-    await page.locator('.next a').click()
+    await page.locator('nav.next a').click()
     await expect(page).toHaveURL(new RegExp(next ? `/docs/${next.slug}/$` : '/start/$'))
   }
+})
+
+test('the list beside a guide marks the part being read and jumps below the bar', async ({ page }) => {
+  await page.setViewportSize(computer)
+  await page.goto('/docs/')
+  const parts = page.locator('.toc ol a')
+  await expect(parts.first()).toHaveAttribute('aria-current', 'true')
+  await parts.nth(1).click()
+  await expect(page).toHaveURL(/#play$/)
+  await expect(page.locator('#play')).toBeFocused()
+  await expect(parts.nth(1)).toHaveAttribute('aria-current', 'true')
+  await expect(page.locator('.toc [aria-current]')).toHaveCount(1)
+  const bar = await page.locator('header').boundingBox()
+  await expect
+    .poll(async () => (await page.locator('#play').boundingBox())?.y ?? 0)
+    .toBeGreaterThanOrEqual((bar?.height ?? 0) - 1)
 })
 
 test('Short desktop screens show the full current guide and separate paragraphs', async ({ page }) => {
@@ -92,7 +87,7 @@ test('Short desktop screens show the full current guide and separate paragraphs'
     await page.setViewportSize({ width: 1280, height })
     for (const slug of ['capabilities-and-mit-license', 'faq']) {
       await page.goto(`/docs/${slug}/`)
-      const side = page.locator('nav.side.wide-only')
+      const side = page.locator('.docs > .docs-nav')
       await expect(side.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 })
       const visible = await side.evaluate((nav) => {
         const box = nav.querySelector('[aria-current="page"]')?.getBoundingClientRect()
@@ -100,7 +95,14 @@ test('Short desktop screens show the full current guide and separate paragraphs'
         return box && box.top >= bounds.top && box.bottom <= bounds.bottom
       })
       expect(visible).toBe(true)
-      await expect(page.locator('.prose p + p').first()).toHaveCSS('margin-top', '12px')
+      const gap = await page
+        .locator('.words + .words')
+        .first()
+        .evaluate((second) => {
+          const first = second.previousElementSibling?.getBoundingClientRect()
+          return second.getBoundingClientRect().top - (first?.bottom ?? 0)
+        })
+      expect(gap).toBeGreaterThanOrEqual(12)
     }
   }
 })

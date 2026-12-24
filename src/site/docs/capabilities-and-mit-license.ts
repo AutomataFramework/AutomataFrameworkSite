@@ -18,29 +18,18 @@ export const capabilities: Section[] = [
   {
     id: 'building',
     short: 'Being built',
-    title: 'Being built',
-    paragraphs: [
-      'Being built — free browser editors for use on a tablet.',
-      'Being built — 3D games are planned after the core game systems.',
-    ],
+    title: 'What is still being built?',
+    items: CLAIMS.filter((claim) => claim.state === 'building').map((claim) => claim.line),
   },
   {
     id: 'mit',
     short: 'MIT terms',
     title: 'What does MIT let me do?',
     paragraphs: [
-      'For packages marked MIT, you can use, copy, change and distribute the software and its documentation. You can sell copies and grant others permission to use them.',
+      'Every package below is MIT. You can use, copy, change and distribute the software and its documentation. You can sell copies and grant others permission to use them.',
       'Include the copyright and permission notices with copies or substantial portions of the software. The licence gives no warranty.',
     ],
     panelTitle: 'Licences from package.json',
     panel: facts.packages.map((pkg) => `${pkg.name.padEnd(32)} ${pkg.license}`),
-  },
-  {
-    id: 'art',
-    short: 'Art package',
-    title: 'What about the art package?',
-    paragraphs: [
-      `@automataframework/art has its own licence, ${facts.packages.find((pkg) => pkg.folder === 'art')?.license}. Read its LICENSE file before distributing it. The MIT terms above apply only to the packages marked MIT.`,
-    ],
   },
 ]

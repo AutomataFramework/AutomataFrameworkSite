@@ -16,7 +16,7 @@ export const agents: Section[] = [
     paragraphs: [
       `The starter points to ${facts.skills.length} short guides in .agents/skills/. Pick the question that fits the change.`,
     ],
-    items: facts.skills.map(({ name, use }) => `${name} — ${use}`),
+    items: facts.skills.map(({ name, use }) => `${name}: ${use}`),
   },
   {
     id: 'tools',
@@ -27,7 +27,7 @@ export const agents: Section[] = [
       'Ask before deleting files, adding packages or sharing the game. The link tool makes the whole folder public.',
     ],
     panelTitle: 'Starter commands and MCP names',
-    panel: tools.map(([name, tool]) => `${command(name).padEnd(20)} ${mcpTool(tool)}`),
+    panel: tools.map((one) => `${command(one.command).padEnd(20)} ${mcpTool(one.tool)}`),
   },
   {
     id: 'restore',
