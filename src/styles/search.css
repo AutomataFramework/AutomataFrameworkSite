@@ -121,7 +121,6 @@ dialog.search label {
 }
 @media (hover: none), (pointer: coarse) {
   .search-foot,
-  [data-shortcut],
   [data-key] {
     display: none;
   }
