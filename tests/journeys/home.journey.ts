@@ -44,6 +44,7 @@ for (const size of SIZES) {
       await page.goto('/')
       const plays = page.getByRole('link', { name: /^Play .* now$/ })
       await expect(plays).toHaveCount(4)
+      await expect(page.locator('.card h3')).toHaveCount(4)
       for (const play of await plays.all()) {
         const to = await play.getAttribute('href')
         expect(EXAMPLES.map((example) => `/examples/${example.slug}/`)).toContain(to)
@@ -57,13 +58,21 @@ for (const size of SIZES) {
       browserName,
     }) => {
       await page.goto('/')
+      await expect(page.locator('.hero canvas')).toHaveAttribute('tabindex', '0')
       if (browserName === 'webkit') {
-        for (const target of await page
-          .locator('a:visible,button:visible,summary:visible,pre:visible')
-          .all()) {
-          await target.focus()
-          await expect(target).toHaveCSS('outline-style', 'solid')
-        }
+        const missed = await page
+          .locator('a:visible,button:visible,summary:visible,pre:visible,canvas:visible[tabindex]')
+          .evaluateAll((targets) =>
+            targets
+              .filter((target) => {
+                if (!(target instanceof HTMLElement)) return true
+                target.focus()
+                const ringed = target.closest('canvas')?.parentElement ?? target
+                return document.activeElement !== target || getComputedStyle(ringed).outlineStyle !== 'solid'
+              })
+              .map((target) => target.outerHTML.slice(0, 80)),
+          )
+        expect(missed).toEqual([])
         return
       }
       const stops = await page.locator('a,button,summary,input,pre,canvas').count()
@@ -76,7 +85,11 @@ for (const size of SIZES) {
         await page.keyboard.press('Tab')
         const { ring, what } = await page.evaluate(() => {
           const focused = document.activeElement as HTMLElement
-          const ringed = focused instanceof HTMLInputElement ? (focused.labels?.[0] ?? focused) : focused
+          const proxy =
+            focused instanceof HTMLInputElement
+              ? focused.labels?.[0]
+              : focused.closest('canvas')?.parentElement
+          const ringed = proxy ?? focused
           return { ring: getComputedStyle(ringed).outlineStyle, what: ringed.outerHTML.slice(0, 80) }
         })
         expect(ring, what).toBe('solid')
@@ -94,6 +107,67 @@ for (const size of SIZES) {
     })
   })
 }
+
+test('the hero focus ring clears every clipping ancestor', async ({ page }) => {
+  await page.goto('/')
+  const canvas = page.locator('.hero canvas:visible')
+  await expect(canvas).toHaveAttribute('tabindex', '0')
+  await canvas.focus()
+  await expect(canvas).toBeFocused()
+  const stage = page.locator('.hero .stage-view')
+  await expect(stage).toHaveCSS('outline-style', 'solid')
+  await expect(stage).toHaveCSS('outline-width', '3px')
+  await expect(stage).toHaveCSS('outline-offset', '3px')
+  expect(
+    await stage.evaluate((node) => {
+      const bounds = node.getBoundingClientRect()
+      for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent)
+        const box = parent.getBoundingClientRect()
+        if (style.overflowX !== 'visible' && (bounds.left - 6 < box.left || bounds.right + 6 > box.right))
+          return false
+        if (style.overflowY !== 'visible' && (bounds.top - 6 < box.top || bounds.bottom + 6 > box.bottom))
+          return false
+      }
+      return true
+    }),
+  ).toBe(true)
+})
+
+test('file paths and editor names never overlap on tablets or landscape phones', async ({ page }) => {
+  await page.goto('/')
+  await fontsLoaded(page)
+  await expect(page.locator('.tree li')).toHaveCount(5)
+  for (const width of [768, 834, 844, 1024]) {
+    await page.setViewportSize({ width, height: 768 })
+    const overlaps = await page.locator('.tree li').evaluateAll((rows) =>
+      rows
+        .filter((row) => {
+          const [path, label] = Array.from(row.children)
+          if (!path || !label) throw Error('Missing path or editor')
+          const range = document.createRange()
+          range.selectNodeContents(path)
+          const a = range.getBoundingClientRect()
+          const b = label.getBoundingClientRect()
+          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+        })
+        .map((row) => row.textContent),
+    )
+    expect(overlaps, String(width)).toEqual([])
+  }
+})
+
+test('a primary action fits above the fold in landscape', async ({ page }) => {
+  await page.goto('/')
+  await fontsLoaded(page)
+  for (const [width, height] of [
+    [844, 390],
+    [1024, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('.hero .ctas a').first()).toBeInViewport({ ratio: 1 })
+  }
+})
 
 test('one request reads as three steps, by mouse and by keyboard', async ({ page }) => {
   await page.goto('/')

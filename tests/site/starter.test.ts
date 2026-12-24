@@ -11,7 +11,9 @@ test('the site makes a 2D game until the 3D package is on npm', () => {
 
 test('every shown create command is one of the three that work', () => {
   for (const { route, html } of pages)
-    for (const [shown] of html.matchAll(/(?:npm|pnpm|bun) create automata[^"&<]*/g))
+    for (const [shown] of html
+      .replaceAll(/<span class="nowrap">([^<]+)<\/span>/g, '$1')
+      .matchAll(/(?:npm|pnpm|bun) create automata[^"&<]*/g))
       expect(
         [CREATE, CREATE_PNPM, CREATE_BUN].some((command) => shown.startsWith(command)),
         `${route.path}: ${shown}`,

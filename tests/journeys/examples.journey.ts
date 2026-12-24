@@ -134,10 +134,12 @@ test('the gallery plays, filters and finds every demo', async ({ page }) => {
   const trouble = watchForTrouble(page)
   await page.goto('/examples/')
   const cards = page.locator('.card:visible')
-  await expect(cards.locator('h3')).toHaveText(EXAMPLES.map((example) => example.name))
+  await expect(cards.getByRole('heading', { level: 2 })).toHaveText(EXAMPLES.map((example) => example.name))
   for (const group of GROUPS) {
     await page.getByRole('radio', { name: `${group.label} ${group.examples.length}` }).check({ force: true })
-    await expect(cards.locator('h3')).toHaveText(group.examples.map((example) => example.name))
+    await expect(cards.getByRole('heading', { level: 2 })).toHaveText(
+      group.examples.map((example) => example.name),
+    )
   }
   await page.getByRole('radio', { name: `All ${EXAMPLES.length}` }).focus()
   await page.keyboard.press('Space')

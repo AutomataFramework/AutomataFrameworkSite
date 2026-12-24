@@ -138,10 +138,13 @@
   color: var(--muted);
   font-size: 17px;
 }
-:is(.feature, .card) .by {
+.feature .by {
   margin-top: 8px;
-  color: var(--muted);
-  font: 500 13px / 1.4 var(--measure);
+}
+:is(.feature, .card) .by {
+  font-family: var(--measure);
+  font-weight: 500;
+  line-height: 1.4;
 }
 .built {
   display: inline-flex;

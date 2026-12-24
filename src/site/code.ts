@@ -2,7 +2,11 @@ import { escapeText, icon } from './icons.ts'
 
 export type Language = 'term' | 'prompt' | 'json'
 
-const span = (kind: string, words: string) => `<span class="${kind}">${escapeText(words)}</span>`
+export const commandText = (words: string) =>
+  escapeText(words).replace(/\bmy-game\b|(?:-- )?--2d\b/g, '<span class="nowrap">$&</span>')
+
+const span = (kind: string, words: string) =>
+  `<span class="${kind}">${kind === 'typed' ? commandText(words) : escapeText(words)}</span>`
 
 /** A line of a terminal or an AI session. What it starts with says who is talking. */
 function sessionLine(line: string) {

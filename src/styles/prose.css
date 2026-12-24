@@ -1,4 +1,12 @@
 /* Plain reading: privacy, the page that is missing, and the list's own pages. */
+body:has(> main.prose) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+main.prose {
+  flex: 1;
+}
 .prose {
   max-width: 768px;
   padding-block: 60px 96px;

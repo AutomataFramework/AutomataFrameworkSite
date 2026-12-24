@@ -18,6 +18,11 @@ body:has(.docs) .bar {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.docs > .docs-nav {
+  background:
+    linear-gradient(transparent, var(--ground) 75%) bottom / 100% 48px no-repeat local,
+    linear-gradient(transparent, rgba(13, 43, 82, 0.1)) bottom / 100% 24px no-repeat scroll;
+}
 .version {
   display: flex;
   align-items: center;
@@ -357,7 +362,7 @@ body:has(.docs) .bar {
   }
   .docs-bar .docs-nav {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 1px);
     right: 0;
     left: 0;
     height: calc(100dvh - 109px);

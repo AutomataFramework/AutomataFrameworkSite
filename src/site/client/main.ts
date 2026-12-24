@@ -15,7 +15,7 @@ guide()
 smooth(reduced)
 stamps(reduced)
 void stage()
-for (const panel of document.querySelectorAll('.code, .scroll')) {
+for (const panel of document.querySelectorAll('.code, .scroll, .packages')) {
   const update = () =>
     panel.classList.toggle('more-right', panel.scrollLeft + panel.clientWidth < panel.scrollWidth - 1)
   panel.addEventListener('scroll', update)

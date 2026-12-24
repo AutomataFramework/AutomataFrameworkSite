@@ -202,6 +202,9 @@
     padding: 0 14px;
     font-size: 16px;
   }
+  .drawer .search-open kbd {
+    display: none;
+  }
   .drawer-ctas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

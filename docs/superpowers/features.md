@@ -51,6 +51,9 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | The art style switch redraws the picture, which also turns with the arrow keys or a drag | `tests/journeys/home.journey.ts` | the art style switch redraws the picture, and the picture turns with the keys |
 | The prompt copies whole, with the command that works | `tests/journeys/home.journey.ts` | the prompt copies whole, with the command that works |
 | The keyboard reaches every link and control, with a ring you can see | `tests/journeys/home.journey.ts` | the keyboard reaches every link and control, with a ring you can see |
+| The hero canvas has a visible focus ring on every side | `tests/journeys/home.journey.ts` | the hero focus ring clears every clipping ancestor |
+| File paths leave room for editor names at intermediate widths | `tests/journeys/home.journey.ts` | file paths and editor names never overlap on tablets or landscape phones |
+| Start free stays in view on a landscape phone and tablet | `tests/journeys/home.journey.ts` | a primary action fits above the fold in landscape |
 | The font licences link opens the licence notices | `tests/journeys/home.journey.ts` | the font licences link opens the licence notices |
 
 ## Motion
@@ -110,9 +113,11 @@ Journeys run with `pnpm test:journeys` (Playwright: Chromium, WebKit and Firefox
 | --- | --- | --- |
 | How AI Uses It shows one checked change, lists every tool and opens the short map | `tests/journeys/agents.journey.ts` | How AI Uses It shows one checked change, lists every tool and opens the short map |
 | Get Started offers one prompt or three package managers, and every written guide | `tests/journeys/docs.journey.ts` | Get Started offers one prompt or three package managers, and every written guide |
+| Copy puts the selected prompt or commands on the clipboard | `tests/journeys/docs.journey.ts` | Copy follows the selected setup tab and omits shell prompts |
 | The list beside a guide marks the part being read and jumps below the bar | `tests/journeys/docs.journey.ts` | the list beside a guide marks the part being read and jumps below the bar |
 | Search traps focus and restores each opener | `tests/journeys/search.journey.ts` | Search traps focus and restores each opener |
 | Search finds pages, guides, demos and API names and opens the pick | `tests/journeys/search.journey.ts` | Search finds pages, guides, demos and API names and opens the pick |
+| Closing phone search restores keyboard focus | `tests/journeys/search.journey.ts` | phone search returns keyboard focus to a visible control |
 | Touch search hides keyboard hints | `tests/journeys/search.journey.ts` | Touch search hides keyboard hints |
 | Each guide links to its sections and the next page and fades wide code on phones | `tests/journeys/docs.journey.ts` | Each guide links to its sections and the next page and fades wide code on phones |
 | Short desktop screens show the full current guide and separate paragraphs | `tests/journeys/docs.journey.ts` | Short desktop screens show the full current guide and separate paragraphs |

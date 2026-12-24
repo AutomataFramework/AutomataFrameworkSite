@@ -119,7 +119,7 @@ dialog.search label {
 .results strong {
   overflow-wrap: anywhere;
 }
-@media (hover: none), (pointer: coarse) {
+@media (pointer: coarse) {
   .search-foot,
   [data-key] {
     display: none;

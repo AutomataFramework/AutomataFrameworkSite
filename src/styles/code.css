@@ -31,12 +31,29 @@
 .win-bar > span {
   color: var(--ink);
 }
-/* The names of the tabs scroll sideways on a phone, under a copy button that stays in reach. */
+.kit .win-bar > span {
+  background: var(--raised);
+}
+.doc .tab-root {
+  container-type: inline-size;
+}
+.doc .tab-root .win-bar {
+  flex-wrap: wrap;
+}
+@container (max-width: 520px) {
+  .win-bar .tab-1 {
+    flex-basis: 100%;
+  }
+  .win-bar > :is(label, button) {
+    min-width: 44px;
+    padding-inline: 8px;
+  }
+}
 .win-bar .copy {
-  position: sticky;
-  right: 0;
   margin-left: auto;
-  background: var(--ground);
+}
+.win-bar .copy:focus-visible {
+  outline-offset: -3px;
 }
 .win-bar .icon {
   width: 15px;
@@ -81,13 +98,18 @@
 .code:focus-visible {
   outline-offset: -3px;
 }
+.nowrap {
+  white-space: nowrap;
+}
 .code[data-lang="prompt"] {
   font-size: 14.5px;
+}
+.code[data-lang="prompt"],
+.doc .code[data-lang="term"] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.code.more-right,
-.scroll.more-right {
+.more-right {
   mask-image: linear-gradient(to left, transparent, black 24px);
 }
 .code .k {
@@ -132,6 +154,9 @@
   margin-top: 18px;
   overflow: hidden;
   border-radius: var(--r-stage);
+}
+.kit > .block {
+  margin-top: 0;
 }
 .block .code {
   padding: 14px 20px 18px;

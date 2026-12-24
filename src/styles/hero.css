@@ -91,6 +91,13 @@
   width: 100%;
   height: 100%;
 }
+.stage-view:has(canvas:focus-visible) {
+  outline: 3px solid var(--touch);
+  outline-offset: 3px;
+}
+.stage-view canvas:focus-visible {
+  outline: none;
+}
 canvas[data-orbit] {
   cursor: grab;
 }
@@ -224,6 +231,11 @@ canvas[data-orbit]:active {
   line-height: 1.5;
 }
 
+@media (min-width: 1100px) {
+  .seg {
+    padding: 3px;
+  }
+}
 @media (max-width: 1099px) {
   .hero {
     padding-top: 40px;
@@ -258,6 +270,17 @@ canvas[data-orbit]:active {
   }
   .hero-copy > .fine {
     order: 4;
+  }
+}
+@media (max-width: 1099px) and (orientation: landscape) {
+  .hero-copy > .ctas {
+    order: 0;
+  }
+  .hero {
+    padding-top: 20px;
+  }
+  .hero-in > .stage {
+    margin-top: 20px;
   }
 }
 @media (max-width: 719px) {
@@ -315,5 +338,30 @@ canvas[data-orbit]:active {
   }
   .proof p {
     font-size: 13.5px;
+  }
+}
+@media (max-height: 500px) {
+  body:has(.hero) .top {
+    position: relative;
+  }
+  .hero {
+    padding-top: 12px;
+  }
+  .hero .badges {
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-size: 36px;
+  }
+  .hero .lede {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .hero .lede .extra {
+    display: none;
+  }
+  .hero-copy > .ctas {
+    margin-top: 12px;
   }
 }

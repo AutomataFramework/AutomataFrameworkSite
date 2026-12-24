@@ -83,6 +83,19 @@ test('Search finds pages, guides, demos and API names and opens the pick', async
   await page.keyboard.press('Escape')
   await expect(page.locator('.tools > .search-open')).toBeFocused()
 })
+test('phone search returns keyboard focus to a visible control', async ({ page }) => {
+  await page.setViewportSize(SIZES[0])
+  await page.goto('/')
+  const action = page.locator('.hero .ctas a').first()
+  for (const opener of [page.locator('.menu > summary'), action]) {
+    if (opener === action) await action.focus()
+    await page.keyboard.press('/')
+    await expect(page.locator('#site-search')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(opener).toBeFocused()
+  }
+})
+
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: SIZES[0] })
   test('Touch search hides keyboard hints', async ({ page }) => {

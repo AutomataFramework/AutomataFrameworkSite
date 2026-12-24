@@ -8,14 +8,26 @@ import { askFor, PREVIEW_NOTE } from '../starter.ts'
 const kindOf = (label: string) => label.toLowerCase().replaceAll(' ', '-')
 const groupOf = (example: Example) => GROUPS.find((group) => group.examples.includes(example))?.label ?? ''
 
+// These link previews include a 52px player toolbar and a 64px controls strip.
+const framed = new Set([
+  'save-and-come-back',
+  'music-and-sounds',
+  'say-hello',
+  'record-and-replay',
+  'change-it-live',
+  'one-more-episode',
+])
+
 /** `full` cards sit in the gallery, where there is room for the source. */
 export function demoCard(example: Example, full: boolean) {
   const { slug, line, remix: wish } = example
   const name = escapeText(example.name)
+  const heading = full ? 'h2' : 'h3'
+  const category = groupOf(example)
   const prompt = `${askFor(wish)} For ideas, read ${filesAddress(example)}`
-  return `<article class="card" data-kinds="${kindOf(groupOf(example))}">
-  <a class="thumb" href="/examples/${slug}/" aria-label="Play ${name}"><img src="/examples/${slug}.png" width="1200" height="630" alt="" loading="lazy" /><span class="pill tl">${groupOf(example)}</span><span class="go">${icon('play')}</span></a>
-  <div class="card-body"><h3>${name}</h3><p>${escapeText(line)}</p>
+  return `<article class="card" data-kinds="${kindOf(category)}">
+  <a class="thumb" href="/examples/${slug}/" aria-label="Play ${name}"><img${framed.has(slug) ? ' class="framed"' : ''} src="/examples/${slug}.png" width="1200" height="630" alt="" loading="lazy" /><span class="go">${icon('play')}</span></a>
+  <div class="card-body"><span class="tag">${category}</span><${heading}>${name}</${heading}><p>${escapeText(line)}</p>
     <div class="card-actions"><a class="button small" href="/examples/${slug}/" aria-label="Play ${name} now">${icon('play')}Play now</a>${remix(prompt, full ? 'Copy remix prompt' : 'Remix prompt')}${full ? `<a class="source" href="${filesAddress(example)}" aria-label="Source of ${name}">Source</a>` : ''}</div>
   </div></article>`
 }

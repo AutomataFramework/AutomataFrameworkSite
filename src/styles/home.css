@@ -151,21 +151,6 @@
   .pillars {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-@media (max-width: 719px) {
-  .shared,
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .shared {
-    gap: 28px;
-  }
-  .shared p {
-    font-size: 17px;
-  }
-  .shared .dark {
-    padding: 16px;
-  }
   /* Who edits each file sits under its path, so nothing is cut off. */
   .tree {
     display: grid;
@@ -182,6 +167,21 @@
   }
   .tree li:not(.root) .path::before {
     content: none;
+  }
+}
+@media (max-width: 719px) {
+  .shared,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shared {
+    gap: 28px;
+  }
+  .shared p {
+    font-size: 17px;
+  }
+  .shared .dark {
+    padding: 16px;
   }
   .steps {
     gap: 36px;

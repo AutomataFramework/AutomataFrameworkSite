@@ -8,6 +8,8 @@ import { mobile } from './mobile-and-accessibility-shell.ts'
 import { overview } from './overview.ts'
 
 interface Tab {
+  copied: string
+  copyLabel: string
   title: string
   language?: Language
   lines: string[]
@@ -16,7 +18,7 @@ export type Block =
   | { kind: 'words'; words: string }
   | { kind: 'list'; items: string[] }
   | { kind: 'panel'; title: string; lines: string[]; language?: Language; copied?: string }
-  | { kind: 'tabs'; name: string; label: string; copied: string; tabs: Tab[] }
+  | { kind: 'tabs'; name: string; label: string; tabs: Tab[] }
   | { kind: 'note'; mark: IconName; title: string; words: string }
   | { kind: 'links'; links: { small: string; words: string; to: string }[] }
 export type Section = { short?: string; paragraphs?: string[]; items?: string[]; blocks?: Block[] } & (
@@ -73,7 +75,7 @@ export const guides: Guide[] = [
     body: faq,
   },
   {
-    title: 'Mobile & Accessibility Shell',
+    title: 'Phone controls and the settings menu',
     line: 'Touch, turning, safe areas and settings for everyone.',
     group: 'Make it yours',
     slug: 'mobile-and-accessibility-shell',

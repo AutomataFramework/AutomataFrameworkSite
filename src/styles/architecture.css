@@ -158,6 +158,9 @@
   font-size: 24px;
   line-height: 1.2;
 }
+.adr h3 .next-tag {
+  margin-left: 8px;
+}
 .adr dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

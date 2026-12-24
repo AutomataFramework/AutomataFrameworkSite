@@ -72,7 +72,8 @@
   align-items: end;
   margin-bottom: 52px;
 }
-.band h2 {
+.band h2,
+.head h2 {
   font-size: clamp(31px, 3.3vw, 46px);
 }
 .head h2 {

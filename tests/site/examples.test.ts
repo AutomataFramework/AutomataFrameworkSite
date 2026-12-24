@@ -12,7 +12,7 @@ test('the gallery shows every demo once, with its own play link, source and remi
   expect(cards).toHaveLength(EXAMPLES.length)
   for (const [at, example] of EXAMPLES.entries()) {
     const card = cards[at] ?? ''
-    expect(card).toContain(`<h3>${example.name}</h3>`)
+    expect(card).toContain(`<h2>${example.name}</h2>`)
     expect(card).toContain(`href="/examples/${example.slug}/"`)
     expect(card).toContain(`href="${filesAddress(example)}"`)
     const prompt = card.match(/data-copy="([^"]+)"/)?.[1]?.replaceAll('&quot;', '"')

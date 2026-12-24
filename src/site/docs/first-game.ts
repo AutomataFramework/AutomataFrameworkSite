@@ -1,12 +1,16 @@
 import { CREATE, CREATE_BUN, CREATE_PNPM, DOCS_PROMPT } from '../starter.ts'
 import type { Section } from './guides.ts'
 
-const byHand = (create: string, runner: string) => [
-  `$ ${create}`,
-  '$ cd my-game',
-  `$ ${runner} install`,
-  `$ ${runner} run dev`,
-]
+function byHand(create: string, runner: string) {
+  const commands = [create, 'cd my-game', `${runner} install`, `${runner} run dev`]
+  return {
+    title: runner,
+    lines: commands.map((command) => `$ ${command}`),
+    copied: commands.join('\n'),
+    copyLabel: `Copy ${runner} commands`,
+  }
+}
+
 const TRY =
   'Move the first coin closer to where the player starts. Then check the game and show me a screenshot at phone size.'
 
@@ -24,12 +28,17 @@ export const firstGame: Section[] = [
         kind: 'tabs',
         name: 'set-up',
         label: 'Ways to make a game',
-        copied: DOCS_PROMPT,
         tabs: [
-          { title: 'Claude / ChatGPT / Gemini', language: 'prompt', lines: [DOCS_PROMPT] },
-          { title: 'npm', lines: byHand(CREATE, 'npm') },
-          { title: 'pnpm', lines: byHand(CREATE_PNPM, 'pnpm') },
-          { title: 'bun', lines: byHand(CREATE_BUN, 'bun') },
+          {
+            title: 'Claude / ChatGPT / Gemini',
+            language: 'prompt',
+            lines: [DOCS_PROMPT],
+            copied: DOCS_PROMPT,
+            copyLabel: 'Copy the prompt',
+          },
+          byHand(CREATE, 'npm'),
+          byHand(CREATE_PNPM, 'pnpm'),
+          byHand(CREATE_BUN, 'bun'),
         ],
       },
       {

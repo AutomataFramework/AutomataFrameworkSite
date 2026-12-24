@@ -21,19 +21,24 @@
   background: var(--deep) var(--stage);
   transition: transform 0.15s;
 }
+a.thumb {
+  display: grid;
+  align-items: center;
+}
 .card:hover .thumb {
   transform: translateY(-3px);
 }
 .thumb img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
-.thumb .pill {
-  top: 14px;
-  height: 26px;
-  background: rgba(0, 8, 49, 0.78);
+.thumb img.framed {
+  clip-path: inset(8.3% 0 10.2%);
+}
+.card-body > .tag {
+  align-self: flex-start;
+  margin-bottom: 8px;
 }
 .go {
   position: absolute;
@@ -58,7 +63,7 @@
   flex-direction: column;
   padding: 18px 2px 0;
 }
-.card h3 {
+.card :is(h2, h3) {
   font-size: 20px;
 }
 .card p {
@@ -198,7 +203,7 @@ main:has(.pills [value="phone"]:checked) .card:not([data-kinds~="phone"]) {
   .cards:not(.three) .card p {
     font-size: 13.5px;
   }
-  .cards:not(.three) :is(.button.line, .source, .go) {
+  .cards:not(.three) :is(.button.line, .tag, .go) {
     display: none;
   }
   .cards:not(.three) .card-actions .button {

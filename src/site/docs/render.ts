@@ -39,11 +39,14 @@ function html(block: Block): string {
         block.name,
         block.tabs.map((tab) => tab.title),
       )
+      const buttons = block.tabs.map((tab, at) =>
+        copyButton(tab.copied, 'Copy', `copy pane pane-${at + 1}`, tab.copyLabel),
+      )
       const panes = block.tabs.map(
         (tab, at) =>
           `<div class="pane pane-${at + 1}">${code(tab.lines.join('\n'), tab.language ?? 'term')}</div>`,
       )
-      return `<div class="block dark tab-root" role="group" aria-label="${block.label}">${picks}<div class="win-bar">${labels}${copyButton(block.copied, 'Copy', 'copy', 'Copy the prompt')}</div>${panes.join('')}</div>`
+      return `<div class="block dark tab-root" role="group" aria-label="${block.label}">${picks}<div class="win-bar">${labels}${buttons.join('')}</div>${panes.join('')}</div>`
     }
   }
 }

@@ -1,6 +1,6 @@
 import { EXAMPLES } from '../../examples/list.ts'
 import type { SiteFacts } from '../../facts/site-facts.ts'
-import { code, copyButton, tabs } from '../code.ts'
+import { code, commandText, copyButton, tabs } from '../code.ts'
 import { type IconName, icon } from '../icons.ts'
 import { bandHead, eyebrow, more, startAndPlay, ticks } from '../parts.ts'
 import { CHANGE, CREATE, FIRST_PROMPT, PREVIEW_NOTE, yardLine } from '../starter.ts'
@@ -16,8 +16,8 @@ const hero = `<section class="hero" aria-labelledby="hero-title"><div class="wra
     <p class="lede">Automata is a free game kit for Claude, ChatGPT, and Gemini. Menus, saves, lighting, 3D characters and phone controls come with it.<span class="extra"> Each part lives in its own file, so a new edit stops wrecking the old ones. Your AI can also run the game and take screenshots, which is how it catches its own bugs.</span></p>
     <div class="ask tab-root" role="group" aria-label="Two ways to start">${ask.picks}
       <div class="ask-tabs">${ask.labels}</div>
-      <div class="ask-pane pane pane-1"><p>${FIRST_PROMPT}</p>${copyButton(FIRST_PROMPT, 'Copy', 'button small', 'Copy the prompt')}</div>
-      <div class="ask-pane pane pane-2"><code>${CREATE}</code>${copyButton(CREATE, 'Copy', 'button small', 'Copy the command')}</div>
+      <div class="ask-pane pane pane-1"><p>${commandText(FIRST_PROMPT)}</p>${copyButton(FIRST_PROMPT, 'Copy', 'button small', 'Copy the prompt')}</div>
+      <div class="ask-pane pane pane-2"><code>${commandText(CREATE)}</code>${copyButton(CREATE, 'Copy', 'button small', 'Copy the command')}</div>
     </div>
     <div class="ctas">${startAndPlay}</div>
     <p class="fine">Free under MIT. Uses your own Claude, ChatGPT, Gemini, or Cursor plan. Needs Node 24+. The command makes the 2D starter. The 3D one reaches npm next.</p>
@@ -228,7 +228,7 @@ const kit = `<section class="band tint" aria-labelledby="pillars-title"><div cla
     .map(
       ({ title, brief, words, link, to, in3D }, at) => `<a class="pillar" href="${to}">
     <span class="no">0${at + 1} <span>${in3D ? '3D, on npm next' : 'included'}</span></span>
-    <h3>${title}</h3><span class="brief">${brief}</span><p>${words}</p>
+    <h3>${title}</h3><span class="brief">${brief}${in3D ? ' 3D, on npm next' : ''}</span><p>${words}</p>
     <span class="more"><span>${link}</span>${icon('arrow')}</span></a>`,
     )
     .join('')}</div>
@@ -287,7 +287,7 @@ const steps3: [string, string, string][] = [
 ]
 const begin = `<section class="band" aria-labelledby="start-title"><div class="wrap">
   <div class="head"><div>${eyebrow('Get started')}<h2 id="start-title">From zero to a playable game.</h2></div></div>
-  <ol class="steps">${steps3.map(([title, words, command]) => `<li><h3>${title}</h3><p>${words}</p><pre class="dark" tabindex="0">${command}</pre></li>`).join('')}</ol>
+  <ol class="steps">${steps3.map(([title, words, command]) => `<li><h3>${title}</h3><p>${words}</p><pre class="dark" tabindex="0">${commandText(command)}</pre></li>`).join('')}</ol>
   <div class="close-cta">${startAndPlay}<p>${PREVIEW_NOTE}</p></div>
 </div></section>`
 

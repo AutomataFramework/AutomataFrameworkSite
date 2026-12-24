@@ -62,7 +62,7 @@ test.each([
   ['Determinism & Replay', ['recordPlay', 'replayPlay', 'hashState', ...facts.frameworkEngines]],
   ['Agent Rules & Skills', [...facts.skills.map((skill) => skill.name), ...facts.mcpTools, 'check -- --fix']],
   ['FAQ', ['Firefox', 'GitHub']],
-  ['Mobile & Accessibility Shell', ['touchStick', `${facts.languages.length} languages`, 'contrast']],
+  ['Phone controls and the settings menu', ['touchStick', `${facts.languages.length} languages`, 'contrast']],
   ['Capabilities & MIT License', ['MIT', ...facts.packages.map((pkg) => pkg.name)]],
 ] as const)('%s has a page and readable text in the reference', (title, words) => {
   const guide = written.find((entry) => entry.title === title)
