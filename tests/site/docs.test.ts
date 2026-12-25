@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { api, command, mcpTool } from '../../src/site/docs/checked.ts'
 import { written } from '../../src/site/docs/guides.ts'
@@ -50,10 +49,12 @@ test('the guide list reaches every written guide, Quick start, Proof and the API
   expect(list.match(/aria-current="page"/g)).toHaveLength(1)
 })
 
-test('each guide links to the file it is written in', () => {
+test('each guide offers Markdown and llms.txt without a source edit link', () => {
   for (const { route, html } of pages.filter(({ route }) => route.path.startsWith('/docs/'))) {
-    const file = html.match(/blob\/main\/(src\/site\/docs\/[^"]+)/)?.[1] ?? ''
-    expect(existsSync(file), route.path).toBe(true)
+    expect(html, route.path).not.toContain('Edit this page')
+    expect(html, route.path).not.toContain('blob/main/src/site/docs/')
+    expect(html, route.path).toContain('Copy as Markdown')
+    expect(html, route.path).toMatch(/href="\/llms\.txt">.*Open llms\.txt<\/a>/)
   }
   expect(docs(facts)).toContain('<h1>Make your first game.</h1>')
 })
