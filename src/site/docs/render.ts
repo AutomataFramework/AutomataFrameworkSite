@@ -1,6 +1,6 @@
 import type { SiteFacts } from '../../facts/site-facts.ts'
 import { code, copyButton, panel, tabs } from '../code.ts'
-import { escapeText, GH, icon } from '../icons.ts'
+import { escapeText, icon } from '../icons.ts'
 import { previewVersion } from '../starter.ts'
 import { firstGame } from './first-game.ts'
 import { type Block, type Page, type Section, written } from './guides.ts'
@@ -107,8 +107,7 @@ function layout(facts: SiteFacts, guide: Page, path: string, tags: string[], aft
   <ol>${headings.map(({ id, short }) => `<li><a href="#${id}">${escapeText(short ?? '')}</a></li>`).join('')}</ol>
   <h2>FOR YOUR AI</h2>
   <div class="acts">${copyButton(guideText(guide), 'Copy as Markdown', 'first')}
-    <a href="/llms.txt">${icon('file')}Open llms.txt</a>
-    <a href="${GH}/AutomataFrameworkSite/blob/main/src/site/docs/${guide.slug}.ts">${icon('edit')}Edit this page</a></div>
+    <a href="/llms.txt">${icon('file')}Open llms.txt</a></div>
   <p class="hint">Every guide is also plain text your AI can read. <code>llms.txt</code> lists them all.</p>
 </aside></div>`
 }
